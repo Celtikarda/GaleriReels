@@ -2,7 +2,7 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
-## 2.0
+## 2.0 (29 Kasım 2026)
 
 Ana ekran baştan yapıldı. Eski hali telefonun galerisine fazla benziyordu, artık film makarası gibi.
 

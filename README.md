@@ -26,6 +26,8 @@ indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
 - Temizlik: hiç izlemediğin ve çok yer kaplayan videolar önce gelir, sola kaydırıp işaretlersin, en
   sonda tek seferde silersin. Kopya videoları, 3 saniyeden kısa videoları, ekran görüntülerini,
   WhatsApp'tan gelenleri ve bulanık fotoğrafları ayrıca bulur. Silinenler 30 gün çöp kutusunda kalır.
+- Silme modu: herhangi bir klasörde izlerken üç nokta menüsünden açılır, Temizlik'e gitmeden orada
+  işaretleyip silersin.
 - Beğendiğin videolar temizlikte hiç önüne gelmez.
 - Her ay en çok izlediklerinin özeti çıkar, istersen hikâye olarak paylaşırsın.
 - Klasör gizleme (istersen PIN ya da parmak iziyle), kırpma, uyku zamanlayıcısı, küçük pencere.
@@ -38,8 +40,6 @@ kapatabilirsin.
 
 ## Sırada ne var
 
-- Normal kaydırırken silme modu: Temizlik'e gitmeden, izlediğin yerde silmek istediğin videoyu
-  işaretleyebilmek.
 - iPhone sürümü istendi ama şimdilik yok. Apple'ın yıllık geliştirici ücreti var, kodun da büyük
   kısmı yeniden yazılmalı.
 

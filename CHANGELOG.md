@@ -2,6 +2,13 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.0.1 (1 Aralık 2026)
+
+- Silme modu: bir klasörde izlerken üç nokta menüsünün ilk satırından açılır. Sola kaydırdığın video silinecekler listesine girer, en sonda tek seferde silersin.
+- Mod açıkken üstte kırmızı bir şerit durur. Çarpıya basınca moddan çıkarsın, işaretli video varsa silinsin mi diye sorar.
+- 10 saniyeden kısa, hiç izlenmemiş ve en büyük videolar için filtreler var.
+- Beğendiğin ya da favorideki bir videoyu işaretlemeden önce uyarır.
+
 ## 2.0 (29 Kasım 2026)
 
 Ana ekran baştan yapıldı. Eski hali telefonun galerisine fazla benziyordu, artık film makarası gibi.

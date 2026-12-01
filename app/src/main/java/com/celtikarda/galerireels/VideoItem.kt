@@ -85,3 +85,18 @@ data class Album(
         const val MOST_WATCHED = "__most_watched__"
     }
 }
+
+/** Silme modundaki filtre çipleri */
+enum class DeleteFilter(@StringRes val titleRes: Int) {
+    /** 10 saniyeden kısa videolar (fotoğraflar hariç) */
+    SHORT(R.string.filter_short),
+    UNWATCHED(R.string.filter_unwatched),
+    /** Hepsi, en çok yer kaplayandan başlayarak */
+    LARGEST(R.string.filter_largest);
+
+    fun matches(item: VideoItem, views: Int): Boolean = when (this) {
+        SHORT -> !item.isPhoto && item.durationMs in 1 until 10_000
+        UNWATCHED -> views == 0
+        LARGEST -> true
+    }
+}

@@ -311,6 +311,16 @@
     <string name="pending_delete_title">Items to delete</string>
     <string name="pending_delete_body">%1$s (%2$s) marked for deletion. Move to trash?</string>
     <string name="exit_without_delete">Exit without deleting</string>
+    <string name="delete_mode">Delete mode</string>
+    <string name="delete_mode_hint">← swipe = mark</string>
+    <string name="delete_mode_exit">Exit delete mode</string>
+    <string name="filter_short">Under 10 s</string>
+    <string name="filter_unwatched">Never watched</string>
+    <string name="filter_largest">Largest</string>
+    <string name="filter_none_match">No other videos match this filter</string>
+    <string name="protected_mark_title">This video is protected</string>
+    <string name="protected_mark_body">You liked it or it is in your favorites. Add it to the delete list anyway?</string>
+    <string name="mark_anyway">Add anyway</string>
     <string name="remove_all_likes_q">Remove all likes?</string>
     <string name="remove_likes_body_video">All %1$s likes will be removed. The video leaves Liked and is no longer protected in Cleanup.</string>
     <string name="remove_likes_body_photo">All %1$s likes will be removed. The photo leaves Liked and is no longer protected in Cleanup.</string>

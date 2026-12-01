@@ -51,6 +51,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -155,6 +157,7 @@ import com.celtikarda.galerireels.MediaActions
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.ReelsPlayback
 import com.celtikarda.galerireels.SeekPreview
+import com.celtikarda.galerireels.DeleteFilter
 import com.celtikarda.galerireels.VideoItem
 import com.celtikarda.galerireels.VideoThumb
 import com.celtikarda.galerireels.VlcEngine
@@ -334,9 +337,23 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
 
     // Temizlik: işaretlenenler tek onayla Android'in çöp kutusuna taşınır
     val cleanup = album.id == Album.CLEANUP
+    // Silme modu: normal klasörde ⋮ menüsünden açılır, Temizlik'teki gibi işaretleyip siler
+    val deleteMode = vm.deleteMode
+    val deleting = cleanup || deleteMode
     var pendingTrash by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
     var leaveAfterTrash by remember { mutableStateOf(false) }
+    var exitModeAfterTrash by remember { mutableStateOf(false) }
     var askBeforeLeaving by remember { mutableStateOf(false) }
+    /** Beğenilen / favori video silme modunda işaretlenmek üzere: önce sorulur */
+    var pendingProtected by remember { mutableStateOf<VideoItem?>(null) }
+    fun exitDeleteMode() {
+        val index = vm.exitDeleteMode(vm.items.getOrNull(pagerState.settledPage)?.id)
+        scope.launch {
+            // Kaydırıcı yeni listeyi bir kare sonra ölçüyor; ölçtükten sonra ekrandaki videoya git
+            withFrameNanos { }
+            if (pagerState.currentPage != index) pagerState.scrollToPage(index)
+        }
+    }
     val trashLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         val videos = pendingTrash
         pendingTrash = emptyList()
@@ -345,14 +362,25 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             chipText = str(R.string.size_cleaned, formatSize(videos.sumOf { it.sizeBytes }))
             chipTick++
             if (leaveAfterTrash) onBack()
+            if (exitModeAfterTrash) exitDeleteMode()
         }
     }
-    fun trashMarked(thenLeave: Boolean) {
+    fun trashMarked(thenLeave: Boolean, thenExitMode: Boolean = false) {
         val videos = vm.cleanupMarked
         val request = MediaActions.trashRequest(context, videos.map { it.uri }, trash = true) ?: return
         pendingTrash = videos
         leaveAfterTrash = thenLeave
+        exitModeAfterTrash = thenExitMode
         trashLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+    }
+    /** Silme modundan çıkış: işaretli video varsa önce "Silinsin mi?" */
+    fun requestExitDeleteMode() {
+        if (vm.cleanupMarked.isNotEmpty()) askBeforeLeaving = true else exitDeleteMode()
+    }
+    fun markItem(item: VideoItem) {
+        vm.markForCleanup(item)
+        chipText = str(R.string.marked_delete)
+        chipTick++
     }
     // Tam ekrandayken geri tuşu önce dikey görünüme döndürür; işaretli video varken çıkmadan önce sorar
     val leave = {
@@ -360,11 +388,14 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             locked -> lockHintTick += 1
             hideUi -> hideUi = false
             fullscreen -> fullscreen = false
+            deleteMode -> requestExitDeleteMode()
             cleanup && vm.cleanupMarked.isNotEmpty() -> askBeforeLeaving = true
             else -> onBack()
         }
     }
     BackHandler(enabled = cleanup && vm.cleanupMarked.isNotEmpty()) { askBeforeLeaving = true }
+    // Silme modunda geri tuşu klasörden değil, önce moddan çıkarır
+    BackHandler(enabled = deleteMode) { requestExitDeleteMode() }
     BackHandler(enabled = fullscreen) { fullscreen = false }
     // Sade tam ekranda geri tuşu önce düğmeleri geri getirir
     BackHandler(enabled = hideUi && !locked) { hideUi = false }
@@ -883,10 +914,18 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                         }
                     }
                 },
-                onDelete = if (cleanup) {
+                onDelete = if (deleting) {
                     {
-                        vm.markForCleanup(item)
-                        chipText = str(R.string.marked_delete)
+                        if (deleteMode && (vm.isLiked(item) || vm.isFavorite(item))) pendingProtected = item else markItem(item)
+                    }
+                } else {
+                    null
+                },
+                deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
+                onDeleteMode = if (!deleting) {
+                    {
+                        vm.enterDeleteMode()
+                        chipText = str(R.string.swipe_left_to_delete)
                         chipTick++
                     }
                 } else {
@@ -895,7 +934,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             )
         }
 
-        if (cleanup && items.isEmpty()) {
+        if (deleting && items.isEmpty()) {
             Text(
                 str(R.string.no_more_videos),
                 color = Color.White.copy(alpha = 0.7f),
@@ -912,7 +951,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             TopBar(
                 title = album.name,
                 shuffled = vm.shuffled,
-                showShuffle = !cleanup,
+                showShuffle = !deleting,
                 fullscreen = fullscreen,
                 onBack = leave,
                 onToggleShuffle = {
@@ -963,7 +1002,29 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             )
         }
 
-        if (cleanup && vm.cleanupMarked.isNotEmpty() && !clearView && !inPip && !hideUi) {
+        if (deleteMode && !clearView && !inPip && !hideUi && !locked) {
+            DeleteModeHeader(
+                filter = vm.deleteFilter,
+                onPickFilter = { filter ->
+                    val index = vm.toggleDeleteFilter(filter, current?.id)
+                    if (vm.deleteFilter != null && items.size <= 1) {
+                        chipText = str(R.string.filter_none_match)
+                        chipTick++
+                    }
+                    scope.launch {
+                        withFrameNanos { }
+                        if (pagerState.currentPage != index) pagerState.scrollToPage(index)
+                    }
+                },
+                onExit = { requestExitDeleteMode() },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 60.dp),
+            )
+        }
+
+        if (deleting && vm.cleanupMarked.isNotEmpty() && !clearView && !inPip && !hideUi) {
             CleanupBar(
                 count = vm.cleanupMarked.size,
                 bytes = vm.cleanupMarked.sumOf { it.sizeBytes },
@@ -983,7 +1044,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(top = 60.dp),
+                    .padding(top = if (deleteMode) 150.dp else 60.dp),
             )
         }
 
@@ -992,7 +1053,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(top = if (cleanup) 124.dp else 64.dp),
+                .padding(top = if (deleteMode) 210.dp else if (cleanup) 124.dp else 64.dp),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -1025,15 +1086,41 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 confirmButton = {
                     TextButton(onClick = {
                         askBeforeLeaving = false
-                        trashMarked(thenLeave = true)
+                        if (deleteMode) trashMarked(thenLeave = false, thenExitMode = true) else trashMarked(thenLeave = true)
                     }) { Text(str(R.string.delete)) }
                 },
                 dismissButton = {
                     TextButton(onClick = {
                         askBeforeLeaving = false
-                        vm.clearCleanupMarks()
-                        onBack()
+                        if (deleteMode) {
+                            exitDeleteMode()
+                        } else {
+                            vm.clearCleanupMarks()
+                            onBack()
+                        }
                     }) { Text(str(R.string.exit_without_delete)) }
+                },
+            )
+        }
+
+        pendingProtected?.let { item ->
+            AlertDialog(
+                onDismissRequest = { pendingProtected = null },
+                containerColor = appColors.card,
+                titleContentColor = appColors.textPrimary,
+                textContentColor = appColors.textSecondary,
+                title = { Text(str(R.string.protected_mark_title), fontWeight = FontWeight.Bold) },
+                text = { Text(str(R.string.protected_mark_body)) },
+                dismissButton = {
+                    TextButton(onClick = { pendingProtected = null }) {
+                        Text(str(R.string.cancel), color = appColors.textSecondary)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingProtected = null
+                        markItem(item)
+                    }) { Text(str(R.string.mark_anyway), color = DeleteRed) }
                 },
             )
         }
@@ -1178,6 +1265,10 @@ private fun ReelPage(
     onTrim: () -> Unit,
     /** Temizlik modunda: videoyu silinecekler listesine ekler (sola kaydırma ya da çöp kutusu) */
     onDelete: (() -> Unit)?,
+    /** Beğenilen / favori video: kaydırınca hemen düşmez, geri gelir ve [onDelete] önce sorar */
+    deleteNeedsConfirm: Boolean = false,
+    /** ⋮ menüsünün ilk satırı: silme modunu açar (Temizlik'te ve modun içindeyken null) */
+    onDeleteMode: (() -> Unit)? = null,
 ) {
     val haptic = LocalHapticFeedback.current
     var burstId by remember { mutableIntStateOf(0) }
@@ -1193,6 +1284,7 @@ private fun ReelPage(
     // Kenarlara çift dokunarak sarma sadece yatay tam ekranda; dikeyde her yer beğenir
     val edgeSeek by rememberUpdatedState(fullscreen && !item.isPhoto)
     val delete by rememberUpdatedState(onDelete)
+    val confirmFirst by rememberUpdatedState(deleteNeedsConfirm)
     // Çift dokunarak sarma göstergesi: hangi taraf (-1 / 1), toplam saniye, kaçıncı dokunuş
     var seekSide by remember { mutableIntStateOf(0) }
     var seekSeconds by remember { mutableIntStateOf(0) }
@@ -1211,7 +1303,11 @@ private fun ReelPage(
         detectHorizontalDragGestures(
             onDragEnd = {
                 pageScope.launch {
-                    if (swipeX.value < -size.width * 0.28f) {
+                    if (swipeX.value < -size.width * 0.28f && confirmFirst) {
+                        // Korunan video: yerine döner, işaretlemeden önce sorulur
+                        swipeX.animateTo(0f, spring())
+                        delete?.invoke()
+                    } else if (swipeX.value < -size.width * 0.28f) {
                         swipeX.animateTo(-size.width.toFloat(), tween(160))
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         delete?.invoke()
@@ -1404,6 +1500,7 @@ private fun ReelPage(
                     onSaveFrame = onSaveFrame,
                     onTrim = onTrim,
                     onDelete = onDelete,
+                    onDeleteMode = onDeleteMode,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()
@@ -1442,6 +1539,52 @@ private fun DeleteBackdrop() {
             Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
             Spacer(Modifier.height(6.dp))
             Text(str(R.string.delete), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Silme modunda üstte: kırmızı şerit (ne yapıldığı + ✕ çıkış) ve filtre çipleri */
+@Composable
+private fun DeleteModeHeader(filter: DeleteFilter?, onPickFilter: (DeleteFilter) -> Unit, onExit: () -> Unit, modifier: Modifier) {
+    Column(modifier.padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .background(DeleteRed)
+                .padding(start = 14.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(str(R.string.delete_mode), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(" · " + str(R.string.delete_mode_hint), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .clickable(onClickLabel = str(R.string.delete_mode_exit), onClick = onExit),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("✕", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DeleteFilter.entries.forEach { f ->
+                val selected = f == filter
+                Text(
+                    str(f.titleRes),
+                    color = if (selected) Color.Black else Color.White,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(if (selected) Color.White else Color.Black.copy(alpha = 0.6f))
+                        .border(1.dp, Color.White.copy(alpha = if (selected) 0f else 0.35f), RoundedCornerShape(50))
+                        .clickable { onPickFilter(f) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
         }
     }
 }
@@ -1803,6 +1946,7 @@ private fun ActionRail(
     onSaveFrame: () -> Unit,
     onTrim: () -> Unit,
     onDelete: (() -> Unit)?,
+    onDeleteMode: (() -> Unit)?,
     modifier: Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -1884,6 +2028,17 @@ private fun ActionRail(
         Box {
             RailButton(icon = R.drawable.ic_more_vert, tint = Color.White, label = "", description = str(R.string.more), compact = fullscreen, onClick = { menuOpen = true })
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                // İlk satır: menüye gömülüp unutulmasın diye en üstte
+                if (onDeleteMode != null) {
+                    DropdownMenuItem(
+                        text = { Text(str(R.string.delete_mode), color = DeleteRed, fontWeight = FontWeight.SemiBold) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = DeleteRed) },
+                        onClick = {
+                            menuOpen = false
+                            onDeleteMode()
+                        },
+                    )
+                }
                 if (MediaActions.favoritesSupported) {
                     DropdownMenuItem(
                         text = { Text(str(if (favorite) R.string.fav_remove else R.string.fav_add)) },

@@ -3,7 +3,10 @@
 Normal kaydırırken silinecek bir video çıkınca Temizlik'e gidip onu yeniden aramak gerekmesin.
 
 ## Tasarım (seçenek A)
-- Reels üst barına 🗑 düğmesi. Basınca **aynı videoda kalınır**, o klasörde silme modu açılır.
+- Giriş ⋮ menüsünün **ilk satırı** "Silme modu" (12-01 kararı: üst bar sade kalsın; en üstte olduğu için gömülmez).
+  Basınca **aynı videoda kalınır**, o klasörde silme modu açılır.
+- Mod açıkken üstte kırmızı şerit: "Silme modu · ← kaydır = işaretle · ✕" (✕ ve geri tuşu moddan çıkarır).
+  Filtre çipine basınca ekrandaki video başta kalır, filtreye uyanlar arkasından gelir.
 - Mod açıkken bugünkü Temizlik davranışı: sola kaydır = işaretle, alttaki `CleanupBar` ile geri al
   veya tek onayla sil.
 - Mod kapatılırken işaretli video varsa "Silinsin mi?" sorulur.
@@ -18,9 +21,10 @@ Normal kaydırırken silinecek bir video çıkınca Temizlik'e gidip onu yeniden
 
 ## Yapılacaklar
 - [x] Plan (bu dosya)
-- [ ] `deleteMode` durumu + üst bar 🗑 düğmesi; mod açıkken kaydırıp işaretleme ve `CleanupBar`
+- [x] `deleteMode` durumu + ⋮ menüsü girişi + kırmızı şerit; mod açıkken kaydırıp işaretleme ve `CleanupBar`
   normal klasörde çalışır
-- [ ] Moddan çıkarken "Silinsin mi?" onayı
-- [ ] Beğeni / favori işaretlenirken uyarı
-- [ ] Filtre çipleri (10 sn'den kısa, hiç izlenmemiş, en çok yer kaplayan)
-- [ ] Telefonda test, README güncelle, sürüm yayınla
+- [x] Moddan çıkarken "Silinsin mi?" onayı
+- [x] Beğeni / favori işaretlenirken uyarı
+- [x] Filtre çipleri (10 sn'den kısa, hiç izlenmemiş, en çok yer kaplayan)
+- [x] Telefonda test (12-01, test kopyalarıyla)
+- [ ] README / CHANGELOG güncelle, sürüm yayınla

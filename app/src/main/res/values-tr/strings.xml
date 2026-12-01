@@ -310,6 +310,16 @@
     <string name="pending_delete_title">Silinecekler var</string>
     <string name="pending_delete_body">%1$s (%2$s) silinmek üzere işaretli. Çöp kutusuna taşınsın mı?</string>
     <string name="exit_without_delete">Silmeden çık</string>
+    <string name="delete_mode">Silme modu</string>
+    <string name="delete_mode_hint">← kaydır = işaretle</string>
+    <string name="delete_mode_exit">Silme modundan çık</string>
+    <string name="filter_short">10 sn\'den kısa</string>
+    <string name="filter_unwatched">Hiç izlenmemiş</string>
+    <string name="filter_largest">En büyükler</string>
+    <string name="filter_none_match">Bu filtreye uyan başka video yok</string>
+    <string name="protected_mark_title">Bu video korunuyor</string>
+    <string name="protected_mark_body">Beğendiğin ya da favorilerindeki bir video. Yine de silinecekler listesine eklensin mi?</string>
+    <string name="mark_anyway">Yine de ekle</string>
     <string name="remove_all_likes_q">Tüm beğeniler kaldırılsın mı?</string>
     <string name="remove_likes_body_video">%1$s beğeninin hepsi silinecek. Video Beğendiklerin\'den çıkar ve Temizlik\'te artık korunmaz.</string>
     <string name="remove_likes_body_photo">%1$s beğeninin hepsi silinecek. Fotoğraf Beğendiklerin\'den çıkar ve Temizlik\'te artık korunmaz.</string>

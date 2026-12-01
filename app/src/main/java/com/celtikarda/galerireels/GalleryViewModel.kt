@@ -291,6 +291,59 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         cleanupMarked = emptyList()
     }
 
+    // --- Silme modu: normal bir klasörde, izlerken temizlik davranışı
+
+    var deleteMode by mutableStateOf(false)
+        private set
+
+    /** Silme modunda seçili filtre çipi; yoksa klasörün tamamı */
+    var deleteFilter by mutableStateOf<DeleteFilter?>(null)
+        private set
+
+    /** Mod açılmadan önceki sıra: çıkınca (ve filtre kaldırılınca) bu sıraya dönülür */
+    private var itemsBeforeDeleteMode: List<VideoItem> = emptyList()
+
+    fun enterDeleteMode() {
+        if (deleteMode) return
+        itemsBeforeDeleteMode = items
+        cleanupMarked = emptyList()
+        deleteFilter = null
+        deleteMode = true
+    }
+
+    /** İşaretler bırakılır, eski sıraya dönülür; ekrandaki videonun yeni indeksini döndürür */
+    fun exitDeleteMode(currentId: Long?): Int {
+        if (!deleteMode) return 0
+        deleteMode = false
+        deleteFilter = null
+        cleanupMarked = emptyList()
+        items = itemsBeforeDeleteMode.filter { it.id in liveIds() }
+        itemsBeforeDeleteMode = emptyList()
+        return items.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
+    }
+
+    /**
+     * Filtre çipi: ekrandaki video başta kalır, filtreye uyanlar arkasından gelir.
+     * Aynı çipe tekrar basınca filtre kalkar. Ekrandaki videonun yeni indeksini döndürür.
+     */
+    fun toggleDeleteFilter(filter: DeleteFilter, currentId: Long?): Int {
+        deleteFilter = if (deleteFilter == filter) null else filter
+        val marked = cleanupMarked.mapTo(HashSet()) { it.id }
+        val base = itemsBeforeDeleteMode.filter { it.id !in marked && it.id in liveIds() }
+        val current = base.firstOrNull { it.id == currentId }
+        items = when (val f = deleteFilter) {
+            null -> base
+            else -> {
+                val matching = base.filter { it.id != currentId && f.matches(it, viewsOf(it)) }
+                val ordered = if (f == DeleteFilter.LARGEST) matching.sortedByDescending { it.sizeBytes } else matching
+                listOfNotNull(current) + ordered
+            }
+        }
+        return items.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
+    }
+
+    private fun liveIds(): Set<Long> = all.mapTo(HashSet()) { it.id }
+
     /** İşaretlenenler çöp kutusuna taşındı */
     fun onTrashed(videos: List<VideoItem>) {
         stats.recordTrashed(videos)
@@ -507,11 +560,19 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             else -> all.filter { it.albumId == album.id }
         }
         items = if (shuffled) source.shuffled() else source
+        resetDeleteMode()
         openAlbum = album
     }
 
     fun close() {
+        resetDeleteMode()
         openAlbum = null
+    }
+
+    private fun resetDeleteMode() {
+        deleteMode = false
+        deleteFilter = null
+        itemsBeforeDeleteMode = emptyList()
     }
 
     /** Test için: verilen videoyu "Tüm videolar" listesinin başında açar. */

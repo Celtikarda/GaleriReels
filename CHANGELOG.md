@@ -2,6 +2,13 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.1 (3 Aralık 2026)
+
+- Listeler: kendi video listelerini yaparsın. İzlerken üç nokta menüsünden "Listeye ekle", bir video birden çok listede olabilir. Listeler alttaki yeni Listeler sekmesinde, basılı tutunca yeniden adlandırır ya da silersin.
+- Sevdiklerim sekmesi kalktı. Beğendiklerin ve favorilerin zaten ana ekrandaydı, "En çok beğendiklerin" şeridi de oraya geldi.
+- Arka planda oynatma, ses dengeleme ve video bitince ne olacağı üç nokta menüsünden Ayarlar › Oynatma'ya taşındı. Menü kısaldı.
+- Yeni uygulama simgesi: kehribar zemin üstünde bir makara, şeridi dikey bir video karesine akıyor. Açılış ekranı da uygulamanın koyu rengine geçti.
+
 ## 2.0.1 (1 Aralık 2026)
 
 - Silme modu: bir klasörde izlerken üç nokta menüsünün ilk satırından açılır. Sola kaydırdığın video silinecekler listesine girer, en sonda tek seferde silersin.

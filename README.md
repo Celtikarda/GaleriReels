@@ -28,6 +28,8 @@ indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
   WhatsApp'tan gelenleri ve bulanık fotoğrafları ayrıca bulur. Silinenler 30 gün çöp kutusunda kalır.
 - Silme modu: herhangi bir klasörde izlerken üç nokta menüsünden açılır, Temizlik'e gitmeden orada
   işaretleyip silersin.
+- Kendi listelerini yaparsın (VLC'deki gibi): izlerken üç nokta menüsünden "Listeye ekle", listeler
+  alttaki Listeler sekmesinde.
 - Beğendiğin videolar temizlikte hiç önüne gelmez.
 - Her ay en çok izlediklerinin özeti çıkar, istersen hikâye olarak paylaşırsın.
 - Klasör gizleme (istersen PIN ya da parmak iziyle), kırpma, uyku zamanlayıcısı, küçük pencere.

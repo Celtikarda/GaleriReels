@@ -2,7 +2,7 @@
     <!-- Android 12+: sistemin açılış ekranı siyah zemin üzerinde uygulama simgesi -->
     <style name="Theme.GaleriReels" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenBackground">#FF120F0D</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
     </style>
 </resources>

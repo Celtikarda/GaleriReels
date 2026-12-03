@@ -29,7 +29,7 @@ import com.celtikarda.galerireels.str
 enum class HomeTab(@DrawableRes val icon: Int, @StringRes val label: Int) {
     REEL(R.drawable.ic_tab_reel, R.string.tab_reel),
     FLOW(R.drawable.ic_tab_flow, R.string.tab_flow),
-    LOVED(R.drawable.ic_tab_loved, R.string.tab_loved),
+    LISTS(R.drawable.ic_tab_lists, R.string.tab_lists),
     YOU(R.drawable.ic_tab_you, R.string.tab_you);
 }
 

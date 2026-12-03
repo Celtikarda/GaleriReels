@@ -122,6 +122,7 @@ fun AlbumsScreen(
     val resume = remember(revision, vm.videoCount, mode) { vm.resumeCandidate() }
     val reels = remember(vm.videoCount, mode) { vm.monthReels() }
     val mosaic = remember(revision, vm.videoCount, mode) { vm.mostWatched() }
+    val mostLiked = remember(revision, vm.videoCount, mode) { vm.mostLiked() }
     val years = remember(vm.videoCount, mode) { vm.years() }
     val recent by remember { derivedStateOf { vm.recentVideos(15) } }
 
@@ -266,6 +267,17 @@ fun AlbumsScreen(
                         Spacer(Modifier.height(8.dp))
                         MostWatchedMosaic(mosaic, onItem = vm::openMostWatched)
                     }
+                }
+            }
+
+            if (mostLiked.isNotEmpty()) {
+                item(span = full) {
+                    FilmStrip(
+                        title = str(R.string.most_liked),
+                        items = mostLiked,
+                        onPlay = { vm.openMostLiked(mostLiked.first()) },
+                        onItem = vm::openMostLiked,
+                    )
                 }
             }
 

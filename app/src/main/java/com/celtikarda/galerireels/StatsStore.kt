@@ -44,6 +44,9 @@ data class VideoStat(
 /** Uygulamanın Android çöp kutusuna taşıdığı video veya fotoğraf (30 gün sonra Android kendisi siler) */
 data class TrashedVideo(val id: Long, val key: String, val name: String, val bytes: Long, val at: Long, val isPhoto: Boolean = false)
 
+/** Kullanıcının kendi listesi (VLC'deki oynatma listeleri gibi); videolar [VideoItem.key] ile tutulur, eklenme sırasıyla */
+data class Playlist(val id: String, val name: String, val keys: List<String>)
+
 /** Dosyadan okunan ya da dosyaya yazılacak her şey */
 internal class SavedData(
     val videos: Map<String, VideoStat>,
@@ -76,6 +79,10 @@ internal class SavedData(
     val volumeKeyBoost: Boolean? = null,
     /** Ses tuşlarında uygulamanın çubuğu mu, telefonun kendi çubuğu mu */
     val ownVolumeBar: Boolean? = null,
+    /** Kendi listelerin, ekrandaki sırayla */
+    val playlists: List<Playlist> = emptyList(),
+    /** Listeler en son ne zaman değişti; iki kayıt birleşirken yenisi geçerli olur (silinen liste geri gelmesin) */
+    val playlistsChangedAt: Long = 0,
 )
 
 /**
@@ -134,6 +141,48 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
             historyRevision++
             scheduleSave()
         }
+    }
+
+    /** Kendi listelerin */
+    val playlists = mutableStateListOf<Playlist>()
+    private var playlistsChangedAt = 0L
+
+    private fun playlistsChanged() {
+        playlistsChangedAt = System.currentTimeMillis()
+        scheduleSave()
+    }
+
+    /** Yeni liste açar, kimliğini döner; ad boşsa açmaz */
+    fun createPlaylist(name: String): String? {
+        val clean = name.trim().take(MAX_PLAYLIST_NAME)
+        if (clean.isEmpty()) return null
+        val id = "l" + System.currentTimeMillis().toString(36) + (0..999).random().toString(36)
+        playlists += Playlist(id, clean, emptyList())
+        playlistsChanged()
+        return id
+    }
+
+    fun renamePlaylist(id: String, name: String) {
+        val clean = name.trim().take(MAX_PLAYLIST_NAME)
+        val i = playlists.indexOfFirst { it.id == id }
+        if (i < 0 || clean.isEmpty() || playlists[i].name == clean) return
+        playlists[i] = playlists[i].copy(name = clean)
+        playlistsChanged()
+    }
+
+    fun deletePlaylist(id: String) {
+        if (playlists.removeAll { it.id == id }) playlistsChanged()
+    }
+
+    /** Video listede yoksa sona ekler, varsa çıkarır; sonunda listede mi */
+    fun togglePlaylistItem(id: String, key: String): Boolean {
+        val i = playlists.indexOfFirst { it.id == id }
+        if (i < 0) return false
+        val list = playlists[i]
+        val inside = key in list.keys
+        playlists[i] = list.copy(keys = if (inside) list.keys - key else list.keys + key)
+        playlistsChanged()
+        return !inside
     }
 
     /** En son izlenen videoların anahtarları, yeniden eskiye */
@@ -485,6 +534,12 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         // Aynı başarım iki kayıtta da açılmışsa ilk açıldığı an geçerli
         saved.achievements.forEach { (id, at) -> unlocked[id] = minOf(unlocked[id] ?: at, at) }
         saved.hiddenAlbums.forEach { id -> if (id !in hiddenAlbums) hiddenAlbums += id }
+        // Listeler parça parça birleşmez: en son değişen kayıt olduğu gibi geçerli
+        if (saved.playlistsChangedAt > playlistsChangedAt) {
+            playlists.clear()
+            playlists += saved.playlists
+            playlistsChangedAt = saved.playlistsChangedAt
+        }
         if (!mediaModeAsked && saved.mediaMode != null) {
             mediaMode = saved.mediaMode
             mediaModeAsked = true
@@ -548,6 +603,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 normalizeAudio = normalizeAudio,
                 volumeKeyBoost = volumeKeyBoost,
                 ownVolumeBar = ownVolumeBar,
+                playlists = playlists.toList(),
+                playlistsChangedAt = playlistsChangedAt,
             ),
         )
         val target = folder
@@ -606,6 +663,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     }
 
     internal companion object {
+        const val MAX_PLAYLIST_NAME = 40
         const val KEY_TREE = "tree_uri"
         const val KEY_DIR = "dir_id"
         const val KEY_DISMISSED = "prompt_dismissed"
@@ -695,6 +753,25 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                     data.normalizeAudio?.let { put("normalizeAudio", it) }
                     data.volumeKeyBoost?.let { put("volumeKeyBoost", it) }
                     data.ownVolumeBar?.let { put("ownVolumeBar", it) }
+                    // Hiç liste açılmadıysa dosyada yer kaplamasın
+                    if (data.playlistsChangedAt > 0) {
+                        put(
+                            "playlists",
+                            JSONObject()
+                                .put("changedAt", data.playlistsChangedAt)
+                                .put(
+                                    "lists",
+                                    JSONArray(
+                                        data.playlists.map {
+                                            JSONObject()
+                                                .put("id", it.id)
+                                                .put("name", it.name)
+                                                .put("keys", JSONArray(it.keys))
+                                        }
+                                    ),
+                                ),
+                        )
+                    }
                 }
                 .put(
                     "trash",
@@ -759,6 +836,17 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
             val leftHoldAction = root.optString("leftHoldAction", "").let { name -> EdgeHoldAction.entries.firstOrNull { it.name == name } }
             val rightHoldAction = root.optString("rightHoldAction", "").let { name -> EdgeHoldAction.entries.firstOrNull { it.name == name } }
             fun flag(name: String): Boolean? = if (root.has(name)) root.optBoolean(name) else null
+            val playlistsJson = root.optJSONObject("playlists")
+            val listsJson = playlistsJson?.optJSONArray("lists")
+            val playlists = (0 until (listsJson?.length() ?: 0)).mapNotNull { i ->
+                val o = listsJson!!.optJSONObject(i) ?: return@mapNotNull null
+                val keysJson = o.optJSONArray("keys")
+                Playlist(
+                    id = o.optString("id").ifEmpty { return@mapNotNull null },
+                    name = o.optString("name"),
+                    keys = (0 until (keysJson?.length() ?: 0)).map { keysJson!!.getString(it) }.distinct(),
+                )
+            }
             return SavedData(
                 videoStats, dayCounts, activeDays, cleaned, trash, achievements, hiddenAlbums,
                 mediaMode, themeMode, leftHoldAction, rightHoldAction,
@@ -768,6 +856,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 normalizeAudio = flag("normalizeAudio"),
                 volumeKeyBoost = flag("volumeKeyBoost"),
                 ownVolumeBar = flag("ownVolumeBar"),
+                playlists = playlists,
+                playlistsChangedAt = playlistsJson?.optLong("changedAt") ?: 0L,
             )
         }
 

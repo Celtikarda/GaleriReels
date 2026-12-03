@@ -38,7 +38,6 @@
     <string name="recent">Recently watched</string>
     <string name="memories">On this day</string>
     <string name="most_watched">Most replayed</string>
-    <string name="folders">Folders</string>
     <string name="folder">Folder</string>
     <string name="untitled">Untitled</string>
     <string name="all_videos">All videos</string>
@@ -132,9 +131,6 @@
     <string name="hide_folder_q">Hide «%1$s»?</string>
     <string name="hide_folder_body">The %1$s in this folder won\'t appear on the home screen, in All videos, On this day or Cleanup suggestions.\n\nYou can unhide it anytime in Settings › Hidden folders.</string>
     <string name="hide_folder">Hide folder</string>
-    <string name="month_recap">%1$s recap</string>
-    <string name="top_folder">Top: %1$s</string>
-    <string name="see_recap">See recap</string>
     <string name="cleanup_unwatched">%1$s you\'ve never watched take up %2$s</string>
     <string name="cleanup_unviewed">%1$s you\'ve never viewed take up %2$s</string>
     <string name="cleanup_hint">Delete what you no longer want and free up space</string>
@@ -278,8 +274,6 @@
     <string name="resumed_from">Resumed from %1$s</string>
     <string name="fav_added">Added to favorites</string>
     <string name="fav_removed">Removed from favorites</string>
-    <string name="bg_on">Background playback on</string>
-    <string name="bg_off">Background playback off</string>
     <string name="swipe_left_to_delete">Swipe left on a video to delete it</string>
     <string name="sleep_done">Sleep timer ended, video paused</string>
     <string name="sleep_off">Sleep timer off</string>
@@ -290,10 +284,6 @@
     <string name="video_not_watched">You haven\'t watched this video yet</string>
     <string name="boost_on" formatted="false">Volume boosted to 200%</string>
     <string name="boost_off" formatted="false">Volume back to normal (100%)</string>
-    <string name="auto_next_on">Will go to the next video when it ends</string>
-    <string name="auto_next_off">Will replay when it ends</string>
-    <string name="normalize_on">Volume leveling on</string>
-    <string name="normalize_off">Volume leveling off</string>
     <string name="ab_off">A-B repeat off</string>
     <string name="ab_a_set">A: %1$s · choose again in the menu for B</string>
     <string name="ab_range">A-B repeat: %1$s – %2$s</string>
@@ -336,16 +326,10 @@
     <string name="fav_add">Add to favorites</string>
     <string name="normal_volume" formatted="false">Normal volume (100%)</string>
     <string name="boost_volume" formatted="false">Boost volume (200%)</string>
-    <string name="bg_menu_on">Background play: On</string>
-    <string name="bg_menu_off">Background play: Off</string>
-    <string name="normalize_menu_on">Volume leveling: On</string>
-    <string name="normalize_menu_off">Volume leveling: Off</string>
     <string name="sleep_left_short">%1$d min</string>
     <string name="sleep_left">Sleep timer: %1$s min left</string>
     <string name="sleep_timer">Sleep timer</string>
     <string name="pip_play">Play in a small window</string>
-    <string name="when_ends_next">When it ends: Next video</string>
-    <string name="when_ends_replay">When it ends: Replay</string>
     <string name="ab_mark_a">A-B repeat: mark point A</string>
     <string name="ab_mark_b">A-B repeat: mark point B</string>
     <string name="ab_turn_off">Turn off A-B repeat</string>
@@ -410,10 +394,6 @@
         <item quantity="one">%1$s like</item>
         <item quantity="other">%1$s likes</item>
     </plurals>
-    <plurals name="n_years_ago">
-        <item quantity="one">%1$d year ago</item>
-        <item quantity="other">%1$d years ago</item>
-    </plurals>
     <plurals name="n_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
@@ -471,14 +451,32 @@
     <string name="canisters">BOXES</string>
     <string name="tab_reel">Reel</string>
     <string name="tab_flow">Flow</string>
-    <string name="tab_loved">Loved</string>
     <string name="tab_you">You</string>
     <plurals name="n_frames">
         <item quantity="one">%1$s frame</item>
         <item quantity="other">%1$s frames</item>
     </plurals>
     <string name="most_liked">Most liked</string>
-    <string name="loved_empty">Videos you like gather here.</string>
     <string name="you_month_line">%1$s active · %2$s</string>
     <string name="achievements_progress">%1$s / %2$s unlocked</string>
+    <string name="tab_lists">Lists</string>
+    <string name="new_list_action">+ New list</string>
+    <string name="new_list">New list</string>
+    <string name="list_name_hint">List name</string>
+    <string name="create">Create</string>
+    <string name="rename">Rename</string>
+    <string name="delete_list">Delete list</string>
+    <string name="delete_list_q">Delete the list “%1$s”?</string>
+    <string name="delete_list_body">The videos stay on your phone; only the list is deleted.</string>
+    <string name="lists_empty">No lists yet. While watching a video, tap ⋮ and \"Add to list\", or create a new list above.</string>
+    <string name="lists_hint">Long-press a list to rename or delete it.</string>
+    <string name="list_empty_short">Empty</string>
+    <string name="add_to_list">Add to list</string>
+    <string name="when_ends_title">When a video ends</string>
+    <string name="when_ends_explain">In Reels, go to the next video or replay the same one when it finishes.</string>
+    <string name="when_ends_next_short">Go to next</string>
+    <string name="when_ends_replay_short">Replay</string>
+    <string name="normalize_title">Volume leveling</string>
+    <string name="normalize_explain">Brings very quiet and very loud videos closer to the same volume.</string>
+    <string name="bg_play_title">Background playback</string>
 </resources>

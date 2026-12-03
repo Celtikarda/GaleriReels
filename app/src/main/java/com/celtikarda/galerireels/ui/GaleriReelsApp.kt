@@ -222,7 +222,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                     showRecap -> RecapScreen(vm = vm, onBack = { showRecap = false })
                     showAchievements -> AchievementsScreen(vm = vm, onBack = { showAchievements = false })
                     showSettings -> SettingsScreen(vm = vm, onPickFolder = pickFolder, onBack = { showSettings = false })
-                    tab == HomeTab.LOVED -> LovedScreen(vm = vm, contentBottomPadding = bottomSpace)
+                    tab == HomeTab.LISTS -> ListsScreen(vm = vm, contentBottomPadding = bottomSpace)
                     tab == HomeTab.YOU -> YouScreen(
                         vm = vm,
                         onOpenRecap = { showRecap = true },

@@ -52,6 +52,28 @@ class StatsAndAchievementsTest {
     }
 
     @Test
+    fun `listeler kaydedilir, eski dosyada liste yoksa bos gelir`() {
+        val lists = listOf(
+            Playlist("l1", "Komik", listOf("a.mp4|1", "b.mp4|2")),
+            Playlist("l2", "Boş liste", emptyList()),
+        )
+        val parsed = StatsStore.parse(StatsStore.toJson(SavedData(
+            videos = emptyMap(), days = emptyMap(), activeDays = emptySet(), cleaned = emptyMap(), trash = emptyList(),
+            achievements = emptyMap(), playlists = lists, playlistsChangedAt = 1234L,
+        )))
+        assertEquals(lists, parsed.playlists)
+        assertEquals(1234L, parsed.playlistsChangedAt)
+
+        val old = StatsStore.parse("""{"videos":{}}""")
+        assertTrue(old.playlists.isEmpty())
+        assertEquals(0L, old.playlistsChangedAt)
+
+        // Hiç liste açılmadıysa dosyaya "playlists" yazılmaz
+        val none = StatsStore.toJson(SavedData(emptyMap(), emptyMap(), emptySet(), emptyMap(), emptyList(), emptyMap()))
+        assertFalse(none.contains("playlists"))
+    }
+
+    @Test
     fun `bestStreak ve currentStreak ust uste gunleri dogru hesaplar`() {
         val days = setOf(
             "2026-10-01",

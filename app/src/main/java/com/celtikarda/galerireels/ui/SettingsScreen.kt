@@ -7,11 +7,14 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +96,16 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
         if (ids.isNotEmpty()) {
             val still = MediaRepository.trashedIds(context, ids)
             stats.recordDeleted(ids.filterNot { it in still }.toSet())
+        }
+    }
+    // Arka planda oynatma açılınca bildirim çubuğundaki oynatıcı için izin (Android 13+)
+    val notifPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val turnOnBackgroundPlay = {
+        stats.updateBackgroundPlay(true)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
     // Geri getirme / kalıcı silme: Android önce kullanıcıya sorar
@@ -373,6 +386,8 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
         SectionTitle(str(R.string.playback), R.drawable.ic_play)
         Card {
             val bgPlay = stats.backgroundPlay
+            Text(str(R.string.bg_play_title), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
             Text(
                 str(R.string.bg_play_explain),
                 color = appColors.textSecondary,
@@ -384,7 +399,35 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
             if (bgPlay) {
                 OutlinedButton(onClick = { stats.updateBackgroundPlay(false) }) { Text(str(R.string.turn_off)) }
             } else {
-                Button(onClick = { stats.updateBackgroundPlay(true) }) { Text(str(R.string.turn_on)) }
+                Button(onClick = turnOnBackgroundPlay) { Text(str(R.string.turn_on)) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Card {
+            val autoNext = stats.autoAdvance
+            Text(str(R.string.when_ends_title), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(str(R.string.when_ends_explain), color = appColors.textSecondary, fontSize = 14.sp)
+            Spacer(Modifier.height(10.dp))
+            InfoLine(str(R.string.status), str(if (autoNext) R.string.when_ends_next_short else R.string.when_ends_replay_short))
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(onClick = { stats.updateAutoAdvance(!autoNext) }) {
+                Text(str(if (autoNext) R.string.when_ends_replay_short else R.string.when_ends_next_short))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Card {
+            val normalize = stats.normalizeAudio
+            Text(str(R.string.normalize_title), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(str(R.string.normalize_explain), color = appColors.textSecondary, fontSize = 14.sp)
+            Spacer(Modifier.height(10.dp))
+            InfoLine(str(R.string.status), str(if (normalize) R.string.on else R.string.off))
+            Spacer(Modifier.height(10.dp))
+            if (normalize) {
+                OutlinedButton(onClick = { stats.updateNormalizeAudio(false) }) { Text(str(R.string.turn_off)) }
+            } else {
+                Button(onClick = { stats.updateNormalizeAudio(true) }) { Text(str(R.string.turn_on)) }
             }
         }
         Spacer(Modifier.height(10.dp))

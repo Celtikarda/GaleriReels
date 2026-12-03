@@ -168,6 +168,25 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun isFavorite(item: VideoItem): Boolean = item.id in favoriteIds
 
+    // --- Kendi listelerin
+
+    /**
+     * Listedeki videolar, eklenme sırasıyla. Telefondan silinenler, şu anki moda uymayanlar
+     * (ör. Fotoğraflar modunda videolar) ve gizli klasördekiler atlanır.
+     */
+    fun playlistItems(list: Playlist): List<VideoItem> {
+        val byKey = HashMap<String, VideoItem>()
+        visibleVideos.forEach { byKey.putIfAbsent(it.key, it) }
+        return list.keys.mapNotNull { byKey[it] }
+    }
+
+    /** Listeler sekmesindeki kutu: kapak listeye en son eklenen; boş listede kapak yok */
+    fun playlistAlbum(list: Playlist): Album? {
+        val items = playlistItems(list)
+        val cover = items.lastOrNull() ?: return null
+        return Album(Album.PLAYLIST_PREFIX + list.id, list.name, items.size, cover)
+    }
+
     /** Galeriyi baştan okur (ör. çöp kutusundan geri getirilenler görünsün diye) */
     fun reloadVideos() {
         if (!loaded) return
@@ -557,7 +576,11 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             Album.ALL -> visible
             Album.LIKED -> visible.filter { isLiked(it) }
             Album.FAVORITES -> visible.filter { isFavorite(it) }
-            else -> all.filter { it.albumId == album.id }
+            else -> if (album.id.startsWith(Album.PLAYLIST_PREFIX)) {
+                stats.playlists.firstOrNull { Album.PLAYLIST_PREFIX + it.id == album.id }?.let(::playlistItems).orEmpty()
+            } else {
+                all.filter { it.albumId == album.id }
+            }
         }
         items = if (shuffled) source.shuffled() else source
         resetDeleteMode()

@@ -11,7 +11,7 @@ class HomeTabTest {
         assertEquals(4, HomeTab.entries.size)
         assertTrue(HomeTab.FLOW.opensPlayer())
         assertFalse(HomeTab.REEL.opensPlayer())
-        assertFalse(HomeTab.LOVED.opensPlayer())
+        assertFalse(HomeTab.LISTS.opensPlayer())
         assertFalse(HomeTab.YOU.opensPlayer())
     }
 }

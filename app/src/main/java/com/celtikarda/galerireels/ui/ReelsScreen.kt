@@ -3,7 +3,6 @@ package com.celtikarda.galerireels.ui
 import com.celtikarda.galerireels.Strings
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
-import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
@@ -322,18 +321,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     var trimTarget by remember { mutableStateOf<VideoItem?>(null) }
     // Tüm beğenileri kaldırmadan önce onay
     var pendingClearLikes by remember { mutableStateOf<VideoItem?>(null) }
-    val notifPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    val toggleBackgroundPlay: () -> Unit = {
-        val nextState = !vm.stats.backgroundPlay
-        vm.stats.updateBackgroundPlay(nextState)
-        if (nextState && Build.VERSION.SDK_INT >= 33) {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-        chipText = str(if (nextState) R.string.bg_on else R.string.bg_off)
-        chipTick++
-    }
+    // ⋮ › Listeye ekle penceresi açık olan video
+    var addToListItem by remember { mutableStateOf<VideoItem?>(null) }
 
     // Temizlik: işaretlenenler tek onayla Android'in çöp kutusuna taşınır
     val cleanup = album.id == Album.CLEANUP
@@ -782,10 +771,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 views = vm.viewsOf(item),
                 muted = muted,
                 boost = boost,
-                backgroundPlay = vm.stats.backgroundPlay,
                 speed = speed,
-                autoAdvance = vm.stats.autoAdvance,
-                normalize = vm.stats.normalizeAudio,
                 sleepAt = sleepAt,
                 pipSupported = pipSupported,
                 abLoop = playback.abLoop.takeIf { active },
@@ -850,7 +836,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     chipText = str(if (boost > 0f) R.string.boost_on else R.string.boost_off)
                     chipTick++
                 },
-                onToggleBackgroundPlay = toggleBackgroundPlay,
+                onAddToList = { addToListItem = item },
                 onToggleFavorite = {
                     val favorite = !vm.isFavorite(item)
                     MediaActions.favoriteRequest(context, listOf(item), favorite)?.let { request ->
@@ -865,18 +851,6 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 onPickSpeed = { picked ->
                     speed = picked
                     chipText = str(R.string.speed_x, formatSpeed(picked))
-                    chipTick++
-                },
-                onToggleAutoAdvance = {
-                    val next = !vm.stats.autoAdvance
-                    vm.stats.updateAutoAdvance(next)
-                    chipText = str(if (next) R.string.auto_next_on else R.string.auto_next_off)
-                    chipTick++
-                },
-                onToggleNormalize = {
-                    val next = !vm.stats.normalizeAudio
-                    vm.stats.updateNormalizeAudio(next)
-                    chipText = str(if (next) R.string.normalize_on else R.string.normalize_off)
                     chipTick++
                 },
                 onPickSleep = pickSleep,
@@ -1185,6 +1159,9 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 onDismiss = { infoItem = null },
             )
         }
+        addToListItem?.let { item ->
+            AddToPlaylistDialog(vm = vm, item = item, onDismiss = { addToListItem = null })
+        }
     }
 }
 
@@ -1224,11 +1201,8 @@ private fun ReelPage(
     views: Int,
     muted: Boolean,
     boost: Float,
-    backgroundPlay: Boolean,
     /** Menüden seçilen oynatma hızı */
     speed: Float,
-    autoAdvance: Boolean,
-    normalize: Boolean,
     /** Uyku zamanlayıcısının dolacağı an; kapalıysa 0 */
     sleepAt: Long,
     pipSupported: Boolean,
@@ -1248,7 +1222,7 @@ private fun ReelPage(
     onShare: () -> Unit,
     onToggleMute: () -> Unit,
     onToggleBoost: () -> Unit,
-    onToggleBackgroundPlay: () -> Unit,
+    onAddToList: () -> Unit,
     onToggleFavorite: () -> Unit,
     onInfo: () -> Unit,
     onSeek: (Float) -> Unit,
@@ -1256,8 +1230,6 @@ private fun ReelPage(
     onSeekBy: (Long) -> Unit,
     onStepFrame: (forward: Boolean) -> Unit,
     onPickSpeed: (Float) -> Unit,
-    onToggleAutoAdvance: () -> Unit,
-    onToggleNormalize: () -> Unit,
     onPickSleep: (minutes: Int) -> Unit,
     onPip: () -> Unit,
     onAbLoop: () -> Unit,
@@ -1474,10 +1446,7 @@ private fun ReelPage(
                     views = views,
                     muted = muted,
                     boost = boost,
-                    backgroundPlay = backgroundPlay,
                     speed = speed,
-                    autoAdvance = autoAdvance,
-                    normalize = normalize,
                     sleepAt = sleepAt,
                     pipSupported = pipSupported,
                     abLoop = abLoop,
@@ -1488,12 +1457,10 @@ private fun ReelPage(
                     onShare = onShare,
                     onMute = onToggleMute,
                     onBoost = onToggleBoost,
-                    onBackgroundPlay = onToggleBackgroundPlay,
+                    onAddToList = onAddToList,
                     onFavorite = onToggleFavorite,
                     onInfo = onInfo,
                     onPickSpeed = onPickSpeed,
-                    onToggleAutoAdvance = onToggleAutoAdvance,
-                    onToggleNormalize = onToggleNormalize,
                     onPickSleep = onPickSleep,
                     onPip = onPip,
                     onAbLoop = onAbLoop,
@@ -1920,10 +1887,7 @@ private fun ActionRail(
     views: Int,
     muted: Boolean,
     boost: Float,
-    backgroundPlay: Boolean,
     speed: Float,
-    autoAdvance: Boolean,
-    normalize: Boolean,
     sleepAt: Long,
     pipSupported: Boolean,
     abLoop: Pair<Long, Long?>?,
@@ -1934,12 +1898,10 @@ private fun ActionRail(
     onShare: () -> Unit,
     onMute: () -> Unit,
     onBoost: () -> Unit,
-    onBackgroundPlay: () -> Unit,
+    onAddToList: () -> Unit,
     onFavorite: () -> Unit,
     onInfo: () -> Unit,
     onPickSpeed: (Float) -> Unit,
-    onToggleAutoAdvance: () -> Unit,
-    onToggleNormalize: () -> Unit,
     onPickSleep: (minutes: Int) -> Unit,
     onPip: () -> Unit,
     onAbLoop: () -> Unit,
@@ -2024,7 +1986,8 @@ private fun ActionRail(
                 onClick = onMute,
             )
         }
-        // Üç nokta: favoriler, ses yükseltme ve video/fotoğraf bilgisi
+        // Üç nokta: silme modu, favoriler, listeler, ses yükseltme ve video/fotoğraf bilgisi.
+        // Arka planda oynatma, ses dengeleme ve "bitince" sadece Ayarlar'da.
         Box {
             RailButton(icon = R.drawable.ic_more_vert, tint = Color.White, label = "", description = str(R.string.more), compact = fullscreen, onClick = { menuOpen = true })
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -2055,6 +2018,16 @@ private fun ActionRail(
                         },
                     )
                 }
+                DropdownMenuItem(
+                    text = { Text(str(R.string.add_to_list)) },
+                    leadingIcon = {
+                        Icon(painterResource(R.drawable.ic_tab_lists), contentDescription = null, tint = appColors.textPrimary)
+                    },
+                    onClick = {
+                        menuOpen = false
+                        onAddToList()
+                    },
+                )
                 if (likes > 0) {
                     LikeRemovalItems(
                         likes = likes,
@@ -2079,20 +2052,6 @@ private fun ActionRail(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text(str(if (backgroundPlay) R.string.bg_menu_on else R.string.bg_menu_off)) },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_play),
-                                contentDescription = null,
-                                tint = if (backgroundPlay) CleanupGreen else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onBackgroundPlay()
-                        },
-                    )
-                    DropdownMenuItem(
                         text = { Text(str(R.string.speed_x, formatSpeed(speed))) },
                         leadingIcon = {
                             Icon(
@@ -2104,20 +2063,6 @@ private fun ActionRail(
                         onClick = {
                             menuOpen = false
                             speedMenuOpen = true
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(str(if (normalize) R.string.normalize_menu_on else R.string.normalize_menu_off)) },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_equalizer),
-                                contentDescription = null,
-                                tint = if (normalize) CleanupGreen else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onToggleNormalize()
                         },
                     )
                     DropdownMenuItem(
@@ -2149,20 +2094,6 @@ private fun ActionRail(
                             },
                         )
                     }
-                    DropdownMenuItem(
-                        text = { Text(str(if (autoAdvance) R.string.when_ends_next else R.string.when_ends_replay)) },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_repeat),
-                                contentDescription = null,
-                                tint = if (autoAdvance) CleanupGreen else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onToggleAutoAdvance()
-                        },
-                    )
                     DropdownMenuItem(
                         text = {
                             Text(

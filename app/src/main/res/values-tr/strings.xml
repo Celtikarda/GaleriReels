@@ -37,7 +37,6 @@
     <string name="recent">Son izlediklerin</string>
     <string name="memories">Tarihte bugün</string>
     <string name="most_watched">En çok sarılanlar</string>
-    <string name="folders">Klasörler</string>
     <string name="folder">Klasör</string>
     <string name="untitled">Adsız</string>
     <string name="all_videos">Tüm videolar</string>
@@ -131,9 +130,6 @@
     <string name="hide_folder_q">«%1$s» gizlensin mi?</string>
     <string name="hide_folder_body">Bu klasördeki %1$s ana ekranda, Tüm videolar\'da, Tarihte bugün\'de ve Temizlik önerilerinde gösterilmez.\n\nİstediğin zaman Ayarlar › Gizlenen klasörler kısmından geri açabilirsin.</string>
     <string name="hide_folder">Klasörü gizle</string>
-    <string name="month_recap">%1$s özeti</string>
-    <string name="top_folder">En çok: %1$s</string>
-    <string name="see_recap">Özeti gör</string>
     <string name="cleanup_unwatched">Hiç izlemediğin %1$s %2$s yer kaplıyor</string>
     <string name="cleanup_unviewed">Hiç bakmadığın %1$s %2$s yer kaplıyor</string>
     <string name="cleanup_hint">Artık istemediğin içerikleri sil, yer aç</string>
@@ -277,8 +273,6 @@
     <string name="resumed_from">Kaldığın yerden: %1$s</string>
     <string name="fav_added">Favorilere eklendi</string>
     <string name="fav_removed">Favorilerden çıkarıldı</string>
-    <string name="bg_on">Arka planda oynatma açıldı</string>
-    <string name="bg_off">Arka planda oynatma kapatıldı</string>
     <string name="swipe_left_to_delete">Silmek istediğin videoyu sola kaydır</string>
     <string name="sleep_done">Uyku zamanlayıcısı doldu, video durduruldu</string>
     <string name="sleep_off">Uyku zamanlayıcısı kapatıldı</string>
@@ -289,10 +283,6 @@
     <string name="video_not_watched">Bu videoyu henüz izlemedin</string>
     <string name="boost_on" formatted="false">Ses %200\'e yükseltildi</string>
     <string name="boost_off" formatted="false">Ses normale döndü (%100)</string>
-    <string name="auto_next_on">Video bitince sıradakine geçilecek</string>
-    <string name="auto_next_off">Video bitince başa sarılacak</string>
-    <string name="normalize_on">Ses dengeleme açık</string>
-    <string name="normalize_off">Ses dengeleme kapalı</string>
     <string name="ab_off">A-B tekrarı kapatıldı</string>
     <string name="ab_a_set">A: %1$s · B için menüden tekrar seç</string>
     <string name="ab_range">A-B tekrarı: %1$s – %2$s</string>
@@ -335,16 +325,10 @@
     <string name="fav_add">Favorilere ekle</string>
     <string name="normal_volume" formatted="false">Normal ses (%100)</string>
     <string name="boost_volume" formatted="false">Sesi yükselt (%200)</string>
-    <string name="bg_menu_on">Arka planda oynat: Açık</string>
-    <string name="bg_menu_off">Arka planda oynat: Kapalı</string>
-    <string name="normalize_menu_on">Ses dengeleme: Açık</string>
-    <string name="normalize_menu_off">Ses dengeleme: Kapalı</string>
     <string name="sleep_left_short">%1$d dk</string>
     <string name="sleep_left">Uyku zamanlayıcısı: %1$s dk kaldı</string>
     <string name="sleep_timer">Uyku zamanlayıcısı</string>
     <string name="pip_play">Küçük pencerede oynat</string>
-    <string name="when_ends_next">Bitince: Sıradakine geç</string>
-    <string name="when_ends_replay">Bitince: Başa sar</string>
     <string name="ab_mark_a">A-B tekrar: A noktasını işaretle</string>
     <string name="ab_mark_b">A-B tekrar: B noktasını işaretle</string>
     <string name="ab_turn_off">A-B tekrarını kapat</string>
@@ -409,10 +393,6 @@
         <item quantity="one">%1$s beğeni</item>
         <item quantity="other">%1$s beğeni</item>
     </plurals>
-    <plurals name="n_years_ago">
-        <item quantity="one">%1$d yıl önce</item>
-        <item quantity="other">%1$d yıl önce</item>
-    </plurals>
     <plurals name="n_minutes">
         <item quantity="one">%1$d dakika</item>
         <item quantity="other">%1$d dakika</item>
@@ -470,14 +450,32 @@
     <string name="canisters">KUTULAR</string>
     <string name="tab_reel">Makara</string>
     <string name="tab_flow">Akış</string>
-    <string name="tab_loved">Sevdiklerim</string>
     <string name="tab_you">Sen</string>
     <plurals name="n_frames">
         <item quantity="one">%1$s kare</item>
         <item quantity="other">%1$s kare</item>
     </plurals>
     <string name="most_liked">En çok beğendiklerin</string>
-    <string name="loved_empty">Beğendiğin videolar burada toplanır.</string>
     <string name="you_month_line">%1$s aktif · %2$s</string>
     <string name="achievements_progress">%1$s / %2$s açıldı</string>
+    <string name="tab_lists">Listeler</string>
+    <string name="new_list_action">+ Yeni liste</string>
+    <string name="new_list">Yeni liste</string>
+    <string name="list_name_hint">Liste adı</string>
+    <string name="create">Oluştur</string>
+    <string name="rename">Yeniden adlandır</string>
+    <string name="delete_list">Listeyi sil</string>
+    <string name="delete_list_q">“%1$s” listesi silinsin mi?</string>
+    <string name="delete_list_body">Videolar telefonunda kalır, sadece liste silinir.</string>
+    <string name="lists_empty">Henüz listen yok. Bir videoyu izlerken ⋮ menüsünden \"Listeye ekle\"ye bas ya da yukarıdan yeni liste aç.</string>
+    <string name="lists_hint">Yeniden adlandırmak ya da silmek için listeye basılı tut.</string>
+    <string name="list_empty_short">Boş</string>
+    <string name="add_to_list">Listeye ekle</string>
+    <string name="when_ends_title">Video bitince</string>
+    <string name="when_ends_explain">Reels\'te bir video bitince sıradakine mi geçilsin, yoksa başa mı sarılsın.</string>
+    <string name="when_ends_next_short">Sıradakine geç</string>
+    <string name="when_ends_replay_short">Başa sar</string>
+    <string name="normalize_title">Ses dengeleme</string>
+    <string name="normalize_explain">Çok kısık ve çok yüksek videoların sesini birbirine yaklaştırır.</string>
+    <string name="bg_play_title">Arka planda oynatma</string>
 </resources>

@@ -103,6 +103,7 @@ fun AlbumsScreen(
     onSelectMore: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenRecap: () -> Unit,
+    onOpenSearch: () -> Unit,
     contentBottomPadding: Dp,
 ) {
     val tiles by remember { derivedStateOf { vm.albumTiles() } }
@@ -168,6 +169,9 @@ fun AlbumsScreen(
                             maxLines = 1,
                             modifier = Modifier.weight(1f),
                         )
+                        IconButton(onClick = onOpenSearch, modifier = Modifier.size(44.dp)) {
+                            Icon(painterResource(R.drawable.ic_search), contentDescription = str(R.string.search), tint = Makara.Cream)
+                        }
                         IconButton(onClick = onOpenSettings, modifier = Modifier.size(44.dp)) {
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = str(R.string.settings), tint = Makara.Cream)
                         }

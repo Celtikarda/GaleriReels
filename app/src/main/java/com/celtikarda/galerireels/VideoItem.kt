@@ -83,6 +83,7 @@ data class Album(
         const val MEMORIES = "__memories__"
         const val MONTH_REEL = "__month_reel__"
         const val MOST_WATCHED = "__most_watched__"
+        const val SEARCH = "__search__"
         /** Kendi listelerin: "__list__:" + [Playlist.id] */
         const val PLAYLIST_PREFIX = "__list__:"
     }

@@ -96,6 +96,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showAchievements by rememberSaveable { mutableStateOf(false) }
     var showRecap by rememberSaveable { mutableStateOf(false) }
+    var showSearch by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(HomeTab.REEL) }
     val scope = rememberCoroutineScope()
     // Android'in klasör seçme penceresi; seçilen klasöre beğeni ve izlenmeler yazılır
@@ -157,8 +158,9 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
     BackHandler(enabled = openAlbum == null && showSettings) { showSettings = false }
     BackHandler(enabled = openAlbum == null && showAchievements) { showAchievements = false }
     BackHandler(enabled = openAlbum == null && showRecap) { showRecap = false }
+    BackHandler(enabled = openAlbum == null && showSearch) { showSearch = false }
     // Sevdiklerim / Sen sekmesindeyken geri tuşu önce Makara'ya döner
-    BackHandler(enabled = openAlbum == null && !showSettings && !showAchievements && !showRecap && tab != HomeTab.REEL) {
+    BackHandler(enabled = openAlbum == null && !showSettings && !showAchievements && !showRecap && !showSearch && tab != HomeTab.REEL) {
         tab = HomeTab.REEL
     }
 
@@ -219,6 +221,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                     openAlbum != null -> key(openAlbum.id) {
                         ReelsScreen(vm = vm, album = openAlbum, onBack = vm::close)
                     }
+                    showSearch -> SearchScreen(vm = vm, onBack = { showSearch = false })
                     showRecap -> RecapScreen(vm = vm, onBack = { showRecap = false })
                     showAchievements -> AchievementsScreen(vm = vm, onBack = { showAchievements = false })
                     showSettings -> SettingsScreen(vm = vm, onPickFolder = pickFolder, onBack = { showSettings = false })
@@ -235,6 +238,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                         onSelectMore = requestAccess,
                         onOpenSettings = { showSettings = true },
                         onOpenRecap = { showRecap = true },
+                        onOpenSearch = { showSearch = true },
                         contentBottomPadding = bottomSpace,
                     )
                 }
@@ -250,7 +254,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
 
                 // Yüzen alt menü yalnızca ana ekran sekmelerinde; oynatıcı, ayarlar, özet ve başarımlarda gizli
                 val onTabs = onHome && access != MediaAccess.NONE && vm.totalVideoCount > 0 &&
-                    !showSettings && !showRecap && !showAchievements
+                    !showSettings && !showRecap && !showAchievements && !showSearch
                 if (onTabs) {
                     FloatingBottomBar(
                         current = tab,

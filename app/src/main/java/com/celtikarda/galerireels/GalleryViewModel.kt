@@ -61,9 +61,9 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     var loaded by mutableStateOf(false)
         private set
-    /** Karışık sıra mı (seçim kaydedilir, uygulama yeniden açılınca da geçerli) */
-    val shuffled: Boolean
-        get() = stats.shuffled
+    /** Reels sırası (seçim kaydedilir, uygulama yeniden açılınca da geçerli) */
+    val sortOrder: SortOrder
+        get() = stats.sortOrder
     var openAlbum by mutableStateOf<Album?>(null)
         private set
 
@@ -582,7 +582,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
                 all.filter { it.albumId == album.id }
             }
         }
-        items = if (shuffled) source.shuffled() else source
+        items = sortVideos(source, sortOrder, ::viewsOf)
         resetDeleteMode()
         openAlbum = album
     }
@@ -611,16 +611,31 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         openAlbum = Album(Album.ALL, str(R.string.all_videos), all.size, all.first())
     }
 
-    /** Sırayı değiştirir; o an bakılan video yerinde kalsın diye yeni indeksini döndürür. */
-    fun toggleShuffle(currentId: Long?): Int {
-        stats.updateShuffled(!shuffled)
+    /** Sırayı değiştirir; o an bakılan video ekranda kalsın diye yeni indeksini döndürür. */
+    fun setSortOrder(order: SortOrder, currentId: Long?): Int {
+        stats.updateSortOrder(order)
         val current = source.firstOrNull { it.id == currentId }
-        items = when {
-            !shuffled -> source
-            current != null -> listOf(current) + source.filter { it.id != currentId }.shuffled()
-            else -> source.shuffled()
+        items = if (order == SortOrder.SHUFFLE && current != null) {
+            listOf(current) + source.filter { it.id != currentId }.shuffled()
+        } else {
+            sortVideos(source, order, ::viewsOf)
         }
         return items.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
+    }
+
+    // --- Arama
+
+    /** Görünür videolarda (gizli klasörler hariç) dosya, klasör ve yıl araması */
+    fun search(query: String): List<VideoItem> = searchVideos(visibleVideos, query)
+
+    /** Arama sonuçlarını dokunulandan başlatır; kaydırınca ızgaradaki sırayla devam eder */
+    fun openSearch(results: List<VideoItem>, first: VideoItem, query: String) {
+        val start = results.indexOfFirst { it.id == first.id }
+        if (start < 0) return
+        source = results
+        items = results.drop(start) + results.take(start)
+        resetDeleteMode()
+        openAlbum = Album(Album.SEARCH, "“${query.trim()}”", results.size, first)
     }
 
     fun isLiked(item: VideoItem): Boolean = stats.stat(item.key).liked

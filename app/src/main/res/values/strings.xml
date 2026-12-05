@@ -292,8 +292,23 @@
     <string name="frame_failed">Couldn\'t grab a frame from this video</string>
     <string name="marked_delete">Added to the delete list</string>
     <string name="no_more_videos">No more videos to show</string>
-    <string name="shuffled">Shuffled</string>
-    <string name="newest_first">Newest first</string>
+    <string name="sort_by">Order</string>
+    <string name="sort_by_current">Order: %1$s</string>
+    <string name="sort_shuffle">Shuffled</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_largest">Largest first</string>
+    <string name="sort_longest">Longest first</string>
+    <string name="sort_most_watched">Most watched</string>
+    <string name="search">Search</string>
+    <string name="search_hint">File, folder or year</string>
+    <string name="search_tip">Type part of a file name, a folder (WhatsApp, Camera, Download) or a year (2024). Turkish letters and capitals don\'t matter.</string>
+    <string name="search_none">Nothing found for “%1$s”</string>
+    <string name="clear">Clear</string>
+    <plurals name="n_results">
+        <item quantity="one">%1$s result</item>
+        <item quantity="other">%1$s results</item>
+    </plurals>
     <string name="clean_view_hint">Clean view · back or hold the center: buttons</string>
     <string name="unlocked">Unlocked</string>
     <string name="ff_badge">2x Forward ⏩</string>

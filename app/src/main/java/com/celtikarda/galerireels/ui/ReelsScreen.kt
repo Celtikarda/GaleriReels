@@ -156,6 +156,7 @@ import com.celtikarda.galerireels.MediaActions
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.ReelsPlayback
 import com.celtikarda.galerireels.SeekPreview
+import com.celtikarda.galerireels.SortOrder
 import com.celtikarda.galerireels.DeleteFilter
 import com.celtikarda.galerireels.VideoItem
 import com.celtikarda.galerireels.VideoThumb
@@ -924,13 +925,13 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         ) {
             TopBar(
                 title = album.name,
-                shuffled = vm.shuffled,
-                showShuffle = !deleting,
+                sortOrder = vm.sortOrder,
+                showSort = !deleting,
                 fullscreen = fullscreen,
                 onBack = leave,
-                onToggleShuffle = {
-                    val index = vm.toggleShuffle(current?.id)
-                    chipText = str(if (vm.shuffled) R.string.shuffled else R.string.newest_first)
+                onPickSort = { order ->
+                    val index = vm.setSortOrder(order, current?.id)
+                    chipText = order.title
                     chipTick++
                     scope.launch { pagerState.scrollToPage(index) }
                 },
@@ -2792,11 +2793,11 @@ private fun ErrorBox(message: String, onReport: () -> Unit, modifier: Modifier) 
 @Composable
 private fun TopBar(
     title: String,
-    shuffled: Boolean,
-    showShuffle: Boolean,
+    sortOrder: SortOrder,
+    showSort: Boolean,
     fullscreen: Boolean,
     onBack: () -> Unit,
-    onToggleShuffle: () -> Unit,
+    onPickSort: (SortOrder) -> Unit,
     onToggleFullscreen: () -> Unit,
     onLock: () -> Unit,
     onHideUi: () -> Unit,
@@ -2822,13 +2823,45 @@ private fun TopBar(
             style = textShadow,
             modifier = Modifier.weight(1f),
         )
-        if (showShuffle) {
-            IconButton(onClick = onToggleShuffle) {
-                Icon(
-                    painterResource(R.drawable.ic_shuffle),
-                    contentDescription = str(if (shuffled) R.string.shuffled else R.string.newest_first),
-                    tint = if (shuffled) Color.White else Color.White.copy(alpha = 0.4f),
-                )
+        if (showSort) {
+            // Sıra menüsü: karışık, en yeni, en eski, en büyük, en uzun, en çok izlenen
+            var sortMenuOpen by remember { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { sortMenuOpen = true }) {
+                    Icon(
+                        painterResource(if (sortOrder == SortOrder.SHUFFLE) R.drawable.ic_shuffle else R.drawable.ic_sort),
+                        contentDescription = str(R.string.sort_by_current, sortOrder.title),
+                        tint = Color.White,
+                    )
+                }
+                DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                    Text(
+                        str(R.string.sort_by),
+                        color = appColors.textSecondary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
+                    SortOrder.entries.forEach { order ->
+                        val selected = order == sortOrder
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    order.title,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (selected) FavoriteYellow else appColors.textPrimary,
+                                )
+                            },
+                            trailingIcon = if (selected) {
+                                { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = FavoriteYellow) }
+                            } else null,
+                            onClick = {
+                                sortMenuOpen = false
+                                onPickSort(order)
+                            },
+                        )
+                    }
+                }
             }
         }
         if (fullscreen) {

@@ -290,6 +290,12 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     /** Reels sırası: karışık ya da yeniden eskiye (uygulama kapanınca da hatırlanır) */
     var shuffled by mutableStateOf(prefs.getBoolean(KEY_SHUFFLED, true))
         private set
+    /** Reels sırası (karışık, en yeni, en eski, en büyük, en uzun, en çok izlenen); eski kurulumda karışık/yeniden eskiye seçiminden gelir */
+    var sortOrder by mutableStateOf(
+        SortOrder.entries.firstOrNull { it.name == prefs.getString(KEY_SORT_ORDER, null) }
+            ?: if (shuffled) SortOrder.SHUFFLE else SortOrder.NEWEST,
+    )
+        private set
     /** Gösterilecek içerik türü: Videolar, Fotoğraflar ya da Tümü */
     var mediaMode by mutableStateOf(
         MediaMode.entries.firstOrNull { it.name == prefs.getString(KEY_MEDIA_MODE, null) } ?: MediaMode.VIDEOS,
@@ -477,6 +483,13 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         scheduleSave()
     }
 
+    /** Sıra seçimi; yedekteki eski "karışık mı" bilgisi de güncel kalır */
+    fun updateSortOrder(order: SortOrder) {
+        sortOrder = order
+        prefs.edit { putString(KEY_SORT_ORDER, order.name) }
+        updateShuffled(order == SortOrder.SHUFFLE)
+    }
+
     fun updateMediaMode(mode: MediaMode) {
         mediaMode = mode
         mediaModeAsked = true
@@ -564,6 +577,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         if (!prefs.contains(KEY_SHUFFLED) && saved.shuffled != null) {
             shuffled = saved.shuffled
             prefs.edit { putBoolean(KEY_SHUFFLED, saved.shuffled) }
+            if (!prefs.contains(KEY_SORT_ORDER)) sortOrder = if (saved.shuffled) SortOrder.SHUFFLE else SortOrder.NEWEST
         }
         if (!prefs.contains(KEY_BG_PLAY) && saved.backgroundPlay != null) {
             backgroundPlay = saved.backgroundPlay
@@ -674,6 +688,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         const val KEY_VOLUME_KEY_BOOST = "volume_key_boost"
         const val KEY_OWN_VOLUME_BAR = "own_volume_bar"
         const val KEY_SHUFFLED = "shuffled"
+        const val KEY_SORT_ORDER = "sort_order"
         const val KEY_MEDIA_MODE = "media_mode"
         const val KEY_MEDIA_MODE_ASKED = "media_mode_asked"
         const val KEY_THEME_MODE = "theme_mode"

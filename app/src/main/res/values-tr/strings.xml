@@ -291,8 +291,23 @@
     <string name="frame_failed">Bu videodan kare alınamadı</string>
     <string name="marked_delete">Silinecekler listesine eklendi</string>
     <string name="no_more_videos">Gösterilecek video kalmadı</string>
-    <string name="shuffled">Karışık sıra</string>
-    <string name="newest_first">Yeniden eskiye</string>
+    <string name="sort_by">Sıra</string>
+    <string name="sort_by_current">Sıra: %1$s</string>
+    <string name="sort_shuffle">Karışık</string>
+    <string name="sort_newest">En yeni</string>
+    <string name="sort_oldest">En eski</string>
+    <string name="sort_largest">En büyük</string>
+    <string name="sort_longest">En uzun</string>
+    <string name="sort_most_watched">En çok izlenen</string>
+    <string name="search">Ara</string>
+    <string name="search_hint">Dosya, klasör ya da yıl</string>
+    <string name="search_tip">Dosya adının bir kısmını, bir klasörü (WhatsApp, Camera, Download) ya da bir yılı (2024) yaz. Türkçe harf ve büyük-küçük harf fark etmez.</string>
+    <string name="search_none">“%1$s” için bir şey bulunamadı</string>
+    <string name="clear">Temizle</string>
+    <plurals name="n_results">
+        <item quantity="one">%1$s sonuç</item>
+        <item quantity="other">%1$s sonuç</item>
+    </plurals>
     <string name="clean_view_hint">Sade görünüm · geri tuşu ya da ortaya basılı tut: düğmeler</string>
     <string name="unlocked">Kilit açıldı</string>
     <string name="ff_badge">2x İleri ⏩</string>

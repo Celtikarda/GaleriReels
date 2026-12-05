@@ -41,6 +41,19 @@ Veriler (beğeniler, izlenme sayıları) sadece telefonda ve seçtiğin bir klas
 internete yalnızca yeni sürüm çıktı mı diye GitHub'a bakmak için bağlanıyor, bunu da Ayarlar'dan
 kapatabilirsin.
 
+## Hangi telefonda deneniyor
+
+Her sürümü kendi telefonumda, vivo V50 Lite'ın 4G modelinde (V2441) deniyorum. Akıcılığı da
+release build ile bu telefonda ölçüyorum. Orta seviye bir telefon: Snapdragon 685, 8 GB RAM, 6,77
+inç 1080x2392 AMOLED ekran (120 Hz), 6500 mAh pil, Android 15 (Funtouch OS 15). Aynı ismin 5G
+modeli farklı işlemcili, orada denemedim.
+
+Bu telefonun donanımı H.264, HEVC ve VP9 videoları en fazla 1920x1088 çözünürlükte açabiliyor,
+AV1 için donanım desteği yok. Kendi kamerası da en fazla 1080p 30 fps çekiyor. Bundan büyük
+videolar (1440p, 4K, dikey 1440x1600 60 fps edit'ler) ve AV1 webm'ler otomatik olarak VLC'ye
+geçiyor ve yine oynuyor. Sadece ilk açılışları biraz daha uzun sürüyor. Daha güçlü bir telefonda bu
+videolar da doğrudan donanımla açılır.
+
 ## Sırada ne var
 
 - iPhone sürümü istendi ama şimdilik yok. Apple'ın yıllık geliştirici ücreti var, kodun da büyük

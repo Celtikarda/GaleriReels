@@ -2,6 +2,11 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.2 (5 Aralık 2026)
+
+- Arama: ana ekrandaki büyüteçten. Dosya adında, klasörde ya da yılda arar ("whatsapp", "camera", "2024", ya da "tatil 2024" gibi birkaç kelime). Türkçe harf ve büyük-küçük harf fark etmez. Sonuçlar en yeni, en eski, en büyük, en uzun ya da en çok izlenene göre dizilir; dokunduğun video Reels'te açılır.
+- Sıralama: izlerken üstteki karıştır düğmesi artık bir menü. Karışık, en yeni, en eski, en büyük, en uzun, en çok izlenen. Seçimin kaydedilir; sırayı değiştirince izlediğin video yerinde kalır.
+
 ## 2.1 (3 Aralık 2026)
 
 - Listeler: kendi video listelerini yaparsın. İzlerken üç nokta menüsünden "Listeye ekle", bir video birden çok listede olabilir. Listeler alttaki yeni Listeler sekmesinde, basılı tutunca yeniden adlandırır ya da silersin.

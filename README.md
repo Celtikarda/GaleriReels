@@ -30,6 +30,7 @@ indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
   işaretleyip silersin.
 - Kendi listelerini yaparsın (VLC'deki gibi): izlerken üç nokta menüsünden "Listeye ekle", listeler
   alttaki Listeler sekmesinde.
+- Arama (dosya, klasör ya da yıl) ve sıralama: en yeni, en eski, en büyük, en uzun, en çok izlenen.
 - Beğendiğin videolar temizlikte hiç önüne gelmez.
 - Her ay en çok izlediklerinin özeti çıkar, istersen hikâye olarak paylaşırsın.
 - Klasör gizleme (istersen PIN ya da parmak iziyle), kırpma, uyku zamanlayıcısı, küçük pencere.

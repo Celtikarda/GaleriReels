@@ -223,7 +223,9 @@ private fun ResultTile(video: VideoItem, label: String, onClick: () -> Unit) {
                 .background(Makara.Surface)
         ) {
             AsyncImage(
-                model = VideoThumb(video.uri, 320),
+                // Arama sonuçları az ve tek tek bakılıyor: büyük dosyaların karesi de aranır
+                // (sırayla, kaydırınca iptal olur; bulunan kare diske yazılır, her yerde kullanılır)
+                model = VideoThumb(video.uri, 320, allowLarge = true),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

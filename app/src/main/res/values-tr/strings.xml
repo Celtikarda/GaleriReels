@@ -473,6 +473,7 @@
     <string name="most_liked">En çok beğendiklerin</string>
     <string name="you_month_line">%1$s aktif · %2$s</string>
     <string name="achievements_progress">%1$s / %2$s açıldı</string>
+    <string name="you_settings_detail">Oynatma, yedek, gizli klasörler, dil</string>
     <string name="tab_lists">Listeler</string>
     <string name="new_list_action">+ Yeni liste</string>
     <string name="new_list">Yeni liste</string>

@@ -26,9 +26,15 @@ import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
 import com.celtikarda.galerireels.unlockedCount
 
-/** Sen sekmesi: bu ay (dokununca aylık özet), başarımlar */
+/** Sen sekmesi: bu ay (dokununca aylık özet), başarımlar, ayarlar */
 @Composable
-fun YouScreen(vm: GalleryViewModel, onOpenRecap: () -> Unit, onOpenAchievements: () -> Unit, contentBottomPadding: Dp) {
+fun YouScreen(
+    vm: GalleryViewModel,
+    onOpenRecap: () -> Unit,
+    onOpenAchievements: () -> Unit,
+    onOpenSettings: () -> Unit,
+    contentBottomPadding: Dp,
+) {
     val recap = remember(vm.stats.historyRevision, vm.videoCount) { vm.monthlyRecap() }
     val unlocked = unlockedCount(vm.stats.unlocked)
     Column(
@@ -57,6 +63,12 @@ fun YouScreen(vm: GalleryViewModel, onOpenRecap: () -> Unit, onOpenAchievements:
             title = str(R.string.achievements),
             detail = str(R.string.achievements_progress, formatCount(unlocked), formatCount(achievements.size)),
             onClick = onOpenAchievements,
+        )
+        Spacer(Modifier.height(8.dp))
+        YouBox(
+            title = str(R.string.settings),
+            detail = str(R.string.you_settings_detail),
+            onClick = onOpenSettings,
         )
     }
 }

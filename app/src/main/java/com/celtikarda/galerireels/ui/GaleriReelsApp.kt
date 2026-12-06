@@ -230,6 +230,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                         vm = vm,
                         onOpenRecap = { showRecap = true },
                         onOpenAchievements = { showAchievements = true },
+                        onOpenSettings = { showSettings = true },
                         contentBottomPadding = bottomSpace,
                     )
                     else -> AlbumsScreen(

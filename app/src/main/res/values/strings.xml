@@ -474,6 +474,7 @@
     <string name="most_liked">Most liked</string>
     <string name="you_month_line">%1$s active · %2$s</string>
     <string name="achievements_progress">%1$s / %2$s unlocked</string>
+    <string name="you_settings_detail">Playback, backup, hidden folders, language</string>
     <string name="tab_lists">Lists</string>
     <string name="new_list_action">+ New list</string>
     <string name="new_list">New list</string>

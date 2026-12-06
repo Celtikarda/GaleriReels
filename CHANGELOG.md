@@ -2,6 +2,11 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.2.1 (6 Aralık 2026)
+
+- Sen sekmesine Temizlik ve Ayarlar eklendi. Temizlik kutusu bu ay ne kadar yer boşalttığını da yazıyor.
+- Aramada çok büyük videoların (film, dizi bölümü) küçük resmi boş çıkıyordu, artık görünüyor.
+
 ## 2.2 (5 Aralık 2026)
 
 - Arama: ana ekrandaki büyüteçten. Dosya adında, klasörde ya da yılda arar ("whatsapp", "camera", "2024", ya da "tatil 2024" gibi birkaç kelime). Türkçe harf ve büyük-küçük harf fark etmez. Sonuçlar en yeni, en eski, en büyük, en uzun ya da en çok izlenene göre dizilir; dokunduğun video Reels'te açılır.

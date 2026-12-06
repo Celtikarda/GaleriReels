@@ -14,19 +14,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.celtikarda.galerireels.GalleryViewModel
+import com.celtikarda.galerireels.MediaActions
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.achievements
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
 import com.celtikarda.galerireels.unlockedCount
 
-/** Sen sekmesi: bu ay (dokununca aylık özet), başarımlar, ayarlar */
+/** Sen sekmesi: bu ay (dokununca aylık özet), başarımlar, temizlik, ayarlar */
 @Composable
 fun YouScreen(
     vm: GalleryViewModel,
@@ -37,6 +42,8 @@ fun YouScreen(
 ) {
     val recap = remember(vm.stats.historyRevision, vm.videoCount) { vm.monthlyRecap() }
     val unlocked = unlockedCount(vm.stats.unlocked)
+    var cleanupOpen by rememberSaveable { mutableStateOf(false) }
+    if (cleanupOpen) CleanupSheet(vm, onDismiss = { cleanupOpen = false })
     Column(
         Modifier
             .fillMaxSize()
@@ -64,6 +71,16 @@ fun YouScreen(
             detail = str(R.string.achievements_progress, formatCount(unlocked), formatCount(achievements.size)),
             onClick = onOpenAchievements,
         )
+        // Silme için çöp kutusu gerekiyor (Android 11+); yoksa ana ekranda da Temizlik çıkmaz
+        if (MediaActions.trashSupported) {
+            Spacer(Modifier.height(8.dp))
+            YouBox(
+                title = str(R.string.cleanup),
+                detail = if (recap.cleanedBytes > 0) str(R.string.you_cleaned_month, formatSize(recap.cleanedBytes))
+                else str(R.string.cleanup_hint),
+                onClick = { cleanupOpen = true },
+            )
+        }
         Spacer(Modifier.height(8.dp))
         YouBox(
             title = str(R.string.settings),

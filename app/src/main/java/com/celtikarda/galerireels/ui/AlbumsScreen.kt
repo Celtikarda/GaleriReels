@@ -344,25 +344,7 @@ fun AlbumsScreen(
         )
     }
 
-    if (cleanupOpen) {
-        ModalBottomSheet(onDismissRequest = { cleanupOpen = false }, containerColor = Makara.Surface) {
-            val unwatched = vm.unwatched()
-            val duplicates = vm.duplicateCopies
-            CleanupCard(
-                mode = mode,
-                unwatchedCount = unwatched.size,
-                unwatchedBytes = unwatched.sumOf { it.sizeBytes },
-                cleanedToday = vm.stats.cleanedToday,
-                duplicateCount = duplicates.size,
-                duplicateBytes = duplicates.sumOf { it.sizeBytes },
-                onStart = { cleanupOpen = false; vm.openCleanup() },
-                onStartDuplicates = { cleanupOpen = false; vm.openDuplicateCleanup() },
-                smartGroups = vm.smartGroups(),
-                onStartSmart = { cleanupOpen = false; vm.openSmartCleanup(it) },
-            )
-            Spacer(Modifier.navigationBarsPadding().height(16.dp))
-        }
-    }
+    if (cleanupOpen) CleanupSheet(vm, onDismiss = { cleanupOpen = false })
 
     pendingHide?.let { folder ->
         AlertDialog(
@@ -392,6 +374,29 @@ fun AlbumsScreen(
                 }
             },
         )
+    }
+}
+
+/** Temizlik seçenekleri (ana ekrandaki Temizlik kutusu ve Sen sekmesi ortak açar) */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CleanupSheet(vm: GalleryViewModel, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Makara.Surface) {
+        val unwatched = vm.unwatched()
+        val duplicates = vm.duplicateCopies
+        CleanupCard(
+            mode = vm.stats.mediaMode,
+            unwatchedCount = unwatched.size,
+            unwatchedBytes = unwatched.sumOf { it.sizeBytes },
+            cleanedToday = vm.stats.cleanedToday,
+            duplicateCount = duplicates.size,
+            duplicateBytes = duplicates.sumOf { it.sizeBytes },
+            onStart = { onDismiss(); vm.openCleanup() },
+            onStartDuplicates = { onDismiss(); vm.openDuplicateCleanup() },
+            smartGroups = vm.smartGroups(),
+            onStartSmart = { onDismiss(); vm.openSmartCleanup(it) },
+        )
+        Spacer(Modifier.navigationBarsPadding().height(16.dp))
     }
 }
 

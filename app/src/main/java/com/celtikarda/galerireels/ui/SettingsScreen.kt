@@ -158,7 +158,7 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
         Card {
             val currentMode = stats.mediaMode
             Text(
-                str(R.string.media_mode_explain),
+                str(if (MediaActions.trashSupported) R.string.media_mode_explain else R.string.media_mode_explain_no_clean),
                 color = appColors.textSecondary,
                 fontSize = 14.sp,
             )

@@ -3,7 +3,8 @@
 Telefonumda yüzlerce video birikmişti ve çoğuna bir daha hiç bakmıyordum. GaleriReels galerideki
 videoları Reels gibi alt alta kaydırarak izletiyor. Bu sırada istemediklerini silmek de kolaylaşıyor.
 
-Android 8.0 ve üstü, 64-bit telefonlarda çalışır. APK'yı [Releases](../../releases) sayfasından
+Android 8.0 ve üstü, 64-bit telefonlarda çalışır. Temizlik, silme modu ve çöp kutusu Android 11 ve
+üstünde var, çünkü Android çöp kutusunu 11. sürümde getirdi. APK'yı [Releases](../../releases) sayfasından
 indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
 
 <p>

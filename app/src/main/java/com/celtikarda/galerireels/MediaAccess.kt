@@ -23,6 +23,11 @@ enum class MediaAccess {
                 Manifest.permission.READ_MEDIA_IMAGES,
                 Manifest.permission.READ_MEDIA_VIDEO,
             )
+            // Android 8-9: yazma izni aynı izin grubunda, tek pencerede birlikte verilir
+            Build.VERSION.SDK_INT < 29 -> arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            )
             else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
 

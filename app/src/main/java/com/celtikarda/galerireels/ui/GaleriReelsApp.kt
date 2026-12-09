@@ -12,7 +12,11 @@ import com.celtikarda.galerireels.Album
 
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.str
+import android.Manifest
 import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -64,6 +68,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -72,6 +77,7 @@ import com.celtikarda.galerireels.AppUpdate
 import com.celtikarda.galerireels.DataFolder
 import com.celtikarda.galerireels.GalleryViewModel
 import com.celtikarda.galerireels.MediaAccess
+import com.celtikarda.galerireels.MediaActions
 import com.celtikarda.galerireels.MediaMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -100,7 +106,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
     var tab by rememberSaveable { mutableStateOf(HomeTab.REEL) }
     val scope = rememberCoroutineScope()
     // Android'in klasör seçme penceresi; seçilen klasöre beğeni ve izlenmeler yazılır
-    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+    val folderPicker = rememberLauncherForActivityResult(OpenDocumentTreeShowStorage()) { tree ->
         if (tree == null) return@rememberLauncherForActivityResult
         scope.launch {
             vm.useFolder(tree)
@@ -111,10 +117,24 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                 .onFailure { Toast.makeText(context, str(R.string.folder_unusable), Toast.LENGTH_LONG).show() }
         }
     }
-    val pickFolder: () -> Unit = {
+    val launchFolderPicker: () -> Unit = {
         scope.launch {
             val start = withContext(Dispatchers.IO) { DataFolder.prepareSuggested(context) }
             folderPicker.launch(start)
+        }
+    }
+    // Android 8-9: klasörü önceden açmak için yazma izni gerekir. Okuma izni zaten verildiyse
+    // aynı gruptan olduğu için Android pencere göstermeden verir; reddedilse de seçici açılır.
+    val writePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        launchFolderPicker()
+    }
+    val pickFolder: () -> Unit = {
+        if (Build.VERSION.SDK_INT < 29 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            writePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            launchFolderPicker()
         }
     }
 
@@ -371,7 +391,7 @@ private fun MediaModeSetupScreen(videoCount: Int, photoCount: Int, onSelect: (Me
         Text(str(R.string.what_browse), color = appColors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
         Text(
-            str(R.string.mode_explain),
+            str(if (MediaActions.trashSupported) R.string.mode_explain else R.string.mode_explain_no_clean),
             color = appColors.textSecondary,
             fontSize = 15.sp,
             textAlign = TextAlign.Center,
@@ -468,3 +488,12 @@ private fun plainNotes(markdown: String): String = markdown
     .replace("**", "")
     .replace("`", "")
     .trim()
+
+/**
+ * Klasör seçici; Android 8-9'da dahili depolama varsayılan olarak gizli olduğu için
+ * (seçici boş "Son" ekranıyla açılıyor) onu açık göstermesini ister.
+ */
+private class OpenDocumentTreeShowStorage : ActivityResultContracts.OpenDocumentTree() {
+    override fun createIntent(context: Context, input: Uri?): Intent =
+        super.createIntent(context, input).putExtra("android.content.extra.SHOW_ADVANCED", true)
+}

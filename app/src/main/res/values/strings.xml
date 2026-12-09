@@ -170,6 +170,7 @@
     <string name="not_now">Not now</string>
     <string name="what_browse">What do you want to browse?</string>
     <string name="mode_explain">You can swipe through your photos vertically just like videos, and swipe left to clean them up. You can change this anytime from the home screen or Settings.</string>
+    <string name="mode_explain_no_clean">You can swipe through your photos vertically just like videos. You can change this anytime from the home screen or Settings.</string>
     <string name="only_videos_n">Videos only (%1$s)</string>
     <string name="only_photos_n">Photos only (%1$s)</string>
     <string name="all_n">All · Photos + videos (%1$s)</string>
@@ -194,6 +195,7 @@
     <string name="saving_pct">Saving… %1$d%%</string>
     <string name="media_mode">Media mode</string>
     <string name="media_mode_explain">You can browse only videos, only photos or both by swiping vertically like Reels, and swipe left to clean up.</string>
+    <string name="media_mode_explain_no_clean">You can browse only videos, only photos or both by swiping vertically like Reels.</string>
     <string name="selected_mode">Mode</string>
     <string name="in_gallery">In gallery</string>
     <string name="likes_and_views">Likes and views</string>

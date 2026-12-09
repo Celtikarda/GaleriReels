@@ -82,6 +82,12 @@ class DataFolder(
                     }
                 }
             }
+            // Android 8-9: aynı şeyi doğrudan dosya olarak yapar (yazma izni verildiyse)
+            if (!dir.exists() && Build.VERSION.SDK_INT < 29) {
+                runCatching {
+                    if (dir.mkdirs()) File(dir, README_FILE).writeText(str(R.string.data_readme), Charsets.UTF_8)
+                }
+            }
             val docId = if (dir.exists()) "primary:${Environment.DIRECTORY_DOCUMENTS}/$DIR_NAME" else "primary:${Environment.DIRECTORY_DOCUMENTS}"
             return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", docId)
         }

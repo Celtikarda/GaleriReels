@@ -2,6 +2,11 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.2.2 (9 Aralık 2026)
+
+- Android 8 ve 9: veri klasörü seçilirken pencere boş bir "Son" ekranıyla açılıyordu. Artık dahili depolama görünüyor ve Documents › GaleriReels klasörü önceden açılıyor.
+- Android 10 ve öncesinde silme ve Temizlik olmadığı için ilk açılıştaki "sola kaydırarak temizleyebilirsin" cümlesi artık bu sürümlerde gösterilmiyor.
+
 ## 2.2.1 (6 Aralık 2026)
 
 - Sen sekmesine Temizlik ve Ayarlar eklendi. Temizlik kutusu bu ay ne kadar yer boşalttığını da yazıyor.

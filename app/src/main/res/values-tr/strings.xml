@@ -169,6 +169,7 @@
     <string name="not_now">Şimdi değil</string>
     <string name="what_browse">Ne gezmek istersin?</string>
     <string name="mode_explain">Fotoğraflarını da tıpkı videolar gibi Reels olarak dikey kaydırabilir ve sola kaydırarak temizleyebilirsin. İstediğin zaman ana ekrandan veya Ayarlar\'dan değiştirebilirsin.</string>
+    <string name="mode_explain_no_clean">Fotoğraflarını da tıpkı videolar gibi Reels olarak dikey kaydırabilirsin. İstediğin zaman ana ekrandan veya Ayarlar\'dan değiştirebilirsin.</string>
     <string name="only_videos_n">Sadece videolar (%1$s)</string>
     <string name="only_photos_n">Sadece fotoğraflar (%1$s)</string>
     <string name="all_n">Tümü · Fotoğraf + Video (%1$s)</string>
@@ -193,6 +194,7 @@
     <string name="saving_pct">Kaydediliyor… %%%1$d</string>
     <string name="media_mode">Medya modu</string>
     <string name="media_mode_explain">Uygulamada sadece videoları, sadece fotoğrafları ya da ikisini birden Reels gibi dikey kaydırarak gezebilir ve sola kaydırarak temizleyebilirsin.</string>
+    <string name="media_mode_explain_no_clean">Uygulamada sadece videoları, sadece fotoğrafları ya da ikisini birden Reels gibi dikey kaydırarak gezebilirsin.</string>
     <string name="selected_mode">Seçili mod</string>
     <string name="in_gallery">Galeride</string>
     <string name="likes_and_views">Beğeniler ve izlenmeler</string>

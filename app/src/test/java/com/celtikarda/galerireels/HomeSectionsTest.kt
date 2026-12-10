@@ -36,6 +36,13 @@ class HomeSectionsTest {
     }
 
     @Test
+    fun monthYear_shownOnlyForOtherYears() {
+        val now = YearMonth.of(2026, 12)
+        assertEquals("ARA", withYear("ARA", YearMonth.of(2026, 12), now))
+        assertEquals("ARA 2025", withYear("ARA", YearMonth.of(2025, 12), now))
+    }
+
+    @Test
     fun monthReels_respectsLimit() {
         val videos = (0 until 15).map { i -> item(i.toLong(), YearMonth.of(2025, 1).plusMonths(i.toLong()).atDay(5).toString()) }
         val reels = monthReels(videos, ZoneOffset.UTC, limit = 12)

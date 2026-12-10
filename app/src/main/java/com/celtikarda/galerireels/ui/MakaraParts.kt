@@ -52,6 +52,7 @@ import com.celtikarda.galerireels.mosaicRows
 import com.celtikarda.galerireels.packMosaic
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
+import com.celtikarda.galerireels.withYear
 import java.time.format.DateTimeFormatter
 
 /*
@@ -221,7 +222,7 @@ internal fun MonthChips(reels: List<MonthReel>, selected: Int, onSelect: (Int) -
     val shortMonth = DateTimeFormatter.ofPattern("MMM", Strings.locale)
     val chips: List<Pair<String, Int>> = buildList {
         if (todayCount > 0) add(str(R.string.today_chip) to todayCount)
-        reels.forEach { add(shortMonth.format(it.month).trimEnd('.').take(3).upper() to it.items.size) }
+        reels.forEach { add(withYear(shortMonth.format(it.month).trimEnd('.').take(3).upper(), it.month) to it.items.size) }
     }
     LazyRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
         itemsIndexed(chips) { i, (label, count) ->

@@ -20,6 +20,10 @@ fun monthReels(videos: List<VideoItem>, zone: ZoneId = ZoneId.systemDefault(), l
         .take(limit)
         .map { MonthReel(it.key, it.value) }
 
+/** Ay adı bu yıldan değilse yılı da yazar ("ARA 2025"), yoksa iki Aralık birbirine karışır */
+fun withYear(name: String, month: YearMonth, now: YearMonth = YearMonth.now()): String =
+    if (month.year == now.year) name else "$name ${month.year}"
+
 /** Mozaikte bir kutunun kapladığı sütun × satır */
 enum class TileSize(val cols: Int, val rows: Int) { BIG(2, 2), TALL(1, 2), WIDE(2, 1), SMALL(1, 1) }
 

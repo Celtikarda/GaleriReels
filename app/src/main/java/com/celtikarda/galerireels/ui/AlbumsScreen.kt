@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
+import com.celtikarda.galerireels.withYear
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -253,7 +254,7 @@ fun AlbumsScreen(
                             )
                         } else if (selectedReel != null) {
                             FilmStrip(
-                                title = str(R.string.month_reel, fullMonth.format(selectedReel.month)),
+                                title = str(R.string.month_reel, withYear(fullMonth.format(selectedReel.month), selectedReel.month)),
                                 items = selectedReel.items,
                                 onPlay = { vm.openMonth(selectedReel, selectedReel.items.first()) },
                                 onItem = { vm.openMonth(selectedReel, it) },

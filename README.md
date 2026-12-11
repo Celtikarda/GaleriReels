@@ -1,5 +1,7 @@
 # GaleriReels
 
+[English](README.en.md)
+
 Telefonumda yüzlerce video birikmişti ve çoğuna bir daha hiç bakmıyordum. GaleriReels galerideki
 videoları Reels gibi alt alta kaydırarak izletiyor. Bu sırada istemediklerini silmek de kolaylaşıyor.
 

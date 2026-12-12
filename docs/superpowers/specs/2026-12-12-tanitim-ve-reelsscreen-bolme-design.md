@@ -10,7 +10,7 @@ Tarih: 2026-12-12 · Durum: Arda sohbette onayladı (2026-12-12) · Görsel kayn
 
 ## Hedefler
 
-- İlk açılışta 3 kart, her zaman "Geç", son kartta "Başla"; Ayarlar'da "Tanıtımı tekrar göster".
+- İlk açılışta 3 kart, her zaman "Geç", son kartta "Başla". Bir kez gösterilir, tekrar açma düğmesi yok (Arda, telefon testinden sonra: "bi daha çıkmasın").
 - `ReelsScreen.kt` konu konu dosyalara ayrılır; **davranış birebir aynı kalır**.
 
 ## Hedef olmayanlar

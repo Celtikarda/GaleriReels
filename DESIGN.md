@@ -233,7 +233,7 @@ Derinlik gölgeyle değil **katmanla** verilir: zemin → kare zemini → kehrib
 - **Yıl şeridi**: sağ kenarda yüzen dikey hap ('26 '25 …), %92 opak kare zemini + gölge; yalnızca kaydırırken görünür; aktif yıl kehribar; dokununca Tüm videolar o yıldan açılır.
 - **Oynatıcı**: üstte "0214 / 1284" + klasör adı; sağda Beğen (aktifken kehribar dolu), Favori, Hız (1×), Kilit; ⋮ menüsünde kırp, uyku, PiP, sil. Altta "12. kez izliyorsun" ve "Sıradaki ↑ 0215".
 - **İlerleme çubuğu**: dinlenirken 10 dp yüksekliğinde 12 parçalı ince şerit (izlenen kısım kehribar, kalan %28 krem); 3 dp kehribar oynatma çizgisi. Parmakla sarılırken film şeridine büyür ve kare önizlemesi gösterir, bırakınca küçülür.
-- **Tanıtım**: ilk açılışta 3 kart (0001 kaydır, 0002 kenar hareketleri ve kilit, 0003 çok izlediğin büyür), her zaman "Geç"; son kartta "Başla". Ayarlar'dan "Tanıtımı tekrar göster".
+- **Tanıtım**: ilk açılışta 3 kart (0001 kaydır, 0002 kenar hareketleri ve kilit, 0003 çok izlediğin büyür), her zaman "Geç"; son kartta "Başla". Yalnız ilk açılışta bir kez; tekrar gösterilmez (Arda, 2026-12-12).
 
 ## Do's and Don'ts
 

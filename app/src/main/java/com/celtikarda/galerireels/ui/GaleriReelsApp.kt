@@ -100,8 +100,6 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
     val requestAccess = { launcher.launch(MediaAccess.permissions) }
 
     var showSettings by rememberSaveable { mutableStateOf(false) }
-    /** Ayarlar'dan "Tanıtımı tekrar göster" */
-    var showTutorial by rememberSaveable { mutableStateOf(false) }
     var showAchievements by rememberSaveable { mutableStateOf(false) }
     var showRecap by rememberSaveable { mutableStateOf(false) }
     var showSearch by rememberSaveable { mutableStateOf(false) }
@@ -219,12 +217,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                         photoCount = vm.allPhotosCount,
                         onSelect = vm::setMediaMode,
                     )
-                    !vm.stats.tutorialSeen || showTutorial -> TutorialScreen(
-                        onDone = {
-                            vm.stats.markTutorialSeen()
-                            showTutorial = false
-                        },
-                    )
+                    !vm.stats.tutorialSeen -> TutorialScreen(onDone = vm.stats::markTutorialSeen)
                     vm.totalVideoCount == 0 -> {
                         val mode = vm.stats.mediaMode
                         val hasOther = vm.totalAnyMediaCount > 0
@@ -255,7 +248,6 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                     showSettings -> SettingsScreen(
                         vm = vm,
                         onPickFolder = pickFolder,
-                        onShowTutorial = { showTutorial = true },
                         onBack = { showSettings = false },
                     )
                     tab == HomeTab.LISTS -> ListsScreen(vm = vm, contentBottomPadding = bottomSpace)
@@ -280,7 +272,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                 val update = vm.updates.available
                 val onHome = vm.loaded && openAlbum == null && vm.stats.mediaModeAsked &&
                     (vm.stats.folder != null || vm.stats.folderPromptDismissed) &&
-                    vm.stats.tutorialSeen && !showTutorial
+                    vm.stats.tutorialSeen
                 if (update != null && vm.updates.showPrompt && onHome) {
                     UpdateDialog(update = update, onDismiss = vm.updates::dismissPrompt)
                 }

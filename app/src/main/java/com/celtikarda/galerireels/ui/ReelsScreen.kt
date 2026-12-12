@@ -769,6 +769,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     chipTick++
                 },
                 onPickSleep = pickSleep,
+                autoNext = vm.stats.autoAdvance,
+                onToggleAutoNext = { vm.stats.updateAutoAdvance(!vm.stats.autoAdvance) },
                 onPip = enterPip,
                 onAbLoop = {
                     if (active) {

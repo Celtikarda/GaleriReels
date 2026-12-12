@@ -494,6 +494,7 @@
     <string name="when_ends_title">When a video ends</string>
     <string name="when_ends_explain">In Reels, go to the next video or replay the same one when it finishes.</string>
     <string name="when_ends_next_short">Go to next</string>
+    <string name="when_ends_menu">When it ends: %1$s</string>
     <string name="when_ends_replay_short">Replay</string>
     <string name="normalize_title">Volume leveling</string>
     <string name="normalize_explain">Brings very quiet and very loud videos closer to the same volume.</string>

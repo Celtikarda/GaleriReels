@@ -238,6 +238,8 @@ internal fun ActionRail(
     onInfo: () -> Unit,
     onPickSpeed: (Float) -> Unit,
     onPickSleep: (minutes: Int) -> Unit,
+    autoNext: Boolean,
+    onToggleAutoNext: () -> Unit,
     onPip: () -> Unit,
     onAbLoop: () -> Unit,
     onSaveFrame: () -> Unit,
@@ -476,6 +478,20 @@ internal fun ActionRail(
                         )
                     }
                 }
+                // Video bitince: sıradakine geç / başa sar (Ayarlar'daki ile aynı ayar); menü açık kalır, yeni durum görünür
+                DropdownMenuItem(
+                    text = {
+                        Text(str(R.string.when_ends_menu, str(if (autoNext) R.string.when_ends_next_short else R.string.when_ends_replay_short)))
+                    },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(if (autoNext) R.drawable.ic_skip_next else R.drawable.ic_repeat),
+                            contentDescription = null,
+                            tint = appColors.textPrimary,
+                        )
+                    },
+                    onClick = onToggleAutoNext,
+                )
                 DropdownMenuItem(
                     text = { Text(str(if (isPhoto) R.string.photo_info else R.string.video_info)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_info), contentDescription = null, tint = appColors.textPrimary) },

@@ -493,6 +493,7 @@
     <string name="when_ends_title">Video bitince</string>
     <string name="when_ends_explain">Reels\'te bir video bitince sıradakine mi geçilsin, yoksa başa mı sarılsın.</string>
     <string name="when_ends_next_short">Sıradakine geç</string>
+    <string name="when_ends_menu">Bitince: %1$s</string>
     <string name="when_ends_replay_short">Başa sar</string>
     <string name="normalize_title">Ses dengeleme</string>
     <string name="normalize_explain">Çok kısık ve çok yüksek videoların sesini birbirine yaklaştırır.</string>

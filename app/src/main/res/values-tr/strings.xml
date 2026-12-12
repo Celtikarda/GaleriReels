@@ -497,4 +497,14 @@
     <string name="normalize_title">Ses dengeleme</string>
     <string name="normalize_explain">Çok kısık ve çok yüksek videoların sesini birbirine yaklaştırır.</string>
     <string name="bg_play_title">Arka planda oynatma</string>
+    <string name="tutorial_skip">Geç</string>
+    <string name="tutorial_next">İleri</string>
+    <string name="tutorial_start">Başla</string>
+    <string name="tutorial_1_title">YUKARI KAYDIR, SIRADAKİ GELSİN</string>
+    <string name="tutorial_1_body">Klasörlerin film şeridi gibi akar. Her kaydırmada bir sonraki kare.</string>
+    <string name="tutorial_2_title">ÇİFT DOKUN, BASILI TUT</string>
+    <string name="tutorial_2_body">Çift dokun, beğen. Sağ kenara basılı tut, 2 kat hızlı izle; sol kenar geri sarar. Ortaya basılı tut, düğmeler gizlensin.</string>
+    <string name="tutorial_3_title">ÇOK İZLEDİĞİN BÜYÜR</string>
+    <string name="tutorial_3_body">Sevdiğin videolar makarada büyür, yarım kalanlar seni kaldığın yerde bekler.</string>
+    <string name="show_tutorial_again">Tanıtımı tekrar göster</string>
 </resources>

@@ -81,7 +81,7 @@ internal fun folderStatusTint(hasFolder: Boolean, palette: AppColors): Color =
     if (hasFolder) palette.textPrimary else WarningOrange
 
 @Composable
-fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () -> Unit) {
+fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onShowTutorial: () -> Unit, onBack: () -> Unit) {
     val stats = vm.stats
     val folder = stats.folder
     val context = LocalContext.current
@@ -493,6 +493,8 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                 selected = rightAction,
                 onSelect = { stats.updateRightHoldAction(it) },
             )
+            Spacer(Modifier.height(14.dp))
+            OutlinedButton(onClick = onShowTutorial) { Text(str(R.string.show_tutorial_again)) }
         }
 
         SectionTitle(str(R.string.app_section), R.drawable.ic_info)

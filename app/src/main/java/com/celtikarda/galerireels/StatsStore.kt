@@ -86,6 +86,12 @@ internal class SavedData(
 )
 
 /**
+ * Tanıtım yalnız uygulamayı ilk kez açana gösterilir: kurulumu çoktan bitirmiş (medya türü
+ * sorulmuş) kullanıcı güncellemeden sonra görmez.
+ */
+internal fun initialTutorialSeen(stored: Boolean, mediaModeAsked: Boolean): Boolean = stored || mediaModeAsked
+
+/**
  * Beğeniler, izlenme sayıları ve günlük izleme geçmişi. Aynı JSON dosyası iki yerde tutulur:
  * uygulamanın kendi klasöründe (hızlı açılış için) ve kullanıcının seçtiği klasörde (uygulama
  * silinse de kalsın diye). Videolar dosya adı + boyutuyla tanınır ([VideoItem.key]).
@@ -304,6 +310,9 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     /** İlk açılışta hangi tür içerik gösterileceği soruldu mu */
     var mediaModeAsked by mutableStateOf(prefs.getBoolean(KEY_MEDIA_MODE_ASKED, false))
         private set
+    /** İlk açılış tanıtımı görüldü (ya da geçildi) mü */
+    var tutorialSeen by mutableStateOf(initialTutorialSeen(prefs.getBoolean(KEY_TUTORIAL_SEEN, false), mediaModeAsked))
+        private set
     /** Uygulama arayüzünün renk teması: Gece, Aydınlık ya da Sistem */
     var themeMode by mutableStateOf(
         ThemeMode.entries.firstOrNull { it.name == prefs.getString(KEY_THEME_MODE, null) } ?: ThemeMode.DARK,
@@ -490,6 +499,11 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         updateShuffled(order == SortOrder.SHUFFLE)
     }
 
+    fun markTutorialSeen() {
+        tutorialSeen = true
+        prefs.edit { putBoolean(KEY_TUTORIAL_SEEN, true) }
+    }
+
     fun updateMediaMode(mode: MediaMode) {
         mediaMode = mode
         mediaModeAsked = true
@@ -560,6 +574,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 putString(KEY_MEDIA_MODE, saved.mediaMode.name)
                 putBoolean(KEY_MEDIA_MODE_ASKED, true)
             }
+            // Yedeği geri yüklenen kullanıcı uygulamayı daha önce kullanmış: tanıtım gerekmez
+            markTutorialSeen()
         }
         if (prefs.getString(KEY_THEME_MODE, null) == null && saved.themeMode != null) {
             themeMode = saved.themeMode
@@ -691,6 +707,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         const val KEY_SORT_ORDER = "sort_order"
         const val KEY_MEDIA_MODE = "media_mode"
         const val KEY_MEDIA_MODE_ASKED = "media_mode_asked"
+        const val KEY_TUTORIAL_SEEN = "tutorial_seen"
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_LEFT_HOLD = "left_hold_action"
         const val KEY_RIGHT_HOLD = "right_hold_action"

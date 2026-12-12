@@ -498,4 +498,14 @@
     <string name="normalize_title">Volume leveling</string>
     <string name="normalize_explain">Brings very quiet and very loud videos closer to the same volume.</string>
     <string name="bg_play_title">Background playback</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_start">Start</string>
+    <string name="tutorial_1_title">SWIPE UP FOR THE NEXT ONE</string>
+    <string name="tutorial_1_body">Your folders roll like a film strip. Every swipe brings the next frame.</string>
+    <string name="tutorial_2_title">DOUBLE TAP, PRESS AND HOLD</string>
+    <string name="tutorial_2_body">Double tap to like. Hold the right edge to watch at 2x; the left edge rewinds. Hold the middle to hide the buttons.</string>
+    <string name="tutorial_3_title">WHAT YOU WATCH MOST GROWS</string>
+    <string name="tutorial_3_body">Videos you love grow on the reel, and unfinished ones wait for you where you left off.</string>
+    <string name="show_tutorial_again">Show the intro again</string>
 </resources>

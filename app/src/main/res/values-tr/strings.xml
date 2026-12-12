@@ -214,11 +214,6 @@
     <string name="trash_info">Çöp kutusunda %1$s (%2$s). Telefon bunları silindikten 30 gün sonra kendiliğinden siler; o zamana kadar geri getirebilirsin. Yerin hemen açılması için kalıcı olarak silebilirsin.</string>
     <string name="restore">Geri getir</string>
     <string name="delete_permanently">Kalıcı olarak sil</string>
-    <string name="favorites_explain">Favoriler telefonunun galerisindeki favorilerle aynı listedir; burada eklediğin galeride de favori olur.</string>
-    <string name="confirmation">Onay</string>
-    <string name="not_asked_media_mgmt">Sorulmuyor (Medya yönetimi izni var)</string>
-    <string name="media_mgmt_explain">Videoları çöp kutusuna taşırken (ve bazı telefonlarda favori eklerken) telefon her seferinde onay sorar. \"Medya yönetimi\" izni verirsen sormaz.</string>
-    <string name="grant_permission">İzni aç</string>
     <string name="pin_saved">PIN kaydedildi</string>
     <string name="hidden_explain">Ana ekranda bir klasöre basılı tutup «Klasörü gizle»yi seçerek gizleyebilirsin. Gizlenen klasörler Tüm videolar, Tarihte bugün ve Temizlik önerilerine girmez.</string>
     <string name="pin_locked">PIN ile kilitli.</string>

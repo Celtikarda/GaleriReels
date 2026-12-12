@@ -215,11 +215,6 @@
     <string name="trash_info">%1$s in the trash (%2$s). Your phone deletes them automatically 30 days after deletion; until then you can restore them. Delete them permanently to free up the space right away.</string>
     <string name="restore">Restore</string>
     <string name="delete_permanently">Delete permanently</string>
-    <string name="favorites_explain">Favorites are the same list as your phone gallery\'s favorites; anything you add here becomes a favorite there too.</string>
-    <string name="confirmation">Confirmation</string>
-    <string name="not_asked_media_mgmt">Not asked (Media management allowed)</string>
-    <string name="media_mgmt_explain">When moving videos to the trash (and on some phones when adding favorites) your phone asks for confirmation every time. It won\'t ask if you grant the \"Media management\" permission.</string>
-    <string name="grant_permission">Grant permission</string>
     <string name="pin_saved">PIN saved</string>
     <string name="hidden_explain">Long-press a folder on the home screen and choose «Hide folder» to hide it. Hidden folders don\'t appear in All videos, On this day or Cleanup suggestions.</string>
     <string name="pin_locked">Locked with a PIN.</string>

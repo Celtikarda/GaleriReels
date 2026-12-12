@@ -44,7 +44,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,8 +58,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import com.celtikarda.galerireels.DataFolder
 import com.celtikarda.galerireels.DecoderCheck
 import com.celtikarda.galerireels.EdgeHoldAction
@@ -87,8 +84,6 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
     // Ayarlardan izin verip dönünce durumu yeniden oku
-    var resumeTick by remember { mutableIntStateOf(0) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumeTick++ }
 
     // Çöp kutusu: 30 günü dolup telefonun sildiklerini listeden düş
     LaunchedEffect(Unit) {
@@ -260,32 +255,6 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                             onClick = { trashAction(trash, false) },
                             colors = ButtonDefaults.buttonColors(containerColor = DeleteRed, contentColor = Color.White),
                         ) { Text(str(R.string.delete_permanently)) }
-                    }
-                }
-            }
-        }
-
-        if (MediaActions.favoritesSupported) {
-            SectionTitle(str(R.string.favorites), R.drawable.ic_star)
-            Card {
-                val canManage = remember(resumeTick) { MediaActions.canManageMedia(context) }
-                Text(
-                    str(R.string.favorites_explain),
-                    color = appColors.textSecondary,
-                    fontSize = 14.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-                if (canManage) {
-                    InfoLine(str(R.string.confirmation), str(R.string.not_asked_media_mgmt))
-                } else {
-                    Text(
-                        str(R.string.media_mgmt_explain),
-                        color = appColors.textPrimary,
-                        fontSize = 14.sp,
-                    )
-                    MediaActions.manageMediaSettings(context)?.let { intent ->
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedButton(onClick = { context.startActivity(intent) }) { Text(str(R.string.grant_permission)) }
                     }
                 }
             }

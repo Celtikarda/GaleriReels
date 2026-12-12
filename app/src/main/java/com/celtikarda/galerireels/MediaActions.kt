@@ -2,16 +2,14 @@ package com.celtikarda.galerireels
 
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
-import android.provider.Settings
 
 /**
  * Galerideki videoları değiştiren istekler (favori, çöp kutusu). Android 11+ bunları kullanıcıya
- * sorarak yapar: dönen PendingIntent bir onay penceresi açar. Kullanıcı Ayarlar'dan "Medya
- * yönetimi" izni verdiyse pencere çıkmadan hemen onaylanır.
+ * sorarak yapar: dönen PendingIntent bir onay penceresi açar. Kullanıcı telefonun ayarlarından
+ * "Medya yönetimi" izni verdiyse pencere çıkmadan hemen onaylanır.
  */
 object MediaActions {
 
@@ -40,18 +38,6 @@ object MediaActions {
     fun deleteRequest(context: Context, uris: List<Uri>): PendingIntent? =
         if (Build.VERSION.SDK_INT >= 30 && uris.isNotEmpty()) {
             MediaStore.createDeleteRequest(context.contentResolver, uris)
-        } else {
-            null
-        }
-
-    /** Android 12+: "Medya yönetimi" izni verilmiş mi (verildiyse onay sorulmaz) */
-    fun canManageMedia(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= 31 && MediaStore.canManageMedia(context)
-
-    /** "Medya yönetimi" izninin açıldığı ayar sayfası; Android 12'den eskiyse null */
-    fun manageMediaSettings(context: Context): Intent? =
-        if (Build.VERSION.SDK_INT >= 31) {
-            Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, Uri.fromParts("package", context.packageName, null))
         } else {
             null
         }

@@ -1,0 +1,385 @@
+package com.celtikarda.galerireels.ui
+
+import com.celtikarda.galerireels.str
+import com.celtikarda.galerireels.MainActivity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.celtikarda.galerireels.R
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+/** Çift dokunulan yerde büyüyüp kaybolan kalp */
+@Composable
+internal fun HeartBurst(position: Offset) {
+    val scale = remember { Animatable(0f) }
+    val alpha = remember { Animatable(1f) }
+    LaunchedEffect(Unit) {
+        scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+        delay(200)
+        alpha.animateTo(0f, tween(250))
+    }
+    val half = with(LocalDensity.current) { 50.dp.toPx() }
+    Icon(
+        painterResource(R.drawable.ic_heart_filled),
+        contentDescription = null,
+        tint = LikeRed,
+        modifier = Modifier
+            .offset { IntOffset((position.x - half).roundToInt(), (position.y - half).roundToInt()) }
+            .size(100.dp)
+            .graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+                this.alpha = alpha.value
+                rotationZ = -10f
+            },
+    )
+}
+
+/**
+ * Ses tuşlarına basınca sağ kenardan kayarak gelen dikey çubuk. [level] 0..2: alt yarısı beyaz
+ * (telefonun sesi, %0..%100), üst yarısı sarı (yükseltme, %100..%200); dolgu su gibi akar.
+ * Her basışta yüzde yazısı yukarı/aşağı kayarak değişir ve hafifçe zıplar; %200'de çerçeve
+ * sarı parlar. Tuşa basılmayınca, telefon kıpırdamayınca ve su durulunca kaybolur.
+ */
+@Composable
+internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
+    var visible by remember { mutableStateOf(false) }
+    val pulse = remember { Animatable(1f) }
+    val slosh = remember { Slosh() }
+    var frame by remember { mutableLongStateOf(0L) }
+    var lastKick by remember { mutableLongStateOf(0L) }
+    val context = LocalContext.current
+    val view = LocalView.current
+    LaunchedEffect(tick) {
+        if (tick == 0) return@LaunchedEffect
+        lastKick = System.nanoTime()
+        // Gizliyken açılınca boştan değil, basıştan önceki seviyeden biraz dökülerek başlar
+        if (!visible) slosh.level = (level - 0.07f).coerceAtLeast(0f)
+        slosh.pour(level)
+        visible = true
+    }
+    // Çubuk ekrandayken sensörler dinlenir ve sıvı her karede adımlanır. Son tuşa basıştan
+    // 1.8 sn sonra sıvı durulunca, durulmazsa (yürürken telefon hep sallanır) en geç 2.6 sn sonra
+    // çubuk kaybolur; telefonun hareketi çubuğu ekranda tutmaz
+    // Sadece debug testleri (MainActivity.fakeFlip / slowMo); release'de ikisi de kapalı
+    val slowMo = MainActivity.slowMo
+    var simTime by remember { mutableFloatStateOf(0f) }
+    DisposableEffect(visible) {
+        val stop = if (visible) {
+            listenGravity(
+                context,
+                { view.display?.rotation ?: 0 },
+                onShake = { side, along -> slosh.onShake(side, along) },
+            ) { x, y ->
+                if (MainActivity.fakeFlip) {
+                    // Masada yatan telefonda da çalışsın: önce dik, 0,3 sn sonra ters
+                    slosh.onGravity(0f, if (simTime > 0.3f) -9.8f else 9.8f, System.nanoTime())
+                } else {
+                    slosh.onGravity(x, y, System.nanoTime())
+                }
+            }
+        } else ({})
+        onDispose { stop() }
+    }
+    LaunchedEffect(visible) {
+        if (!visible) return@LaunchedEffect
+        var last = 0L
+        simTime = 0f
+        while (true) {
+            val now = withFrameNanos { it }
+            if (last != 0L) {
+                val dt = (now - last) / 1e9f * slowMo
+                slosh.step(dt)
+                simTime += dt
+            }
+            last = now
+            frame = now
+            val quiet = System.nanoTime() - lastKick
+            if (slowMo < 1f) {
+                if (quiet > 30_000_000_000L) { visible = false; break } else continue
+            }
+            if (quiet > 2_600_000_000L || (quiet > 1_800_000_000L && slosh.settled)) {
+                visible = false
+                break
+            }
+        }
+    }
+    LaunchedEffect(tick) {
+        if (tick == 0) return@LaunchedEffect
+        pulse.snapTo(1.22f)
+        pulse.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 600f))
+    }
+    val glow by animateFloatAsState(if (level >= 1.995f) 1f else 0f, tween(260), label = "boostGlow")
+    val percent = (level * 100).roundToInt()
+    val accent = if (percent > 100) FavoriteYellow else Color.White
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier.padding(end = 18.dp),
+        enter = slideInHorizontally(spring(dampingRatio = 0.7f, stiffness = 500f)) { it * 2 } + fadeIn(),
+        exit = slideOutHorizontally(tween(260)) { it * 2 } + fadeOut(tween(260)),
+    ) {
+        val shape = RoundedCornerShape(30.dp)
+        Column(
+            Modifier
+                .graphicsLayer {
+                    val s = 1f + (pulse.value - 1f) * 0.25f
+                    scaleX = s
+                    scaleY = s
+                }
+                .border(2.dp, FavoriteYellow.copy(alpha = 0.9f * glow), shape)
+                .clip(shape)
+                .background(Color.Black.copy(alpha = 0.72f))
+                .padding(horizontal = 12.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AnimatedContent(
+                targetState = percent,
+                transitionSpec = {
+                    if (targetState > initialState) {
+                        (slideInVertically { it } + fadeIn()) togetherWith (slideOutVertically { -it } + fadeOut())
+                    } else {
+                        (slideInVertically { -it } + fadeIn()) togetherWith (slideOutVertically { it } + fadeOut())
+                    }
+                },
+                label = "boostPercent",
+            ) { value ->
+                Text(
+                    str(R.string.percent, value),
+                    color = if (value > 100) FavoriteYellow else Color.White,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    // Sabit genişlik: %80 → %200 arasında kutu daralıp genişlemesin
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier
+                        .width(54.dp)
+                        .graphicsLayer {
+                            scaleX = pulse.value
+                            scaleY = pulse.value
+                        },
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            // Su gibi akan dolgu: beyaz %100 yerçekimi tarafında, sarı yükseltme onun üstünde
+            val boostBrush = remember { Brush.verticalGradient(listOf(Color(0xFFFF8A3D), FavoriteYellow)) }
+            Canvas(Modifier.width(22.dp).height(170.dp)) {
+                frame // her karede yeniden çiz
+                drawLiquid(slosh, Color.White, boostBrush, Color.White.copy(alpha = 0.18f))
+            }
+            Spacer(Modifier.height(12.dp))
+            Icon(
+                painterResource(if (percent == 0) R.drawable.ic_volume_off else R.drawable.ic_volume_on),
+                contentDescription = str(R.string.volume),
+                tint = accent,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Parlaklık / ses ayarlanırken ekranın ortasında simge, çubuk ve yüzde. Ses için [level] 1'in
+ * üstündeyse yükseltme bölgesi: çubuk dolu kalır, üstüne sarı yükseltme kısmı biner.
+ */
+@Composable
+internal fun AdjustIndicator(brightness: Boolean, level: Float, modifier: Modifier) {
+    val boosting = !brightness && level > 1f
+    val accent = if (boosting) FavoriteYellow else Color.White
+    Row(
+        modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color.Black.copy(alpha = 0.65f))
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(
+                when {
+                    brightness -> R.drawable.ic_brightness
+                    level <= 0f -> R.drawable.ic_volume_off
+                    else -> R.drawable.ic_volume_on
+                }
+            ),
+            contentDescription = str(if (brightness) R.string.brightness else R.string.volume),
+            tint = accent,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(
+            Modifier
+                .width(140.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.25f))
+        ) {
+            Box(Modifier.fillMaxWidth(level.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White))
+            if (boosting) {
+                Box(Modifier.fillMaxWidth((level - 1f).coerceIn(0f, 1f)).fillMaxHeight().background(FavoriteYellow))
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(
+            str(R.string.percent, (level * 100).roundToInt()),
+            color = accent,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.width(44.dp),
+        )
+    }
+}
+
+/**
+ * Ekran kilidi: bütün dokunuşları yutar. Dokununca (ya da geri tuşunda) kilit düğmesi birkaç
+ * saniye görünür; ona dokununca kilit açılır.
+ */
+@Composable
+internal fun LockOverlay(hintTick: Int, onUnlock: () -> Unit, onShowHint: () -> Unit) {
+    var visible by remember { mutableStateOf(true) }
+    LaunchedEffect(hintTick) {
+        visible = true
+        delay(2500)
+        visible = false
+    }
+    val showHint by rememberUpdatedState(onShowHint)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false).consume()
+                    showHint()
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        event.changes.forEach { it.consume() }
+                        if (event.changes.none { it.pressed }) break
+                    }
+                }
+            }
+    ) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(16.dp),
+        ) {
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.Black.copy(alpha = 0.65f))
+                    .clickable(onClick = onUnlock)
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(R.drawable.ic_lock_open), contentDescription = str(R.string.unlock), tint = Color.White, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(str(R.string.tap_to_unlock), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** Durdurulmuş videoda bir kare geri / ileri */
+@Composable
+internal fun FrameStepButtons(onStep: (forward: Boolean) -> Unit, modifier: Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(false to "‹ " + str(R.string.one_frame), true to str(R.string.one_frame) + " ›").forEach { (forward, label) ->
+            Text(
+                label,
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.Black.copy(alpha = 0.5f))
+                    .clickable { onStep(forward) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
+    }
+}
+
+/** Yatay tam ekranda kenara çift dokununca: "⏪ 10 sn" / "20 sn ⏩", kısa süre görünüp kaybolur */
+@Composable
+internal fun SeekBurst(seconds: Int, forward: Boolean, modifier: Modifier) {
+    val alpha = remember { Animatable(1f) }
+    LaunchedEffect(Unit) {
+        delay(450)
+        alpha.animateTo(0f, tween(250))
+    }
+    Text(
+        if (forward) str(R.string.seconds_short, seconds) + " ⏩" else "⏪ " + str(R.string.seconds_short, seconds),
+        color = Color.White,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = modifier
+            .graphicsLayer { this.alpha = alpha.value }
+            .clip(RoundedCornerShape(50))
+            .background(Color.Black.copy(alpha = 0.5f))
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+    )
+}

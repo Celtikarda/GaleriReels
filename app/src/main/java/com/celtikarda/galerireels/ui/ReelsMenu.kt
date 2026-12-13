@@ -42,7 +42,7 @@ private val sleepOptions = listOf(0, 15, 30, 45, 60, 90)
 
 /**
  * Üst çubuktaki ⋮ menüsü: sütuna sığmayan düğmeler, silme modu, favoriler, listeler, sıralama,
- * sessiz, ses yükseltme, uyku, PiP, A-B, kırp, kare, bitince, bilgi.
+ * sessiz, ses yükseltme, uyku, PiP, A-B, kırp, kare, bilgi.
  */
 @Composable
 internal fun PlayerMenu(

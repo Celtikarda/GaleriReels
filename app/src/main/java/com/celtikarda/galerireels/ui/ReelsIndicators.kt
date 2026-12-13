@@ -54,7 +54,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -99,10 +98,10 @@ internal fun HeartBurst(position: Offset) {
 }
 
 /**
- * Ses tuşlarına basınca sağ kenardan kayarak gelen dikey çubuk. [level] 0..2: alt yarısı beyaz
- * (telefonun sesi, %0..%100), üst yarısı sarı (yükseltme, %100..%200); dolgu su gibi akar.
+ * Ses tuşlarına basınca sağ kenardan kayarak gelen dikey çubuk. [level] 0..2: alt yarısı krem
+ * (telefonun sesi, %0..%100), üst yarısı kehribar (yükseltme, %100..%200); dolgu su gibi akar.
  * Her basışta yüzde yazısı yukarı/aşağı kayarak değişir ve hafifçe zıplar; %200'de çerçeve
- * sarı parlar. Tuşa basılmayınca, telefon kıpırdamayınca ve su durulunca kaybolur.
+ * kehribar parlar. Tuşa basılmayınca, telefon kıpırdamayınca ve su durulunca kaybolur.
  */
 @Composable
 internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
@@ -222,7 +221,7 @@ internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
                 )
             }
             Spacer(Modifier.height(12.dp))
-            // Su gibi akan dolgu: beyaz %100 yerçekimi tarafında, sarı yükseltme onun üstünde
+            // Su gibi akan dolgu: krem %100 yerçekimi tarafında, kehribar yükseltme onun üstünde
             val boostBrush = remember { Brush.verticalGradient(listOf(Makara.Amber, Makara.Amber)) }
             Canvas(Modifier.width(22.dp).height(170.dp)) {
                 frame // her karede yeniden çiz
@@ -241,7 +240,7 @@ internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
 
 /**
  * Parlaklık / ses ayarlanırken ekranın ortasında simge, çubuk ve yüzde. Ses için [level] 1'in
- * üstündeyse yükseltme bölgesi: çubuk dolu kalır, üstüne sarı yükseltme kısmı biner.
+ * üstündeyse yükseltme bölgesi: çubuk dolu kalır, üstüne kehribar yükseltme kısmı biner.
  */
 @Composable
 internal fun AdjustIndicator(brightness: Boolean, level: Float, modifier: Modifier) {

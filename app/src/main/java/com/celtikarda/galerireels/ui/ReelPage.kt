@@ -4,12 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
@@ -33,8 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,7 +62,6 @@ internal fun ReelPage(
     fullscreen: Boolean,
     /** Sararken görünen önizleme karesinin en çok yüksekliği (dp) */
     maxPreviewDp: Float,
-    /** Video ekranı doldurur (kenarları kırpılır) */
     /** Okuma yeniden çizimle olur, yeniden yerleşim olmaz: parmakları gecikmesiz takip eder */
     zoom: () -> Float,
     gesturesEnabled: Boolean,
@@ -78,7 +73,6 @@ internal fun ReelPage(
     likes: Int,
     /** Telefonun galerisinde favori mi */
     favorite: Boolean,
-    /** Bu videoyu kaç kez izledin */
     /** Alt bilgideki "N. kez izliyorsun" sırası */
     ordinal: Int,
     muted: Boolean,
@@ -93,7 +87,6 @@ internal fun ReelPage(
     metrics: PlayerMetrics,
     /** Sağ sütunda gösterilecek ve ⋮ menüsüne düşen düğmeler */
     railFit: RailFit,
-    /** Beğenilen / favori video: kaydırınca hemen düşmez, geri gelir ve [onDelete] önce sorar */
     /** Sıradaki kare (son sayfada null) ve onun kare numarası */
     next: VideoItem? = null,
     nextNumber: Int = 0,
@@ -101,6 +94,7 @@ internal fun ReelPage(
     deleting: Boolean = false,
     /** Otomatik geçiş açık mı */
     autoNext: Boolean = false,
+    /** Beğenilen / favori video: kaydırınca hemen düşmez, geri gelir ve [ReelActions.onDelete] önce sorar */
     deleteNeedsConfirm: Boolean = false,
     actions: ReelActions,
 ) {

@@ -54,7 +54,6 @@
     <string name="speed_x">Oynatma hızı: %1$s</string>
     <string name="report_problem">Sorun bildir</string>
     <string name="report_this">Sorunu bildir</string>
-    <string name="sound">Ses</string>
     <string name="brightness">Parlaklık</string>
     <string name="volume">Ses</string>
     <string name="pattern_date">d MMMM yyyy</string>
@@ -327,10 +326,8 @@
     <string name="remove_likes_body_photo">%1$s beğeninin hepsi silinecek. Fotoğraf Beğendiklerin\'den çıkar ve Temizlik\'te artık korunmaz.</string>
     <string name="likes_removed">Beğeniler kaldırıldı</string>
     <string name="new_video_saved">Yeni video Filmler/GaleriReels\'e kaydedildi</string>
-    <string name="original_audio">Orijinal ses</string>
     <string name="unlike">Beğeniyi geri al</string>
     <string name="like">Beğen</string>
-    <string name="view_count">İzlenme sayısı</string>
     <string name="muted_label">Sessiz</string>
     <string name="player_next">Sıradaki</string>
     <string name="player_auto">Otomatik</string>
@@ -499,7 +496,6 @@
     <string name="when_ends_title">Video bitince</string>
     <string name="when_ends_explain">Reels\'te bir video bitince sıradakine mi geçilsin, yoksa başa mı sarılsın.</string>
     <string name="when_ends_next_short">Sıradakine geç</string>
-    <string name="when_ends_menu">Bitince: %1$s</string>
     <string name="when_ends_replay_short">Başa sar</string>
     <string name="normalize_title">Ses dengeleme</string>
     <string name="normalize_explain">Çok kısık ve çok yüksek videoların sesini birbirine yaklaştırır.</string>

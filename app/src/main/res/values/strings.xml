@@ -55,7 +55,6 @@
     <string name="speed_x">Playback speed: %1$s</string>
     <string name="report_problem">Report a problem</string>
     <string name="report_this">Report the problem</string>
-    <string name="sound">Sound</string>
     <string name="brightness">Brightness</string>
     <string name="volume">Volume</string>
     <string name="pattern_date">MMMM d, yyyy</string>
@@ -328,10 +327,8 @@
     <string name="remove_likes_body_photo">All %1$s likes will be removed. The photo leaves Liked and is no longer protected in Cleanup.</string>
     <string name="likes_removed">Likes removed</string>
     <string name="new_video_saved">New video saved to Movies/GaleriReels</string>
-    <string name="original_audio">Original audio</string>
     <string name="unlike">Unlike</string>
     <string name="like">Like</string>
-    <string name="view_count">View count</string>
     <string name="muted_label">Muted</string>
     <string name="player_next">Up next</string>
     <string name="player_auto">Auto</string>
@@ -500,7 +497,6 @@
     <string name="when_ends_title">When a video ends</string>
     <string name="when_ends_explain">In Reels, go to the next video or replay the same one when it finishes.</string>
     <string name="when_ends_next_short">Go to next</string>
-    <string name="when_ends_menu">When it ends: %1$s</string>
     <string name="when_ends_replay_short">Replay</string>
     <string name="normalize_title">Volume leveling</string>
     <string name="normalize_explain">Brings very quiet and very loud videos closer to the same volume.</string>

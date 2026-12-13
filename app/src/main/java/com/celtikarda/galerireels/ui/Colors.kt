@@ -25,7 +25,6 @@ object Makara {
     val OnError = Color(0xFFFFFFFF)
 }
 
-
 /** Uygulamanın renk paleti (2.0'da tek, koyu Makara teması) */
 @Immutable
 data class AppColors(

@@ -197,11 +197,15 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         return true
     }
 
+    var viewCountedId by remember { mutableStateOf<Long?>(null) }
     val playback = remember {
         ReelsPlayback(
             context,
             scope,
-            onViewed = vm::addView,
+            onViewed = {
+                vm.addView(it)
+                viewCountedId = it.id
+            },
             onResumed = { _, ms ->
                 chipText = str(R.string.resumed_from, formatDuration(ms))
                 chipTick++
@@ -340,6 +344,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     LaunchedEffect(current?.id, previous?.id, next?.id) {
         playback.show(current, listOfNotNull(next, previous))
     }
+    LaunchedEffect(current?.id) { viewCountedId = null }
     LaunchedEffect(current?.id) {
         userPaused = false
         fastForward = false
@@ -843,14 +848,12 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 liked = vm.isLikedNow(item),
                 likes = vm.likesOf(item),
                 favorite = vm.isFavorite(item),
-                views = vm.viewsOf(item),
+                ordinal = watchOrdinal(vm.viewsOf(item), viewCountedId == item.id),
                 muted = muted,
                 boost = boost,
                 speed = speed,
                 sleepAt = sleepAt,
                 abLoop = playback.abLoop.takeIf { active },
-                albumName = vm.albumNameOf(item),
-                avatar = vm.coverOf(item.albumId) ?: item,
                 metrics = metrics,
                 railFit = if (item.isPhoto) photoFit else videoFit,
                 deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
@@ -875,7 +878,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 // Sayaç sayfa oturunca değişir (kaydırırken titremez)
                 position = if (current != null) page + 1 else 0,
                 total = items.size,
-                albumName = album.name,
+                albumName = current?.let { vm.albumNameOf(it) }?.takeIf { it.isNotBlank() } ?: album.name,
                 fullscreen = fullscreen,
                 metrics = metrics,
                 menu = { expanded, onDismiss ->

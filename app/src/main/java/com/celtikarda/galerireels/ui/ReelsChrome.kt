@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,7 +78,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.SeekPreview
 import com.celtikarda.galerireels.VideoItem
@@ -92,13 +92,14 @@ private val textShadow = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.85
 @Composable
 internal fun BottomInfo(
     item: VideoItem,
-    albumName: String,
-    avatar: VideoItem,
     favorite: Boolean,
-    fullscreen: Boolean = false,
-    speed: Float = 1f,
-    abLoop: Pair<Long, Long?>? = null,
-    sleepAt: Long = 0L,
+    ordinal: Int,
+    muted: Boolean,
+    boost: Float,
+    abLoop: Pair<Long, Long?>?,
+    sleepAt: Long,
+    metrics: PlayerMetrics,
+    pill: (@Composable () -> Unit)?,
     modifier: Modifier,
 ) {
     // Uyku zamanlayıcısının kalan süresi (kuruluyken saniyede bir güncellenir)
@@ -110,106 +111,97 @@ internal fun BottomInfo(
             delay(1000)
         }
     }
-    Column(
+    val abEnd = abLoop?.second
+    val sleeping = sleepAt > 0L && sleepLeftMs > 0L
+    val boosted = boost > 0f
+    val showState = muted || boosted || sleeping || (abLoop != null && abEnd != null)
+    Box(
         modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Makara.Black.copy(alpha = 0.93f))))
             .navigationBarsPadding()
-            .padding(
-                start = 14.dp,
-                end = 76.dp,
-                top = if (fullscreen) 24.dp else 80.dp,
-                bottom = if (fullscreen) 14.dp else 22.dp,
-            )
+            .padding(start = 14.dp, end = (metrics.buttonDp + 24).dp, top = 80.dp, bottom = 22.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(avatar, Modifier.size(36.dp))
-            Spacer(Modifier.width(10.dp))
+        Column(Modifier.widthIn(max = 420.dp)) {
             Text(
-                albumName,
-                color = Color.White,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                formatDate(item.dateMillis) + " \u00B7 " + formatTime(item.dateMillis),
+                color = Makara.Cream,
+                style = MakaraType.Title.copy(fontSize = 17.sp, shadow = textShadow.shadow),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = textShadow,
-                modifier = Modifier.weight(1f, fill = false),
             )
-            val relative = relativeDate(item.dateMillis)
-            if (relative.isNotEmpty()) {
-                Text(
-                    "  ·  $relative",
-                    color = Color.White.copy(alpha = 0.8f),
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    style = textShadow,
-                )
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(formatDate(item.dateMillis), color = Color.White, fontSize = 14.sp, style = textShadow)
-            if (favorite) {
-                Spacer(Modifier.width(10.dp))
-                Icon(
-                    painterResource(R.drawable.ic_star),
-                    contentDescription = null,
-                    tint = FavoriteYellow,
-                    modifier = Modifier.size(16.dp),
-                )
-                Text(" " + str(R.string.favorite), color = FavoriteYellow, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, style = textShadow)
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            if (item.isPhoto) {
-                val dims = if (item.width > 0) "${item.width} × ${item.height} · " else ""
-                AnnotatedString("📷  ${str(R.string.photo)} · $dims${formatSize(item.sizeBytes)}")
-            } else {
-                buildAnnotatedString {
-                    append("♫  ${str(R.string.original_audio)} · ${formatDuration(item.durationMs)}")
-                    if (speed != 1f) append(" · ${formatSpeed(speed)}")
-                    val b = abLoop?.second
-                    if (abLoop != null && b != null) append(" · 🔁 ${formatDuration(abLoop.first)}–${formatDuration(b)}")
-                    if (sleepAt > 0L && sleepLeftMs > 0L) {
-                        append(" · ")
-                        // Son dakikada saniyeyle ve sarı: birazdan duracağı fark edilsin
-                        if (sleepLeftMs < 60_000L) {
-                            withStyle(SpanStyle(color = FavoriteYellow)) { append("☾ ${formatDuration(sleepLeftMs)}") }
-                        } else {
-                            append("☾ " + str(R.string.sleep_left_short, (sleepLeftMs + 59_999L) / 60_000L))
+            if (metrics.showDetailLines) {
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (favorite) {
+                        Icon(
+                            painterResource(R.drawable.ic_star),
+                            contentDescription = null,
+                            tint = Makara.CreamSoft,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    val line = buildString {
+                        if (favorite) append(str(R.string.favorite)).append(" \u00B7 ")
+                        append(watchLine(item.isPhoto, ordinal))
+                        if (item.isPhoto) {
+                            if (item.width > 0 && item.height > 0) append(" \u00B7 ${item.width} \u00D7 ${item.height}")
+                            append(" \u00B7 ").append(formatSize(item.sizeBytes))
+                        }
+                    }
+                    Text(
+                        line,
+                        color = Makara.CreamSoft,
+                        style = MakaraType.BodySmall.copy(shadow = textShadow.shadow),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (showState) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (muted) StateChip(R.drawable.ic_volume_off, str(R.string.muted_label), Makara.CreamSoft)
+                        if (boosted) StateChip(null, str(R.string.percent, ((1f + boost) * 100).roundToInt()), Makara.CreamSoft)
+                        if (sleeping) {
+                            // Son dakikada saniyeyle ve kehribar: birazdan duracağı fark edilsin
+                            val last = sleepLeftMs < 60_000L
+                            StateChip(
+                                R.drawable.ic_timer,
+                                if (last) formatDuration(sleepLeftMs) else str(R.string.sleep_left_short, (sleepLeftMs + 59_999L) / 60_000L),
+                                if (last) Makara.Amber else Makara.CreamSoft,
+                            )
+                        }
+                        if (abLoop != null && abEnd != null) {
+                            StateChip(R.drawable.ic_repeat, "${formatDuration(abLoop.first)}\u2013${formatDuration(abEnd)}", Makara.CreamSoft)
                         }
                     }
                 }
-            },
-            color = Color.White.copy(alpha = 0.9f),
-            fontSize = 13.sp,
-            maxLines = 1,
-            style = textShadow,
-        )
+            }
+            if (pill != null) {
+                Spacer(Modifier.height(8.dp))
+                pill()
+            }
+        }
     }
 }
 
-/** Klasörün kapak videosu, Instagram hikâye halkası içinde */
 @Composable
-private fun Avatar(cover: VideoItem, modifier: Modifier) {
-    Box(
-        modifier
-            .clip(CircleShape)
-            .background(Brush.sweepGradient(StoryRing))
-            .padding(2.dp)
-            .clip(CircleShape)
-            .background(Color.Black)
-            .padding(2.dp)
-    ) {
-        AsyncImage(
-            model = VideoThumb(cover.uri, 128),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(CircleShape)
-                .background(Color(0xFF333333)),
+private fun StateChip(icon: Int?, text: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(
+            text,
+            color = color,
+            style = MakaraType.BodySmall.copy(shadow = textShadow.shadow),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

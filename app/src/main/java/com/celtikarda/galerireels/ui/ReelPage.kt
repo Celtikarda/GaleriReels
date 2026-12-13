@@ -73,7 +73,8 @@ internal fun ReelPage(
     /** Telefonun galerisinde favori mi */
     favorite: Boolean,
     /** Bu videoyu kaç kez izledin */
-    views: Int,
+    /** Alt bilgideki "N. kez izliyorsun" sırası */
+    ordinal: Int,
     muted: Boolean,
     boost: Float,
     /** Menüden seçilen oynatma hızı */
@@ -82,8 +83,6 @@ internal fun ReelPage(
     sleepAt: Long,
     /** Ekrandaki videonun A-B tekrarı (A, B); yoksa null */
     abLoop: Pair<Long, Long?>?,
-    albumName: String,
-    avatar: VideoItem,
     /** Pencere yüksekliğine göre ölçüler (düğme, aralık, üst çubuk) */
     metrics: PlayerMetrics,
     /** Sağ sütunda gösterilecek ve ⋮ menüsüne düşen düğmeler */
@@ -264,13 +263,14 @@ internal fun ReelPage(
             if (uiAlpha > 0f) {
                 BottomInfo(
                     item = item,
-                    albumName = albumName,
-                    avatar = avatar,
                     favorite = favorite,
-                    fullscreen = fullscreen,
-                    speed = speed,
+                    ordinal = ordinal,
+                    muted = muted,
+                    boost = boost,
                     abLoop = abLoop,
                     sleepAt = sleepAt,
+                    metrics = metrics,
+                    pill = null,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .graphicsLayer { alpha = uiAlpha },

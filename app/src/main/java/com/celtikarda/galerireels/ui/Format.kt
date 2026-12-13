@@ -69,3 +69,7 @@ fun formatSize(bytes: Long): String {
     val mb = bytes / (1024.0 * 1024.0)
     return if (mb >= 1024) String.format(Strings.locale, "%.1f GB", mb / 1024) else String.format(Strings.locale, "%.1f MB", mb)
 }
+
+/** "14:05": yerel saat dilimiyle, seçili dilin yazımıyla */
+fun formatTime(millis: Long): String =
+    DateTimeFormatter.ofPattern("HH:mm", Strings.locale).format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))

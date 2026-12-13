@@ -35,7 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -50,6 +52,9 @@ import com.celtikarda.galerireels.VideoItem
 import com.celtikarda.galerireels.VlcEngine
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+
+/** Alt zincirin gradyanı; her çizimde yeniden üretilmesin diye tek sefer */
+private val BottomScrimBrush = Brush.verticalGradient(listOf(Color.Transparent, Makara.Black.copy(alpha = 0.93f)))
 
 @Composable
 internal fun ReelPage(
@@ -274,7 +279,7 @@ internal fun ReelPage(
             if (burstId > 0) key(burstId) { HeartBurst(burstAt) }
 
             if (uiAlpha > 0f) {
-                val pillOn = next != null && pillShown(true, deleting)
+                val pillOn = pillShown(next != null, deleting)
                 val pill: (@Composable () -> Unit)? = if (pillOn && next != null) {
                     { NextPill(autoNext, nextNumber, next, actions.onToggleAutoNext) }
                 } else null
@@ -285,9 +290,9 @@ internal fun ReelPage(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .graphicsLayer { alpha = uiAlpha }
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Makara.Black.copy(alpha = 0.93f))))
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                        .padding(top = 80.dp),
+                        // Gradyan sütunun 80 dp üstüne taşar ama düzende yer tutmaz
+                        .drawBehind { inset(0f, -80.dp.toPx(), 0f, 0f) { drawRect(BottomScrimBrush) } }
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         BottomInfo(

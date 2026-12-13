@@ -34,6 +34,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -94,7 +97,16 @@ internal fun VideoProgress(
             .padding(bottom = 16.dp),
     ) {
         if (dragging && durationMs > 0) {
-            Column(Modifier.align(Alignment.CenterHorizontally), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Önizleme düzende yer tutmaz (yükseklik 0); şeridin üstüne çizilir, böylece sürüklemek alttaki sütunu oynatmaz
+            Column(
+                Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .layout { measurable, constraints ->
+                        val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+                        layout(p.width, 0) { p.place(0, -p.height) }
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Box(
                     Modifier
                         .height(maxPreviewDp.dp)
@@ -118,12 +130,11 @@ internal fun VideoProgress(
                 )
                 Spacer(Modifier.height(8.dp))
             }
-        } else {
-            val shownMs = (durationMs * value).toLong()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(formatDuration(shownMs), color = Makara.CreamSoft, fontSize = 12.sp)
-                Text(formatDuration(durationMs), color = Makara.CreamSoft, fontSize = 12.sp)
-            }
+        }
+        val shownMs = (durationMs * value).toLong()
+        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = if (dragging) 0f else 1f }, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(formatDuration(shownMs), color = Makara.CreamSoft, fontSize = 12.sp)
+            Text(formatDuration(durationMs), color = Makara.CreamSoft, fontSize = 12.sp)
         }
 
         // Şerit ince ama dokunma alanı en az 32 dp

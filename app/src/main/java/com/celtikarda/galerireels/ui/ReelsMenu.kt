@@ -90,7 +90,7 @@ internal fun PlayerMenu(
                 RailAction.SHARE -> DropdownMenuItem(
                     text = { Text(str(R.string.share)) },
                     leadingIcon = {
-                        Icon(painterResource(R.drawable.ic_send), contentDescription = null, tint = appColors.textPrimary)
+                        Icon(painterResource(R.drawable.ic_share), contentDescription = null, tint = appColors.textPrimary)
                     },
                     onClick = {
                         onDismiss()

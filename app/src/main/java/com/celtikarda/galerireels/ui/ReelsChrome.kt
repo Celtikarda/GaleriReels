@@ -291,7 +291,7 @@ internal fun PlayerRail(
                             fontFamily = MakaraFonts.Display,
                             fontWeight = FontWeight.ExtraBold,
                             // Yazı ölçeğinden bağımsız: sabit boyutlu düğmede büyüyüp kesilmesin
-                            fontSize = (20f / LocalDensity.current.fontScale).sp,
+                            fontSize = with(LocalDensity.current) { 20.dp.toSp() },
                             color = if (speed != 1f) Makara.Amber else Makara.Cream,
                             maxLines = 1,
                             softWrap = false,
@@ -396,10 +396,10 @@ internal fun ErrorBox(message: String, onReport: () -> Unit, modifier: Modifier)
     }
 }
 
-/** Üst çubuk: geri · kare sayacı (geçerli kare kehribar) ve altında klasör adı · yatayda sade görünüm · tam ekran · ⋮ */
 /** Üst çubuğun gradyanı; her çizimde yeniden üretilmesin diye tek sefer */
 private val TopScrimBrush = Brush.verticalGradient(listOf(Makara.Black.copy(alpha = 0.8f), Color.Transparent))
 
+/** Üst çubuk: geri · kare sayacı (geçerli kare kehribar) ve altında klasör adı · yatayda sade görünüm · tam ekran · ⋮ */
 @Composable
 internal fun TopBar(
     position: Int,

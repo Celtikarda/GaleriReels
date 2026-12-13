@@ -1,6 +1,7 @@
 package com.celtikarda.galerireels.ui
 
 import com.celtikarda.galerireels.R
+import com.celtikarda.galerireels.Strings
 import com.celtikarda.galerireels.str
 
 /** Oynatıcı ekran yoğunluğu: yüksekliğe göre. */
@@ -73,12 +74,27 @@ fun frameNumber(n: Int): String = n.toString().padStart(4, '0')
 /** İzlenme sırası: sayım yapıldıysa views zaten dahil, yapılmadıysa +1. */
 fun watchOrdinal(views: Int, countedNow: Boolean): Int = if (countedNow) views else views + 1
 
+/** İngilizce sıra sayısı: 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st ... */
+fun englishOrdinal(n: Int): String {
+    val lastTwo = n % 100
+    val suffix = if (lastTwo in 11..13) "th" else when (n % 10) {
+        1 -> "st"
+        2 -> "nd"
+        3 -> "rd"
+        else -> "th"
+    }
+    return "$n$suffix"
+}
+
+/** Dile göre sıra metni: Türkçe düz sayı ("12" + ". kez"), İngilizce "12th". */
+private fun ordinalText(n: Int): String = if (Strings.locale.language == "tr") n.toString() else englishOrdinal(n)
+
 /** Alt bilgi satırı: "12. kez izliyorsun" / "İlk kez bakıyorsun". */
 fun watchLine(isPhoto: Boolean, ordinal: Int): String = when {
     isPhoto && ordinal <= 1 -> str(R.string.view_first)
-    isPhoto -> str(R.string.view_nth, ordinal)
+    isPhoto -> str(R.string.view_nth, ordinalText(ordinal))
     ordinal <= 1 -> str(R.string.watch_first)
-    else -> str(R.string.watch_nth, ordinal)
+    else -> str(R.string.watch_nth, ordinalText(ordinal))
 }
 
 /** Sıradaki hapının etiketi: otomatik geçişte "Otomatik", değilse "Sıradaki". */

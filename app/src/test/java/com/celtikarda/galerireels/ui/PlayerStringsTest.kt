@@ -20,8 +20,18 @@ class PlayerStringsTest {
     @Test
     fun englishWatchLine() {
         TestStrings.use("en")
-        assertEquals("Watched 12 times", watchLine(false, 12))
+        assertEquals("12th time watching", watchLine(false, 12))
+        assertEquals("2nd time viewing", watchLine(true, 2))
         assertEquals("First time viewing", watchLine(true, 1))
+    }
+
+    @Test
+    fun englishOrdinalSuffixes() {
+        val expected = mapOf(
+            2 to "2nd", 3 to "3rd", 4 to "4th", 11 to "11th", 12 to "12th", 13 to "13th",
+            21 to "21st", 22 to "22nd", 23 to "23rd", 101 to "101st", 111 to "111th",
+        )
+        for ((n, text) in expected) assertEquals(text, englishOrdinal(n))
     }
 
     @Test
@@ -47,7 +57,7 @@ class PlayerStringsTest {
         for (lang in listOf("tr", "en")) {
             TestStrings.use(lang)
             for (id in ids) {
-                val text = if (id == R.string.watch_nth || id == R.string.view_nth) str(id, 2)
+                val text = if (id == R.string.watch_nth || id == R.string.view_nth) str(id, "2")
                 else if (id == R.string.auto_next_pill_desc) str(id, "x") else str(id)
                 assertTrue("$lang $id", text.isNotBlank())
             }

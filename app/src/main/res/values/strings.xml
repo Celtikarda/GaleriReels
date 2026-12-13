@@ -334,9 +334,9 @@
     <string name="auto_next_off">Auto-advance off</string>
     <string name="auto_next_pill_desc">Auto-advance is %1$s, tap to change</string>
     <string name="watch_first">First time watching</string>
-    <string name="watch_nth">Watched %1$d times</string>
+    <string name="watch_nth">%1$s time watching</string>
     <string name="view_first">First time viewing</string>
-    <string name="view_nth">Viewed %1$d times</string>
+    <string name="view_nth">%1$s time viewing</string>
     <string name="mute_action">Mute</string>
     <string name="unmute_action">Unmute</string>
     <string name="more">More</string>

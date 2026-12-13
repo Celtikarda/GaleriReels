@@ -27,7 +27,7 @@ data class PlayerMetrics(
 )
 
 fun playerMetrics(density: PlayerDensity): PlayerMetrics = when (density) {
-    PlayerDensity.REGULAR -> PlayerMetrics(density, 52, 14, 56, 150, true, true, false)
+    PlayerDensity.REGULAR -> PlayerMetrics(density, 46, 10, 56, 150, true, true, false)
     PlayerDensity.COMPACT -> PlayerMetrics(density, 44, 8, 48, 64, true, true, true)
     PlayerDensity.TIGHT -> PlayerMetrics(density, 44, 8, 48, 56, false, false, true)
 }

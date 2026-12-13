@@ -114,7 +114,7 @@ internal fun BottomInfo(
             Text(
                 formatDate(item.dateMillis) + " \u00B7 " + formatTime(item.dateMillis),
                 color = Makara.Cream,
-                style = MakaraType.Title.copy(fontSize = 17.sp, shadow = textShadow.shadow),
+                style = MakaraType.Title.copy(fontSize = 15.sp, shadow = textShadow.shadow),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -291,7 +291,7 @@ internal fun PlayerRail(
                             fontFamily = MakaraFonts.Display,
                             fontWeight = FontWeight.ExtraBold,
                             // Yazı ölçeğinden bağımsız: sabit boyutlu düğmede büyüyüp kesilmesin
-                            fontSize = with(LocalDensity.current) { 20.dp.toSp() },
+                            fontSize = with(LocalDensity.current) { 17.dp.toSp() },
                             color = if (speed != 1f) Makara.Amber else Makara.Cream,
                             maxLines = 1,
                             softWrap = false,
@@ -321,7 +321,7 @@ private fun RailIcon(icon: Int, tint: Color, scale: () -> Float = { 1f }) {
         contentDescription = null,
         tint = tint,
         modifier = Modifier
-            .size(24.dp)
+            .size(21.dp)
             .graphicsLayer {
                 val value = scale()
                 scaleX = value
@@ -440,7 +440,7 @@ internal fun TopBar(
                     append(frameNumber(total))
                 },
                 color = Makara.Cream,
-                style = MakaraType.Counter.copy(fontSize = 22.sp, lineHeight = 22.sp, shadow = textShadow.shadow),
+                style = MakaraType.Counter.copy(fontSize = 19.sp, lineHeight = 19.sp, shadow = textShadow.shadow),
                 maxLines = 1,
             )
             Text(

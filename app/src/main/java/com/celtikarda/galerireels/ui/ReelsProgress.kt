@@ -95,7 +95,7 @@ internal fun VideoProgress(
     // Şerit sürükleme sırasında ekrandan kalkarsa (arayüz söndü, sayfa değişti) bilgi satırı gizli kalmasın
     DisposableEffect(Unit) { onDispose { scrubbing(false) } }
 
-    val stripHeight by animateDpAsState(if (dragging) 24.dp else 10.dp, label = "stripHeight")
+    val stripHeight by animateDpAsState(if (dragging) 24.dp else 7.dp, label = "stripHeight")
 
     Column(
         modifier

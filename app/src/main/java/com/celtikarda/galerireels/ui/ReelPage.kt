@@ -291,8 +291,8 @@ internal fun ReelPage(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .graphicsLayer { alpha = uiAlpha }
-                        // Gradyan sütunun 80 dp üstüne taşar ama düzende yer tutmaz
-                        .drawBehind { inset(0f, -80.dp.toPx(), 0f, 0f) { drawRect(BottomScrimBrush) } }
+                        // Gradyan sütunun 48 dp üstüne taşar ama düzende yer tutmaz (az alan = video üstünde az saydam katman)
+                        .drawBehind { inset(0f, -48.dp.toPx(), 0f, 0f) { drawRect(BottomScrimBrush) } }
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
                 ) {
                     // Şerit sürüklenirken bilgi + sütun yerini korur ama görünmez; önizleme ve süre yazısı tek başına kalır

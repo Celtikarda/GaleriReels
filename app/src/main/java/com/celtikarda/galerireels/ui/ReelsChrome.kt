@@ -227,25 +227,12 @@ internal fun ActionRail(
     pipSupported: Boolean,
     abLoop: Pair<Long, Long?>?,
     onLike: () -> Unit,
-    onRemoveOneLike: () -> Unit,
-    onClearLikes: () -> Unit,
     onViews: () -> Unit,
     onShare: () -> Unit,
     onMute: () -> Unit,
-    onBoost: () -> Unit,
-    onAddToList: () -> Unit,
-    onFavorite: () -> Unit,
-    onInfo: () -> Unit,
-    onPickSpeed: (Float) -> Unit,
-    onPickSleep: (minutes: Int) -> Unit,
     autoNext: Boolean,
-    onToggleAutoNext: () -> Unit,
-    onPip: () -> Unit,
-    onAbLoop: () -> Unit,
-    onSaveFrame: () -> Unit,
-    onTrim: () -> Unit,
     onDelete: (() -> Unit)?,
-    onDeleteMode: (() -> Unit)?,
+    actions: ReelActions,
     modifier: Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -295,8 +282,8 @@ internal fun ActionRail(
                 )
                 LikeRemovalItems(
                     likes = likes,
-                    onRemoveOne = onRemoveOneLike,
-                    onClear = onClearLikes,
+                    onRemoveOne = actions.onRemoveOneLike,
+                    onClear = actions.onClearLikes,
                     close = { likeMenuOpen = false },
                 )
             }
@@ -327,227 +314,37 @@ internal fun ActionRail(
         // Arka planda oynatma, ses dengeleme ve "bitince" sadece Ayarlar'da.
         Box {
             RailButton(icon = R.drawable.ic_more_vert, tint = Color.White, label = "", description = str(R.string.more), compact = fullscreen, onClick = { menuOpen = true })
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                // İlk satır: menüye gömülüp unutulmasın diye en üstte
-                if (onDeleteMode != null) {
-                    DropdownMenuItem(
-                        text = { Text(str(R.string.delete_mode), color = DeleteRed, fontWeight = FontWeight.SemiBold) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = DeleteRed) },
-                        onClick = {
-                            menuOpen = false
-                            onDeleteMode()
-                        },
-                    )
-                }
-                if (MediaActions.favoritesSupported) {
-                    DropdownMenuItem(
-                        text = { Text(str(if (favorite) R.string.fav_remove else R.string.fav_add)) },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(if (favorite) R.drawable.ic_star else R.drawable.ic_star_outline),
-                                contentDescription = null,
-                                tint = if (favorite) FavoriteYellow else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onFavorite()
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(str(R.string.add_to_list)) },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.ic_tab_lists), contentDescription = null, tint = appColors.textPrimary)
-                    },
-                    onClick = {
-                        menuOpen = false
-                        onAddToList()
-                    },
-                )
-                if (likes > 0) {
-                    LikeRemovalItems(
-                        likes = likes,
-                        onRemoveOne = onRemoveOneLike,
-                        onClear = onClearLikes,
-                        close = { menuOpen = false },
-                    )
-                }
-                if (!isPhoto) {
-                    DropdownMenuItem(
-                        text = { Text(str(if (boost > 0f) R.string.normal_volume else R.string.boost_volume)) },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_volume_on),
-                                contentDescription = null,
-                                tint = if (boost > 0f) FavoriteYellow else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onBoost()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(str(R.string.speed_x, formatSpeed(speed))) },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_speed),
-                                contentDescription = null,
-                                tint = if (speed != 1f) FavoriteYellow else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            speedMenuOpen = true
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = {
-                            val left = ((sleepAt - SystemClock.elapsedRealtime()) / 60_000L + 1).coerceAtLeast(1)
-                            Text(if (sleepAt > 0L) str(R.string.sleep_left, left) else str(R.string.sleep_timer))
-                        },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_timer),
-                                contentDescription = null,
-                                tint = if (sleepAt > 0L) FavoriteYellow else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            sleepMenuOpen = true
-                        },
-                    )
-                    if (pipSupported) {
-                        DropdownMenuItem(
-                            text = { Text(str(R.string.pip_play)) },
-                            leadingIcon = {
-                                Icon(painterResource(R.drawable.ic_pip), contentDescription = null, tint = appColors.textPrimary)
-                            },
-                            onClick = {
-                                menuOpen = false
-                                onPip()
-                            },
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                when {
-                                    abLoop == null -> str(R.string.ab_mark_a)
-                                    abLoop.second == null -> str(R.string.ab_mark_b)
-                                    else -> str(R.string.ab_turn_off)
-                                }
-                            )
-                        },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_repeat),
-                                contentDescription = null,
-                                tint = if (abLoop != null) FavoriteYellow else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onAbLoop()
-                        },
-                    )
-                    if (videoEditSupported) {
-                        DropdownMenuItem(
-                            text = { Text(str(R.string.trim_compress)) },
-                            leadingIcon = {
-                                Icon(painterResource(R.drawable.ic_cut), contentDescription = null, tint = appColors.textPrimary)
-                            },
-                            onClick = {
-                                menuOpen = false
-                                onTrim()
-                            },
-                        )
-                    }
-                    if (frameSaveSupported) {
-                        DropdownMenuItem(
-                            text = { Text(str(R.string.save_frame)) },
-                            leadingIcon = {
-                                Icon(painterResource(R.drawable.ic_camera), contentDescription = null, tint = appColors.textPrimary)
-                            },
-                            onClick = {
-                                menuOpen = false
-                                onSaveFrame()
-                            },
-                        )
-                    }
-                }
-                // Video bitince: sıradakine geç / başa sar (Ayarlar'daki ile aynı ayar); menü açık kalır, yeni durum görünür
-                DropdownMenuItem(
-                    text = {
-                        Text(str(R.string.when_ends_menu, str(if (autoNext) R.string.when_ends_next_short else R.string.when_ends_replay_short)))
-                    },
-                    leadingIcon = {
-                        Icon(
-                            painterResource(if (autoNext) R.drawable.ic_skip_next else R.drawable.ic_repeat),
-                            contentDescription = null,
-                            tint = appColors.textPrimary,
-                        )
-                    },
-                    onClick = onToggleAutoNext,
-                )
-                DropdownMenuItem(
-                    text = { Text(str(if (isPhoto) R.string.photo_info else R.string.video_info)) },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_info), contentDescription = null, tint = appColors.textPrimary) },
-                    onClick = {
-                        menuOpen = false
-                        onInfo()
-                    },
-                )
-            }
-            DropdownMenu(expanded = speedMenuOpen, onDismissRequest = { speedMenuOpen = false }) {
-                Text(
-                    str(R.string.playback_speed),
-                    color = appColors.textSecondary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                )
-                speedOptions.forEach { option ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                if (option == 1f) str(R.string.speed_normal, formatSpeed(option)) else formatSpeed(option),
-                                fontWeight = if (option == speed) FontWeight.Bold else FontWeight.Normal,
-                                color = if (option == speed) FavoriteYellow else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            speedMenuOpen = false
-                            onPickSpeed(option)
-                        },
-                    )
-                }
-            }
-            DropdownMenu(expanded = sleepMenuOpen, onDismissRequest = { sleepMenuOpen = false }) {
-                Text(
-                    str(R.string.stop_after),
-                    color = appColors.textSecondary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                )
-                sleepOptions.forEach { minutes ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                if (minutes == 0) str(R.string.off) else plural(R.plurals.n_minutes, minutes, minutes),
-                                color = if (minutes == 0 && sleepAt == 0L) FavoriteYellow else appColors.textPrimary,
-                            )
-                        },
-                        onClick = {
-                            sleepMenuOpen = false
-                            onPickSleep(minutes)
-                        },
-                    )
-                }
-            }
+            PlayerMenu(
+                expanded = menuOpen,
+                onDismiss = { menuOpen = false },
+                state = PlayerMenuState(
+                    isPhoto = isPhoto,
+                    favorite = favorite,
+                    likes = likes,
+                    muted = muted,
+                    boost = boost,
+                    speed = speed,
+                    sleepAt = sleepAt,
+                    pipSupported = pipSupported,
+                    abLoop = abLoop,
+                    autoNext = autoNext,
+                ),
+                actions = actions,
+                onOpenSpeed = { speedMenuOpen = true },
+                onOpenSleep = { sleepMenuOpen = true },
+            )
+            SpeedMenu(
+                expanded = speedMenuOpen,
+                onDismiss = { speedMenuOpen = false },
+                current = speed,
+                onPick = actions.onPickSpeed,
+            )
+            SleepMenu(
+                expanded = sleepMenuOpen,
+                onDismiss = { sleepMenuOpen = false },
+                onPick = actions.onPickSleep,
+                sleepAt = sleepAt,
+            )
         }
     }
 }
@@ -604,10 +401,6 @@ private fun RailButton(
         }
     }
 }
-
-private val speedOptions = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
-
-private val sleepOptions = listOf(0, 15, 30, 45, 60, 90)
 
 /** "1x", "1,5x", "0,75x" */
 internal fun formatSpeed(speed: Float): String =

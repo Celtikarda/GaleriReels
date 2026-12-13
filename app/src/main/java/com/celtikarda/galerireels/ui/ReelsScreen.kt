@@ -43,7 +43,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -997,8 +999,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 onExit = { requestExitDeleteMode() },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(top = 60.dp),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(top = (metrics.topBarDp + 4).dp),
             )
         }
 
@@ -1021,8 +1023,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 onDelete = { trashMarked(thenLeave = false) },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(top = if (deleteMode) 150.dp else 60.dp),
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(top = (metrics.topBarDp + if (deleteMode) 94 else 4).dp),
             )
         }
 
@@ -1030,8 +1032,9 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             visible = !inPip && (fastForward || rewind || chipVisible),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = if (deleteMode) 210.dp else if (cleanup) 124.dp else 64.dp),
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                // Üst çubuk yüksekliği yoğunluğa göre değişir (56 dp'ye göre kaydır)
+                .padding(top = ((if (deleteMode) 210 else if (cleanup) 124 else 64) + metrics.topBarDp - 56).dp),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {

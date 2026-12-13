@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -271,6 +275,14 @@ internal fun ReelPage(
 
             if (uiAlpha > 0f) {
                 val pillOn = next != null && pillShown(true, deleting)
+                // Alt inset'in üstündeki ofsetler (dp). NORMAL: bilgi 112, şerit 64 (içindeki 16 dp dolgu dahil), hap 8.
+                // SIKIŞIK/ÇOK SIKIŞIK: hap bilgi içinde; şerit dibe (16 / 8 dp), bilgi şeridin hemen üstünde (68 / 60)
+                val regular = !metrics.pillInInfo
+                val infoBottom = when (metrics.density) {
+                    PlayerDensity.REGULAR -> 112.dp
+                    PlayerDensity.COMPACT -> 68.dp
+                    PlayerDensity.TIGHT -> 60.dp
+                }
                 val pill: (@Composable () -> Unit)? = if (pillOn && next != null) {
                     { NextPill(autoNext, nextNumber, next, actions.onToggleAutoNext) }
                 } else null
@@ -284,6 +296,7 @@ internal fun ReelPage(
                     sleepAt = sleepAt,
                     metrics = metrics,
                     pill = if (metrics.pillInInfo) pill else null,
+                    bottomOffset = infoBottom,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .graphicsLayer { alpha = uiAlpha },
@@ -298,16 +311,16 @@ internal fun ReelPage(
                     actions = actions,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .navigationBarsPadding()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.End))
                         .padding(end = 10.dp, bottom = metrics.bottomAreaDp.dp)
                         .graphicsLayer { alpha = uiAlpha },
                 )
 
-                if (pillOn && !metrics.pillInInfo && pill != null) {
+                if (pillOn && regular && pill != null) {
                     Box(
                         Modifier
                             .align(Alignment.BottomCenter)
-                            .navigationBarsPadding()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                             .padding(bottom = 8.dp)
                             .graphicsLayer { alpha = uiAlpha },
                     ) { pill() }
@@ -328,11 +341,12 @@ internal fun ReelPage(
                         onSeek = actions.onSeek,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .navigationBarsPadding()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                             // Yatay tam ekranda iki yanda 24 dp, dikeyde 16 dp
                             .padding(horizontal = if (fullscreen) 24.dp else 16.dp)
-                            // REGULAR: hap en altta, ilerleme şeridi onun üstüne kalkar
-                            .padding(bottom = if (pillOn && !metrics.pillInInfo) 52.dp else 0.dp)
+                            // NORMAL: hap en altta, şerit 64 dp'de (dolgu 16 + 48); SIKIŞIK dibe, ÇOK SIKIŞIK 8 dp aşağı
+                            .padding(bottom = if (regular) 48.dp else 0.dp)
+                            .offset(y = if (metrics.density == PlayerDensity.TIGHT) 8.dp else 0.dp)
                             .graphicsLayer { alpha = uiAlpha },
                     )
                 }

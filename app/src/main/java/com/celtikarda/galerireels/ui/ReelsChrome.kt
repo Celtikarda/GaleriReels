@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -81,6 +80,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celtikarda.galerireels.R
@@ -105,6 +105,7 @@ internal fun BottomInfo(
     sleepAt: Long,
     metrics: PlayerMetrics,
     pill: (@Composable () -> Unit)?,
+    bottomOffset: Dp,
     modifier: Modifier,
 ) {
     // Uyku zamanlayıcısının kalan süresi (kuruluyken saniyede bir güncellenir)
@@ -124,8 +125,9 @@ internal fun BottomInfo(
         modifier
             .fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color.Transparent, Makara.Black.copy(alpha = 0.93f))))
-            .navigationBarsPadding()
-            .padding(start = 14.dp, end = (metrics.buttonDp + 24).dp, top = 80.dp, bottom = 22.dp)
+            // Gradyan ekran kenarına kadar iner; içerik sistem alanı ve çentikten kaçar
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .padding(start = 14.dp, end = (metrics.buttonDp + 24).dp, top = 80.dp, bottom = bottomOffset)
     ) {
         Column(Modifier.widthIn(max = 420.dp)) {
             Text(

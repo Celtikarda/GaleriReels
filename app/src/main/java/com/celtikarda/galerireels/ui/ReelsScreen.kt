@@ -142,7 +142,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     var clearView by remember { mutableStateOf(false) }
     // Sade tam ekran: yatay tam ekranda bütün düğmeler / yazılar gizli, sadece video
     var hideUi by rememberSaveable { mutableStateOf(false) }
-    /** Yatay tam ekranda ekran kilidi: dokunuşlar videoya gitmez (yatarken / cepteyken izlemek için) */
+    /** Ekran kilidi (dikeyde de, yatay tam ekranda da): dokunuşlar videoya gitmez (yatarken / cepteyken izlemek için) */
     var locked by remember { mutableStateOf(false) }
     // Üst çubuktaki ⋮ menüsünden açılan hız ve uyku listeleri
     var speedMenuOpen by remember { mutableStateOf(false) }
@@ -869,7 +869,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         if (deleting && items.isEmpty()) {
             Text(
                 str(R.string.no_more_videos),
-                color = Color.White.copy(alpha = 0.7f),
+                color = Makara.Cream.copy(alpha = 0.7f),
                 fontSize = 16.sp,
                 modifier = Modifier.align(Alignment.Center),
             )
@@ -1038,12 +1038,12 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     rewind -> str(R.string.rew_badge)
                     else -> chipText
                 },
-                color = if (fastForward || rewind) Makara.Amber else Color.White,
+                color = if (fastForward || rewind) Makara.Amber else Makara.Cream,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black.copy(alpha = 0.65f))
+                    .background(Makara.Black.copy(alpha = 0.65f))
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }

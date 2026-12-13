@@ -708,15 +708,6 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             chipTick++
         },
         onClearLikes = { pendingClearLikes = item },
-        onViewsTap = {
-            val views = vm.viewsOf(item)
-            chipText = if (item.isPhoto) {
-                if (views == 0) str(R.string.photo_not_viewed) else plural(R.plurals.photo_viewed_n, views, formatCount(views))
-            } else {
-                if (views == 0) str(R.string.video_not_watched) else plural(R.plurals.video_watched_n, views, formatCount(views))
-            }
-            chipTick++
-        },
         onShare = { shareVideo(context, item) },
         onLock = {
             locked = true

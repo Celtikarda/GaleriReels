@@ -275,8 +275,6 @@
     <string name="zoom_fill">Ekranı doldur</string>
     <string name="zoom_fit">Videonun tamamı</string>
     <string name="like_undone">Bir beğeni geri alındı</string>
-    <string name="photo_not_viewed">Bu fotoğrafa henüz bakmadın</string>
-    <string name="video_not_watched">Bu videoyu henüz izlemedin</string>
     <string name="boost_on" formatted="false">Ses %200\'e yükseltildi</string>
     <string name="boost_off" formatted="false">Ses normale döndü (%100)</string>
     <string name="ab_off">A-B tekrarı kapatıldı</string>
@@ -424,14 +422,6 @@
     <plurals name="sleep_in">
         <item quantity="one">%1$d dakika sonra video duracak</item>
         <item quantity="other">%1$d dakika sonra video duracak</item>
-    </plurals>
-    <plurals name="photo_viewed_n">
-        <item quantity="one">Bu fotoğrafa %1$s kez baktın</item>
-        <item quantity="other">Bu fotoğrafa %1$s kez baktın</item>
-    </plurals>
-    <plurals name="video_watched_n">
-        <item quantity="one">Bu videoyu %1$s kez izledin</item>
-        <item quantity="other">Bu videoyu %1$s kez izledin</item>
     </plurals>
     <plurals name="memories_today">
         <item quantity="one">%1$s yıl önce bugün</item>

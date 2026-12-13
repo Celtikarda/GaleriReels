@@ -276,8 +276,6 @@
     <string name="zoom_fill">Fill screen</string>
     <string name="zoom_fit">Whole video</string>
     <string name="like_undone">One like removed</string>
-    <string name="photo_not_viewed">You haven\'t viewed this photo yet</string>
-    <string name="video_not_watched">You haven\'t watched this video yet</string>
     <string name="boost_on" formatted="false">Volume boosted to 200%</string>
     <string name="boost_off" formatted="false">Volume back to normal (100%)</string>
     <string name="ab_off">A-B repeat off</string>
@@ -425,14 +423,6 @@
     <plurals name="sleep_in">
         <item quantity="one">The video will stop in %1$d minute</item>
         <item quantity="other">The video will stop in %1$d minutes</item>
-    </plurals>
-    <plurals name="photo_viewed_n">
-        <item quantity="one">You\'ve viewed this photo %1$s time</item>
-        <item quantity="other">You\'ve viewed this photo %1$s times</item>
-    </plurals>
-    <plurals name="video_watched_n">
-        <item quantity="one">You\'ve watched this video %1$s time</item>
-        <item quantity="other">You\'ve watched this video %1$s times</item>
     </plurals>
     <plurals name="memories_today">
         <item quantity="one">%1$s year ago today</item>

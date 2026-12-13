@@ -823,6 +823,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             fitRail(railActions(true, deleting), railBudget, metrics)
         }
 
+        val maxPreviewDp = minOf(140f, maxHeight.value * 0.30f)
+
         VerticalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
@@ -846,10 +848,12 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 paused = active && userPaused,
                 clearView = active && (clearView || inPip || locked || hideUi),
                 fullscreen = fullscreen,
-                maxPreviewDp = minOf(140f, maxHeight.value * 0.30f),
+                maxPreviewDp = maxPreviewDp,
                 zoom = { if (fullscreen) videoZoom else 0f },
                 gesturesEnabled = fullscreen && !locked && !inPip,
-                actions = actionsFor(item, active),
+                // Sayfa başına bir kez üretilir: her yeniden çizimde yeni nesne gelirse ReelPage atlanamaz.
+                // actionsFor yalnızca State temsilcileri, kararlı nesneler ve item/active/deleting/deleteMode okur.
+                actions = remember(item, active, deleting, deleteMode) { actionsFor(item, active) },
                 leftHoldAction = vm.stats.leftHoldAction,
                 rightHoldAction = vm.stats.rightHoldAction,
                 liked = vm.isLikedNow(item),

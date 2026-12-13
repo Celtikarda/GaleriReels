@@ -80,12 +80,14 @@ internal fun ReelPage(
     speed: Float,
     /** Uyku zamanlayıcısının dolacağı an; kapalıysa 0 */
     sleepAt: Long,
-    pipSupported: Boolean,
     /** Ekrandaki videonun A-B tekrarı (A, B); yoksa null */
     abLoop: Pair<Long, Long?>?,
     albumName: String,
     avatar: VideoItem,
-    autoNext: Boolean,
+    /** Pencere yüksekliğine göre ölçüler (düğme, aralık, üst çubuk) */
+    metrics: PlayerMetrics,
+    /** Sağ sütunda gösterilecek ve ⋮ menüsüne düşen düğmeler */
+    railFit: RailFit,
     /** Beğenilen / favori video: kaydırınca hemen düşmez, geri gelir ve [onDelete] önce sorar */
     deleteNeedsConfirm: Boolean = false,
     actions: ReelActions,
@@ -290,19 +292,13 @@ internal fun ReelPage(
                     fullscreen = fullscreen,
                     liked = liked,
                     likes = likes,
-                    favorite = favorite,
                     views = views,
                     muted = muted,
                     boost = boost,
-                    speed = speed,
-                    sleepAt = sleepAt,
-                    pipSupported = pipSupported,
-                    abLoop = abLoop,
                     onLike = actions.onToggleLike,
                     onViews = actions.onViewsTap,
                     onShare = actions.onShare,
                     onMute = actions.onToggleMute,
-                    autoNext = autoNext,
                     onDelete = actions.onDelete,
                     actions = actions,
                     modifier = Modifier

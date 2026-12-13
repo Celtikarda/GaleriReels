@@ -18,20 +18,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -72,14 +76,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.celtikarda.galerireels.MediaActions
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.SeekPreview
-import com.celtikarda.galerireels.SortOrder
 import com.celtikarda.galerireels.VideoItem
 import com.celtikarda.galerireels.VideoThumb
-import com.celtikarda.galerireels.frameSaveSupported
-import com.celtikarda.galerireels.videoEditSupported
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -218,26 +218,17 @@ internal fun ActionRail(
     fullscreen: Boolean = false,
     liked: Boolean,
     likes: Int,
-    favorite: Boolean,
     views: Int,
     muted: Boolean,
     boost: Float,
-    speed: Float,
-    sleepAt: Long,
-    pipSupported: Boolean,
-    abLoop: Pair<Long, Long?>?,
     onLike: () -> Unit,
     onViews: () -> Unit,
     onShare: () -> Unit,
     onMute: () -> Unit,
-    autoNext: Boolean,
     onDelete: (() -> Unit)?,
     actions: ReelActions,
     modifier: Modifier,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
-    var speedMenuOpen by remember { mutableStateOf(false) }
-    var sleepMenuOpen by remember { mutableStateOf(false) }
     var likeMenuOpen by remember { mutableStateOf(false) }
 
     // Beğenince kalp hafifçe zıplar
@@ -308,42 +299,6 @@ internal fun ActionRail(
                 },
                 compact = fullscreen,
                 onClick = onMute,
-            )
-        }
-        // Üç nokta: silme modu, favoriler, listeler, ses yükseltme ve video/fotoğraf bilgisi.
-        // Arka planda oynatma, ses dengeleme ve "bitince" sadece Ayarlar'da.
-        Box {
-            RailButton(icon = R.drawable.ic_more_vert, tint = Color.White, label = "", description = str(R.string.more), compact = fullscreen, onClick = { menuOpen = true })
-            PlayerMenu(
-                expanded = menuOpen,
-                onDismiss = { menuOpen = false },
-                state = PlayerMenuState(
-                    isPhoto = isPhoto,
-                    favorite = favorite,
-                    likes = likes,
-                    muted = muted,
-                    boost = boost,
-                    speed = speed,
-                    sleepAt = sleepAt,
-                    pipSupported = pipSupported,
-                    abLoop = abLoop,
-                    autoNext = autoNext,
-                ),
-                actions = actions,
-                onOpenSpeed = { speedMenuOpen = true },
-                onOpenSleep = { sleepMenuOpen = true },
-            )
-            SpeedMenu(
-                expanded = speedMenuOpen,
-                onDismiss = { speedMenuOpen = false },
-                current = speed,
-                onPick = actions.onPickSpeed,
-            )
-            SleepMenu(
-                expanded = sleepMenuOpen,
-                onDismiss = { sleepMenuOpen = false },
-                onPick = actions.onPickSleep,
-                sleepAt = sleepAt,
             )
         }
     }
@@ -439,95 +394,79 @@ internal fun ErrorBox(message: String, onReport: () -> Unit, modifier: Modifier)
     }
 }
 
+/** Üst çubuk: geri · kare sayacı (geçerli kare kehribar) ve altında klasör adı · yatayda sade görünüm · tam ekran · ⋮ */
 @Composable
 internal fun TopBar(
-    title: String,
-    sortOrder: SortOrder,
-    showSort: Boolean,
+    position: Int,
+    total: Int,
+    albumName: String,
     fullscreen: Boolean,
+    metrics: PlayerMetrics,
+    /** ⋮ menüsünün içeriği; ⋮ düğmesine bağlı açılır */
+    menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit,
     onBack: () -> Unit,
-    onPickSort: (SortOrder) -> Unit,
     onToggleFullscreen: () -> Unit,
-    onLock: () -> Unit,
     onHideUi: () -> Unit,
 ) {
-    Row(
+    var menuOpen by remember { mutableStateOf(false) }
+    // Sayaç tam ortada dursun: iki yanda, düğmesi çok olan tarafın genişliği kadar boşluk
+    val sideDp = BarButtonDp * if (fullscreen) 3 else 2
+    Box(
         Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent)))
-            .statusBarsPadding()
-            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .background(Brush.verticalGradient(listOf(Makara.Black.copy(alpha = 0.8f), Color.Transparent)))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            // Geçiş çubuğun biraz altına uzar: yazının arkası tamamen açık kalmasın
+            .padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
+            // Yazı büyüyünce çubuk da büyür, kesilmez
+            .heightIn(min = metrics.topBarDp.dp),
     ) {
-        IconButton(onClick = onBack) {
-            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = str(R.string.back), tint = Color.White)
-        }
-        Text(
-            title,
-            color = Color.White,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = textShadow,
-            modifier = Modifier.weight(1f),
-        )
-        if (showSort) {
-            // Sıra menüsü: karışık, en yeni, en eski, en büyük, en uzun, en çok izlenen
-            var sortMenuOpen by remember { mutableStateOf(false) }
-            Box {
-                IconButton(onClick = { sortMenuOpen = true }) {
-                    Icon(
-                        painterResource(if (sortOrder == SortOrder.SHUFFLE) R.drawable.ic_shuffle else R.drawable.ic_sort),
-                        contentDescription = str(R.string.sort_by_current, sortOrder.title),
-                        tint = Color.White,
-                    )
-                }
-                DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
-                    Text(
-                        str(R.string.sort_by),
-                        color = appColors.textSecondary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
-                    SortOrder.entries.forEach { order ->
-                        val selected = order == sortOrder
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    order.title,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (selected) FavoriteYellow else appColors.textPrimary,
-                                )
-                            },
-                            trailingIcon = if (selected) {
-                                { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = FavoriteYellow) }
-                            } else null,
-                            onClick = {
-                                sortMenuOpen = false
-                                onPickSort(order)
-                            },
-                        )
-                    }
-                }
-            }
-        }
-        if (fullscreen) {
-            IconButton(onClick = onHideUi) {
-                Icon(painterResource(R.drawable.ic_visibility_off), contentDescription = str(R.string.clean_view), tint = Color.White)
-            }
-            IconButton(onClick = onLock) {
-                Icon(painterResource(R.drawable.ic_lock), contentDescription = str(R.string.lock_screen), tint = Color.White)
-            }
-        }
-        IconButton(onClick = onToggleFullscreen) {
-            Icon(
-                painterResource(if (fullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen),
-                contentDescription = str(if (fullscreen) R.string.exit_fullscreen else R.string.fullscreen),
-                tint = Color.White,
+        BarButton(R.drawable.ic_arrow_back, str(R.string.back), onBack, Modifier.align(Alignment.CenterStart))
+        Column(
+            Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = sideDp.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = Makara.Amber)) { append(frameNumber(position)) }
+                    append(" / ")
+                    append(frameNumber(total))
+                },
+                color = Makara.Cream,
+                style = MakaraType.Counter.copy(fontSize = 22.sp, lineHeight = 22.sp, shadow = textShadow.shadow),
+                maxLines = 1,
+            )
+            Text(
+                albumName.upper(),
+                color = Makara.CreamSoft,
+                style = MakaraType.Overline.copy(shadow = textShadow.shadow),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+            if (fullscreen) BarButton(R.drawable.ic_visibility_off, str(R.string.clean_view), onHideUi)
+            BarButton(
+                if (fullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
+                str(if (fullscreen) R.string.exit_fullscreen else R.string.fullscreen),
+                onToggleFullscreen,
+            )
+            Box {
+                BarButton(R.drawable.ic_more_vert, str(R.string.more), { menuOpen = true })
+                menu(menuOpen) { menuOpen = false }
+            }
+        }
+    }
+}
+
+private const val BarButtonDp = 44
+
+@Composable
+private fun BarButton(icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    IconButton(onClick = onClick, modifier = modifier.size(BarButtonDp.dp)) {
+        Icon(painterResource(icon), contentDescription = description, tint = Makara.Cream)
     }
 }
 

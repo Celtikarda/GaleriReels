@@ -20,6 +20,8 @@ internal class ReelActions(
     val onClearLikes: () -> Unit,
     val onViewsTap: () -> Unit,
     val onShare: () -> Unit,
+    /** Ekran kilidi: dokunuşlar videoya gitmez */
+    val onLock: () -> Unit,
     val onToggleMute: () -> Unit,
     val onToggleBoost: () -> Unit,
     val onAddToList: () -> Unit,

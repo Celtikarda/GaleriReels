@@ -7,6 +7,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -14,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.celtikarda.galerireels.MediaActions
 import com.celtikarda.galerireels.R
+import com.celtikarda.galerireels.SortOrder
 import com.celtikarda.galerireels.frameSaveSupported
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
@@ -36,7 +41,10 @@ private val speedOptions = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 private val sleepOptions = listOf(0, 15, 30, 45, 60, 90)
 
-/** ⋮ menüsü: silme modu, favoriler, listeler, ses yükseltme, hız, uyku, PiP, A-B, kırp, kare, bitince, bilgi. */
+/**
+ * Üst çubuktaki ⋮ menüsü: sütuna sığmayan düğmeler, silme modu, favoriler, listeler, sıralama,
+ * sessiz, ses yükseltme, uyku, PiP, A-B, kırp, kare, bitince, bilgi.
+ */
 @Composable
 internal fun PlayerMenu(
     expanded: Boolean,
@@ -45,10 +53,16 @@ internal fun PlayerMenu(
     actions: ReelActions,
     onOpenSpeed: () -> Unit,
     onOpenSleep: () -> Unit,
+    /** Geçerli sıra; null ise "Sırala" satırı yok (silme modunda) */
+    sortOrder: SortOrder?,
+    onPickSort: (SortOrder) -> Unit,
+    /** Sağ sütuna sığmayan düğmeler: menünün başına eklenir */
+    overflow: List<RailAction>,
 ) {
     val isPhoto = state.isPhoto
     val favorite = state.favorite
     val likes = state.likes
+    val muted = state.muted
     val boost = state.boost
     val speed = state.speed
     val sleepAt = state.sleepAt
@@ -56,8 +70,40 @@ internal fun PlayerMenu(
     val abLoop = state.abLoop
     val autoNext = state.autoNext
     val onDeleteMode = actions.onDeleteMode
+    var sortMenuOpen by remember { mutableStateOf(false) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        // İlk satır: menüye gömülüp unutulmasın diye en üstte
+        // Sütuna sığmayan düğmeler en üstte, sütundaki sırayla
+        overflow.forEach { action ->
+            when (action) {
+                RailAction.SPEED -> SpeedItem(speed) {
+                    onDismiss()
+                    onOpenSpeed()
+                }
+                RailAction.LOCK -> DropdownMenuItem(
+                    text = { Text(str(R.string.lock_screen)) },
+                    leadingIcon = {
+                        Icon(painterResource(R.drawable.ic_lock), contentDescription = null, tint = appColors.textPrimary)
+                    },
+                    onClick = {
+                        onDismiss()
+                        actions.onLock()
+                    },
+                )
+                RailAction.SHARE -> DropdownMenuItem(
+                    text = { Text(str(R.string.share)) },
+                    leadingIcon = {
+                        Icon(painterResource(R.drawable.ic_send), contentDescription = null, tint = appColors.textPrimary)
+                    },
+                    onClick = {
+                        onDismiss()
+                        actions.onShare()
+                    },
+                )
+                // Sil ve Beğen sütundan hiç düşmez
+                RailAction.DELETE, RailAction.LIKE -> Unit
+            }
+        }
+        // Silme modu: menüye gömülüp unutulmasın diye üstte
         if (onDeleteMode != null) {
             DropdownMenuItem(
                 text = { Text(str(R.string.delete_mode), color = DeleteRed, fontWeight = FontWeight.SemiBold) },
@@ -94,6 +140,24 @@ internal fun PlayerMenu(
                 actions.onAddToList()
             },
         )
+        if (sortOrder != null) {
+            // Sıra listesi ikinci bir menüde açılır (karışık, en yeni, en eski, en büyük, en uzun, en çok izlenen)
+            DropdownMenuItem(
+                text = { Text(str(R.string.sort_by_current, sortOrder.title)) },
+                leadingIcon = {
+                    Icon(
+                        painterResource(if (sortOrder == SortOrder.SHUFFLE) R.drawable.ic_shuffle else R.drawable.ic_sort),
+                        contentDescription = null,
+                        tint = appColors.textPrimary,
+                    )
+                },
+                trailingIcon = { Text("›", color = appColors.textSecondary, fontSize = 18.sp) },
+                onClick = {
+                    onDismiss()
+                    sortMenuOpen = true
+                },
+            )
+        }
         if (likes > 0) {
             LikeRemovalItems(
                 likes = likes,
@@ -103,6 +167,20 @@ internal fun PlayerMenu(
             )
         }
         if (!isPhoto) {
+            DropdownMenuItem(
+                text = { Text(str(if (muted) R.string.unmute_action else R.string.mute_action)) },
+                leadingIcon = {
+                    Icon(
+                        painterResource(if (muted) R.drawable.ic_volume_off else R.drawable.ic_volume_on),
+                        contentDescription = null,
+                        tint = appColors.textPrimary,
+                    )
+                },
+                onClick = {
+                    onDismiss()
+                    actions.onToggleMute()
+                },
+            )
             DropdownMenuItem(
                 text = { Text(str(if (boost > 0f) R.string.normal_volume else R.string.boost_volume)) },
                 leadingIcon = {
@@ -117,20 +195,13 @@ internal fun PlayerMenu(
                     actions.onToggleBoost()
                 },
             )
-            DropdownMenuItem(
-                text = { Text(str(R.string.speed_x, formatSpeed(speed))) },
-                leadingIcon = {
-                    Icon(
-                        painterResource(R.drawable.ic_speed),
-                        contentDescription = null,
-                        tint = if (speed != 1f) FavoriteYellow else appColors.textPrimary,
-                    )
-                },
-                onClick = {
+            // Sağ sütunda hız düğmesi olana kadar burada da durur; sütundan düştüyse yukarıda zaten var
+            if (RailAction.SPEED !in overflow) {
+                SpeedItem(speed) {
                     onDismiss()
                     onOpenSpeed()
-                },
-            )
+                }
+            }
             DropdownMenuItem(
                 text = {
                     val left = ((sleepAt - SystemClock.elapsedRealtime()) / 60_000L + 1).coerceAtLeast(1)
@@ -230,6 +301,51 @@ internal fun PlayerMenu(
             },
         )
     }
+    if (sortOrder != null) {
+        DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+            Text(
+                str(R.string.sort_by),
+                color = appColors.textSecondary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+            SortOrder.entries.forEach { order ->
+                val selected = order == sortOrder
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            order.title,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) FavoriteYellow else appColors.textPrimary,
+                        )
+                    },
+                    trailingIcon = if (selected) {
+                        { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = FavoriteYellow) }
+                    } else null,
+                    onClick = {
+                        sortMenuOpen = false
+                        onPickSort(order)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeedItem(speed: Float, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(str(R.string.speed_x, formatSpeed(speed))) },
+        leadingIcon = {
+            Icon(
+                painterResource(R.drawable.ic_speed),
+                contentDescription = null,
+                tint = if (speed != 1f) FavoriteYellow else appColors.textPrimary,
+            )
+        },
+        onClick = onClick,
+    )
 }
 
 @Composable

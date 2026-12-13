@@ -35,9 +35,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.VerticalPager
@@ -139,6 +143,9 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     var hideUi by rememberSaveable { mutableStateOf(false) }
     /** Yatay tam ekranda ekran kilidi: dokunuşlar videoya gitmez (yatarken / cepteyken izlemek için) */
     var locked by remember { mutableStateOf(false) }
+    // Üst çubuktaki ⋮ menüsünden açılan hız ve uyku listeleri
+    var speedMenuOpen by remember { mutableStateOf(false) }
+    var sleepMenuOpen by remember { mutableStateOf(false) }
     var lockHintTick by remember { mutableIntStateOf(0) }
     /** Tam ekranda iki parmakla yakınlaştırma: 0 videonun tamamı, 1 ekranı doldurur (kenarları kırpılır) */
     var videoZoom by rememberSaveable { mutableFloatStateOf(0f) }
@@ -705,6 +712,11 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             chipTick++
         },
         onShare = { shareVideo(context, item) },
+        onLock = {
+            locked = true
+            clearView = false
+            lockHintTick++
+        },
         onToggleMute = { muted = !muted },
         onToggleBoost = {
             boost = if (boost > 0f) 0f else 1f
@@ -783,7 +795,22 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         },
     )
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    // Ölçüler ekrandan değil pencereden: yatay tam ekran, bölünmüş ekran ve küçük pencere aynı kurallarla
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
+        val heightDp = maxHeight.value
+        val insets = WindowInsets.safeDrawing.asPaddingValues()
+        val topInsetDp = insets.calculateTopPadding().value
+        val bottomInsetDp = insets.calculateBottomPadding().value
+        val metrics = remember(heightDp) { playerMetrics(playerDensity(heightDp)) }
+        val currentIsPhoto = current?.isPhoto ?: false
+        val railFit = remember(heightDp, topInsetDp, bottomInsetDp, currentIsPhoto, deleting) {
+            fitRail(
+                railActions(currentIsPhoto, deleting),
+                railBudgetDp(heightDp, topInsetDp, bottomInsetDp, metrics),
+                metrics,
+            )
+        }
+
         VerticalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
@@ -820,11 +847,11 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 boost = boost,
                 speed = speed,
                 sleepAt = sleepAt,
-                pipSupported = pipSupported,
                 abLoop = playback.abLoop.takeIf { active },
                 albumName = vm.albumNameOf(item),
                 avatar = vm.coverOf(item.albumId) ?: item,
-                autoNext = vm.stats.autoAdvance,
+                metrics = metrics,
+                railFit = railFit,
                 deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
             )
         }
@@ -844,23 +871,60 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             exit = fadeOut(),
         ) {
             TopBar(
-                title = album.name,
-                sortOrder = vm.sortOrder,
-                showSort = !deleting,
+                // Sayaç sayfa oturunca değişir (kaydırırken titremez)
+                position = if (current != null) page + 1 else 0,
+                total = items.size,
+                albumName = album.name,
                 fullscreen = fullscreen,
+                metrics = metrics,
+                menu = { expanded, onDismiss ->
+                    val item = current
+                    if (item != null) {
+                        val itemActions = actionsFor(item, true)
+                        PlayerMenu(
+                            expanded = expanded,
+                            onDismiss = onDismiss,
+                            state = PlayerMenuState(
+                                isPhoto = item.isPhoto,
+                                favorite = vm.isFavorite(item),
+                                likes = vm.likesOf(item),
+                                muted = muted,
+                                boost = boost,
+                                speed = speed,
+                                sleepAt = sleepAt,
+                                pipSupported = pipSupported,
+                                abLoop = playback.abLoop,
+                                autoNext = vm.stats.autoAdvance,
+                            ),
+                            actions = itemActions,
+                            onOpenSpeed = { speedMenuOpen = true },
+                            onOpenSleep = { sleepMenuOpen = true },
+                            sortOrder = if (deleting) null else vm.sortOrder,
+                            onPickSort = { order ->
+                                val index = vm.setSortOrder(order, item.id)
+                                chipText = order.title
+                                chipTick++
+                                scope.launch { pagerState.scrollToPage(index) }
+                            },
+                            overflow = railFit.overflow,
+                        )
+                        // Hız ve uyku listeleri ⋮ menüsünden açılır, aynı yere bağlı
+                        SpeedMenu(
+                            expanded = speedMenuOpen,
+                            onDismiss = { speedMenuOpen = false },
+                            current = speed,
+                            onPick = itemActions.onPickSpeed,
+                        )
+                        SleepMenu(
+                            expanded = sleepMenuOpen,
+                            onDismiss = { sleepMenuOpen = false },
+                            onPick = itemActions.onPickSleep,
+                            sleepAt = sleepAt,
+                        )
+                    }
+                },
                 onBack = leave,
-                onPickSort = { order ->
-                    val index = vm.setSortOrder(order, current?.id)
-                    chipText = order.title
-                    chipTick++
-                    scope.launch { pagerState.scrollToPage(index) }
-                },
                 onToggleFullscreen = { fullscreen = !fullscreen },
-                onLock = {
-                    locked = true
-                    clearView = false
-                    lockHintTick++
-                },
                 onHideUi = {
                     hideUi = true
                     chipText = str(R.string.clean_view_hint)

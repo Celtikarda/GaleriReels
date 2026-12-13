@@ -68,6 +68,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -245,7 +246,7 @@ internal fun PlayerRail(
                             RailIcon(
                                 if (liked) R.drawable.ic_heart_filled else R.drawable.ic_heart_outline,
                                 if (liked) Makara.OnAmber else Makara.Cream,
-                                scale = likeScale.value,
+                                scale = { likeScale.value },
                             )
                         }
                         DropdownMenu(expanded = likeMenuOpen, onDismissRequest = { likeMenuOpen = false }) {
@@ -289,9 +290,11 @@ internal fun PlayerRail(
                             formatSpeed(speed),
                             fontFamily = MakaraFonts.Display,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp,
+                            // Yazı ölçeğinden bağımsız: sabit boyutlu düğmede büyüyüp kesilmesin
+                            fontSize = (20f / LocalDensity.current.fontScale).sp,
                             color = if (speed != 1f) Makara.Amber else Makara.Cream,
                             maxLines = 1,
+                            softWrap = false,
                         )
                     }
                     SpeedMenu(
@@ -312,7 +315,7 @@ internal fun PlayerRail(
 }
 
 @Composable
-private fun RailIcon(icon: Int, tint: Color, scale: Float = 1f) {
+private fun RailIcon(icon: Int, tint: Color, scale: () -> Float = { 1f }) {
     Icon(
         painterResource(icon),
         contentDescription = null,
@@ -320,8 +323,9 @@ private fun RailIcon(icon: Int, tint: Color, scale: Float = 1f) {
         modifier = Modifier
             .size(24.dp)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                val value = scale()
+                scaleX = value
+                scaleY = value
             },
     )
 }
@@ -393,6 +397,9 @@ internal fun ErrorBox(message: String, onReport: () -> Unit, modifier: Modifier)
 }
 
 /** Üst çubuk: geri · kare sayacı (geçerli kare kehribar) ve altında klasör adı · yatayda sade görünüm · tam ekran · ⋮ */
+/** Üst çubuğun gradyanı; her çizimde yeniden üretilmesin diye tek sefer */
+private val TopScrimBrush = Brush.verticalGradient(listOf(Makara.Black.copy(alpha = 0.8f), Color.Transparent))
+
 @Composable
 internal fun TopBar(
     position: Int,
@@ -412,7 +419,7 @@ internal fun TopBar(
     Box(
         Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Makara.Black.copy(alpha = 0.8f), Color.Transparent)))
+            .background(TopScrimBrush)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             // Geçiş çubuğun biraz altına uzar: yazının arkası tamamen açık kalmasın
             .padding(start = 4.dp, end = 4.dp, bottom = 12.dp)

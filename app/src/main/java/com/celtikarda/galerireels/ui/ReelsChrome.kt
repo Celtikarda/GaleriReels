@@ -89,7 +89,6 @@ internal fun BottomInfo(
     sleepAt: Long,
     metrics: PlayerMetrics,
     pill: (@Composable () -> Unit)?,
-    bottomOffset: Dp,
     modifier: Modifier,
 ) {
     // Uyku zamanlayıcısının kalan süresi (kuruluyken saniyede bir güncellenir)
@@ -107,11 +106,8 @@ internal fun BottomInfo(
     val showState = muted || boosted || sleeping || (abLoop != null && abEnd != null)
     Box(
         modifier
-            .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Makara.Black.copy(alpha = 0.93f))))
-            // Gradyan ekran kenarına kadar iner; içerik sistem alanı ve çentikten kaçar
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-            .padding(start = 14.dp, end = (metrics.buttonDp + 24).dp, top = 80.dp, bottom = bottomOffset)
+            // Gradyan ve sistem alanı payı alt sütunda (ReelPage); burada sadece yatay boşluk
+            .padding(start = 14.dp, end = 8.dp)
     ) {
         Column(Modifier.widthIn(max = 420.dp)) {
             Text(

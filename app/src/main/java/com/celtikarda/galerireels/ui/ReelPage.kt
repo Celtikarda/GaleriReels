@@ -6,7 +6,11 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -31,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -269,80 +275,65 @@ internal fun ReelPage(
 
             if (uiAlpha > 0f) {
                 val pillOn = next != null && pillShown(true, deleting)
-                // Alt inset'in üstündeki ofsetler (dp). NORMAL: bilgi 112, şerit 64 (içindeki 16 dp dolgu dahil), hap 8.
-                // SIKIŞIK/ÇOK SIKIŞIK: hap bilgi içinde; şerit dibe (16 / 8 dp), bilgi şeridin hemen üstünde (68 / 60)
-                val regular = !metrics.pillInInfo
-                val infoBottom = when (metrics.density) {
-                    PlayerDensity.REGULAR -> 112.dp
-                    PlayerDensity.COMPACT -> 68.dp
-                    PlayerDensity.TIGHT -> 60.dp
-                }
                 val pill: (@Composable () -> Unit)? = if (pillOn && next != null) {
                     { NextPill(autoNext, nextNumber, next, actions.onToggleAutoNext) }
                 } else null
-                BottomInfo(
-                    item = item,
-                    favorite = favorite,
-                    ordinal = ordinal,
-                    muted = muted,
-                    boost = boost,
-                    abLoop = abLoop,
-                    sleepAt = sleepAt,
-                    metrics = metrics,
-                    pill = if (metrics.pillInInfo) pill else null,
-                    bottomOffset = infoBottom,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .graphicsLayer { alpha = uiAlpha },
-                )
+                // Alt zincir tek sütunda: bilgi + sütun, şerit, hap (NORMAL) doğal yığılır; yazı ölçeği ne olursa olsun üst üste binmez.
+                // Gradyan sütunun arkasında ve ekran kenarına kadar iner; sistem alanı payı sütuna bir kez uygulanır.
+                Column(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .graphicsLayer { alpha = uiAlpha }
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Makara.Black.copy(alpha = 0.93f))))
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                        .padding(top = 80.dp),
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                        BottomInfo(
+                            item = item,
+                            favorite = favorite,
+                            ordinal = ordinal,
+                            muted = muted,
+                            boost = boost,
+                            abLoop = abLoop,
+                            sleepAt = sleepAt,
+                            metrics = metrics,
+                            pill = if (metrics.pillInInfo) pill else null,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PlayerRail(
+                            shown = railFit.shown,
+                            metrics = metrics,
+                            liked = liked,
+                            likes = likes,
+                            speed = speed,
+                            actions = actions,
+                            modifier = Modifier.padding(end = 10.dp, bottom = 8.dp),
+                        )
+                    }
 
-                PlayerRail(
-                    shown = railFit.shown,
-                    metrics = metrics,
-                    liked = liked,
-                    likes = likes,
-                    speed = speed,
-                    actions = actions,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.End))
-                        .padding(end = 10.dp, bottom = metrics.bottomAreaDp.dp)
-                        .graphicsLayer { alpha = uiAlpha },
-                )
-
-                if (pillOn && regular && pill != null) {
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                            .padding(bottom = 8.dp)
-                            .graphicsLayer { alpha = uiAlpha },
-                    ) { pill() }
-                }
-
-                if (active && !item.isPhoto) {
-                    VideoProgress(
-                        progress = {
-                            when {
-                                vlc != null -> vlc.progress
-                                player != null -> player.duration.let { d -> if (d > 0) player.currentPosition.toFloat() / d else 0f }
-                                else -> 0f
-                            }
-                        },
-                        durationMs = item.durationMs,
-                        uri = item.uri,
-                        maxPreviewDp = maxPreviewDp,
-                        onSeek = actions.onSeek,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    if (active && !item.isPhoto) {
+                        VideoProgress(
+                            progress = {
+                                when {
+                                    vlc != null -> vlc.progress
+                                    player != null -> player.duration.let { d -> if (d > 0) player.currentPosition.toFloat() / d else 0f }
+                                    else -> 0f
+                                }
+                            },
+                            durationMs = item.durationMs,
+                            uri = item.uri,
+                            maxPreviewDp = maxPreviewDp,
+                            onSeek = actions.onSeek,
                             // Yatay tam ekranda iki yanda 24 dp, dikeyde 16 dp
-                            .padding(horizontal = if (fullscreen) 24.dp else 16.dp)
-                            // NORMAL: hap en altta, şerit 64 dp'de (dolgu 16 + 48); SIKIŞIK dibe, ÇOK SIKIŞIK 8 dp aşağı
-                            .padding(bottom = if (regular) 48.dp else 0.dp)
-                            .offset(y = if (metrics.density == PlayerDensity.TIGHT) 8.dp else 0.dp)
-                            .graphicsLayer { alpha = uiAlpha },
-                    )
+                            modifier = Modifier.padding(horizontal = if (fullscreen) 24.dp else 16.dp),
+                        )
+                    }
+
+                    if (pillOn && !metrics.pillInInfo && pill != null) {
+                        Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp)) { pill() }
+                    }
                 }
             }
         }

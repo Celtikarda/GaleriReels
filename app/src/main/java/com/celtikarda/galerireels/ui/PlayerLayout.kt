@@ -1,0 +1,71 @@
+package com.celtikarda.galerireels.ui
+
+/** Oynatıcı ekran yoğunluğu: yüksekliğe göre. */
+enum class PlayerDensity { REGULAR, COMPACT, TIGHT }
+
+/** Ekran yüksekliğinden (dp) yoğunluk seçer. */
+fun playerDensity(heightDp: Float): PlayerDensity = when {
+    heightDp >= 560f -> PlayerDensity.REGULAR
+    heightDp >= 360f -> PlayerDensity.COMPACT
+    else -> PlayerDensity.TIGHT
+}
+
+/** Yoğunluğa göre oynatıcı ölçüleri (dp). */
+data class PlayerMetrics(
+    val density: PlayerDensity,
+    val buttonDp: Int,
+    val gapDp: Int,
+    val topBarDp: Int,
+    val bottomAreaDp: Int,
+    val showLikeCount: Boolean,
+    val showDetailLines: Boolean,
+    val pillInInfo: Boolean
+)
+
+fun playerMetrics(density: PlayerDensity): PlayerMetrics = when (density) {
+    PlayerDensity.REGULAR -> PlayerMetrics(density, 52, 14, 56, 150, true, true, false)
+    PlayerDensity.COMPACT -> PlayerMetrics(density, 44, 8, 48, 64, true, true, true)
+    PlayerDensity.TIGHT -> PlayerMetrics(density, 44, 8, 48, 56, false, false, true)
+}
+
+/** Sağ sütundaki düğmeler. */
+enum class RailAction { DELETE, LIKE, SHARE, SPEED, LOCK }
+
+/** Sütun sırası: silme (yalnız silme modunda), beğeni, paylaş, hız (yalnız video), kilit. */
+fun railActions(isPhoto: Boolean, deleting: Boolean): List<RailAction> = buildList {
+    if (deleting) add(RailAction.DELETE)
+    add(RailAction.LIKE)
+    add(RailAction.SHARE)
+    if (!isPhoto) add(RailAction.SPEED)
+    add(RailAction.LOCK)
+}
+
+data class RailFit(val shown: List<RailAction>, val overflow: List<RailAction>)
+
+/** Sığana kadar sondan düşürür; DELETE ve LIKE asla düşmez. */
+fun fitRail(actions: List<RailAction>, availableDp: Float, m: PlayerMetrics): RailFit {
+    fun height(list: List<RailAction>): Float {
+        val n = list.size
+        if (n == 0) return 0f
+        val likeCount = if (RailAction.LIKE in list && m.showLikeCount) 17 else 0
+        return (n * m.buttonDp + (n - 1) * m.gapDp + likeCount).toFloat()
+    }
+
+    val shown = actions.toMutableList()
+    while (height(shown) > availableDp) {
+        val idx = shown.indexOfLast { it != RailAction.DELETE && it != RailAction.LIKE }
+        if (idx < 0) break
+        shown.removeAt(idx)
+    }
+    return RailFit(shown, actions.filter { it !in shown })
+}
+
+/** Sütuna ayrılabilen yükseklik (dp). */
+fun railBudgetDp(heightDp: Float, topInsetDp: Float, bottomInsetDp: Float, m: PlayerMetrics): Float =
+    heightDp - topInsetDp - bottomInsetDp - m.topBarDp - m.bottomAreaDp - 16f
+
+/** Kare numarası: 4 haneye sıfır dolgulu, daha uzunsa olduğu gibi. */
+fun frameNumber(n: Int): String = n.toString().padStart(4, '0')
+
+/** İzlenme sırası: sayım yapıldıysa views zaten dahil, yapılmadıysa +1. */
+fun watchOrdinal(views: Int, countedNow: Boolean): Int = if (countedNow) views else views + 1

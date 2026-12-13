@@ -60,10 +60,12 @@ internal fun VideoProgress(
     uri: Uri,
     maxPreviewDp: Float,
     onSeek: (Float) -> Unit,
+    onScrubbing: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
     val read by rememberUpdatedState(progress)
     val seek by rememberUpdatedState(onSeek)
+    val scrubbing by rememberUpdatedState(onScrubbing)
     var value by remember { mutableFloatStateOf(0f) }
     var dragging by remember { mutableStateOf(false) }
     var dragValue by remember { mutableFloatStateOf(0f) }
@@ -88,6 +90,10 @@ internal fun VideoProgress(
             .collect { step -> preview.frameAt(step * 500)?.let { previewFrame = it } }
     }
     LaunchedEffect(dragging) { if (!dragging) previewFrame = null }
+    // Sürüklerken üstteki bilgi satırı gizlensin diye sayfaya bildirilir (süre yazısı tarihin üstüne binmesin)
+    LaunchedEffect(dragging) { scrubbing(dragging) }
+    // Şerit sürükleme sırasında ekrandan kalkarsa (arayüz söndü, sayfa değişti) bilgi satırı gizli kalmasın
+    DisposableEffect(Unit) { onDispose { scrubbing(false) } }
 
     val stripHeight by animateDpAsState(if (dragging) 24.dp else 10.dp, label = "stripHeight")
 

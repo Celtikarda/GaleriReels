@@ -129,6 +129,7 @@ internal fun ReelPage(
     var seekSeconds by remember { mutableIntStateOf(0) }
     var seekTick by remember { mutableIntStateOf(0) }
     var lastSeekAt by remember { mutableStateOf(0L) }
+    var scrubbing by remember { mutableStateOf(false) }
     val uiAlpha by animateFloatAsState(
         targetValue = if (clearView) 0f else 1f,
         animationSpec = tween(180),
@@ -294,7 +295,8 @@ internal fun ReelPage(
                         .drawBehind { inset(0f, -80.dp.toPx(), 0f, 0f) { drawRect(BottomScrimBrush) } }
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
                 ) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    // Şerit sürüklenirken bilgi + sütun yerini korur ama görünmez; önizleme ve süre yazısı tek başına kalır
+                    Row(Modifier.fillMaxWidth().graphicsLayer { alpha = if (scrubbing) 0f else 1f }, verticalAlignment = Alignment.Bottom) {
                         BottomInfo(
                             item = item,
                             favorite = favorite,
@@ -331,6 +333,7 @@ internal fun ReelPage(
                             uri = item.uri,
                             maxPreviewDp = maxPreviewDp,
                             onSeek = actions.onSeek,
+                            onScrubbing = { scrubbing = it },
                             // Yatay tam ekranda iki yanda 24 dp, dikeyde 16 dp
                             modifier = Modifier.padding(horizontal = if (fullscreen) 24.dp else 16.dp),
                         )

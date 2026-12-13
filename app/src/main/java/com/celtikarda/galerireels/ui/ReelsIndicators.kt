@@ -85,7 +85,7 @@ internal fun HeartBurst(position: Offset) {
     Icon(
         painterResource(R.drawable.ic_heart_filled),
         contentDescription = null,
-        tint = LikeRed,
+        tint = Makara.Amber,
         modifier = Modifier
             .offset { IntOffset((position.x - half).roundToInt(), (position.y - half).roundToInt()) }
             .size(100.dp)
@@ -174,7 +174,7 @@ internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
     }
     val glow by animateFloatAsState(if (level >= 1.995f) 1f else 0f, tween(260), label = "boostGlow")
     val percent = (level * 100).roundToInt()
-    val accent = if (percent > 100) FavoriteYellow else Color.White
+    val accent = if (percent > 100) Makara.Amber else Makara.Cream
     AnimatedVisibility(
         visible = visible,
         modifier = modifier.padding(end = 18.dp),
@@ -189,9 +189,9 @@ internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
                     scaleX = s
                     scaleY = s
                 }
-                .border(2.dp, FavoriteYellow.copy(alpha = 0.9f * glow), shape)
+                .border(2.dp, Makara.Amber.copy(alpha = 0.9f * glow), shape)
                 .clip(shape)
-                .background(Color.Black.copy(alpha = 0.72f))
+                .background(Makara.Black.copy(alpha = 0.72f))
                 .padding(horizontal = 12.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -208,7 +208,7 @@ internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
             ) { value ->
                 Text(
                     str(R.string.percent, value),
-                    color = if (value > 100) FavoriteYellow else Color.White,
+                    color = if (value > 100) Makara.Amber else Makara.Cream,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     // Sabit genişlik: %80 → %200 arasında kutu daralıp genişlemesin
@@ -223,10 +223,10 @@ internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
             }
             Spacer(Modifier.height(12.dp))
             // Su gibi akan dolgu: beyaz %100 yerçekimi tarafında, sarı yükseltme onun üstünde
-            val boostBrush = remember { Brush.verticalGradient(listOf(Color(0xFFFF8A3D), FavoriteYellow)) }
+            val boostBrush = remember { Brush.verticalGradient(listOf(Makara.Amber, Makara.Amber)) }
             Canvas(Modifier.width(22.dp).height(170.dp)) {
                 frame // her karede yeniden çiz
-                drawLiquid(slosh, Color.White, boostBrush, Color.White.copy(alpha = 0.18f))
+                drawLiquid(slosh, Makara.Cream, boostBrush, Makara.Cream.copy(alpha = 0.18f))
             }
             Spacer(Modifier.height(12.dp))
             Icon(
@@ -246,11 +246,11 @@ internal fun BoostKeyIndicator(level: Float, tick: Int, modifier: Modifier) {
 @Composable
 internal fun AdjustIndicator(brightness: Boolean, level: Float, modifier: Modifier) {
     val boosting = !brightness && level > 1f
-    val accent = if (boosting) FavoriteYellow else Color.White
+    val accent = if (boosting) Makara.Amber else Makara.Cream
     Row(
         modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.Black.copy(alpha = 0.65f))
+            .background(Makara.Black.copy(alpha = 0.65f))
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -272,11 +272,11 @@ internal fun AdjustIndicator(brightness: Boolean, level: Float, modifier: Modifi
                 .width(140.dp)
                 .height(4.dp)
                 .clip(RoundedCornerShape(50))
-                .background(Color.White.copy(alpha = 0.25f))
+                .background(Makara.Cream.copy(alpha = 0.25f))
         ) {
-            Box(Modifier.fillMaxWidth(level.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White))
+            Box(Modifier.fillMaxWidth(level.coerceIn(0f, 1f)).fillMaxHeight().background(Makara.Cream))
             if (boosting) {
-                Box(Modifier.fillMaxWidth((level - 1f).coerceIn(0f, 1f)).fillMaxHeight().background(FavoriteYellow))
+                Box(Modifier.fillMaxWidth((level - 1f).coerceIn(0f, 1f)).fillMaxHeight().background(Makara.Amber))
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -330,14 +330,14 @@ internal fun LockOverlay(hintTick: Int, onUnlock: () -> Unit, onShowHint: () -> 
             Row(
                 Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black.copy(alpha = 0.65f))
+                    .background(Makara.Black.copy(alpha = 0.65f))
                     .clickable(onClick = onUnlock)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(R.drawable.ic_lock_open), contentDescription = str(R.string.unlock), tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(painterResource(R.drawable.ic_lock_open), contentDescription = str(R.string.unlock), tint = Makara.Cream, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(str(R.string.tap_to_unlock), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(str(R.string.tap_to_unlock), color = Makara.Cream, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -350,12 +350,12 @@ internal fun FrameStepButtons(onStep: (forward: Boolean) -> Unit, modifier: Modi
         listOf(false to "‹ " + str(R.string.one_frame), true to str(R.string.one_frame) + " ›").forEach { (forward, label) ->
             Text(
                 label,
-                color = Color.White,
+                color = Makara.Cream,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(Color.Black.copy(alpha = 0.5f))
+                    .background(Makara.Black.copy(alpha = 0.5f))
                     .clickable { onStep(forward) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             )
@@ -373,13 +373,13 @@ internal fun SeekBurst(seconds: Int, forward: Boolean, modifier: Modifier) {
     }
     Text(
         if (forward) str(R.string.seconds_short, seconds) + " ⏩" else "⏪ " + str(R.string.seconds_short, seconds),
-        color = Color.White,
+        color = Makara.Cream,
         fontSize = 18.sp,
         fontWeight = FontWeight.Bold,
         modifier = modifier
             .graphicsLayer { this.alpha = alpha.value }
             .clip(RoundedCornerShape(50))
-            .background(Color.Black.copy(alpha = 0.5f))
+            .background(Makara.Black.copy(alpha = 0.5f))
             .padding(horizontal = 18.dp, vertical = 10.dp),
     )
 }

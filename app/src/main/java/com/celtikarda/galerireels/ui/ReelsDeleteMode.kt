@@ -39,11 +39,11 @@ import com.celtikarda.galerireels.DeleteFilter
 /** Sola kaydırılan videonun arkasından görünen kırmızı "Sil" zemini */
 @Composable
 internal fun DeleteBackdrop() {
-    Box(Modifier.fillMaxSize().background(DeleteRed), contentAlignment = Alignment.CenterEnd) {
+    Box(Modifier.fillMaxSize().background(Makara.Error), contentAlignment = Alignment.CenterEnd) {
         Column(Modifier.padding(end = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
+            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Makara.Cream, modifier = Modifier.size(44.dp))
             Spacer(Modifier.height(6.dp))
-            Text(str(R.string.delete), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(str(R.string.delete), color = Makara.Cream, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -55,14 +55,14 @@ internal fun DeleteModeHeader(filter: DeleteFilter?, onPickFilter: (DeleteFilter
         Row(
             Modifier
                 .clip(RoundedCornerShape(50))
-                .background(DeleteRed)
+                .background(Makara.Error)
                 .padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Makara.Cream, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(str(R.string.delete_mode), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(" · " + str(R.string.delete_mode_hint), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+            Text(str(R.string.delete_mode), color = Makara.Cream, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(" · " + str(R.string.delete_mode_hint), color = Makara.Cream.copy(alpha = 0.85f), fontSize = 13.sp)
             Box(
                 Modifier
                     .size(40.dp)
@@ -70,7 +70,7 @@ internal fun DeleteModeHeader(filter: DeleteFilter?, onPickFilter: (DeleteFilter
                     .clickable(onClickLabel = str(R.string.delete_mode_exit), onClick = onExit),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("✕", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("✕", color = Makara.Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -79,13 +79,13 @@ internal fun DeleteModeHeader(filter: DeleteFilter?, onPickFilter: (DeleteFilter
                 val selected = f == filter
                 Text(
                     str(f.titleRes),
-                    color = if (selected) Color.Black else Color.White,
+                    color = if (selected) Makara.Black else Makara.Cream,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(if (selected) Color.White else Color.Black.copy(alpha = 0.6f))
-                        .border(1.dp, Color.White.copy(alpha = if (selected) 0f else 0.35f), RoundedCornerShape(50))
+                        .background(if (selected) Makara.Cream else Makara.Black.copy(alpha = 0.6f))
+                        .border(1.dp, Makara.Cream.copy(alpha = if (selected) 0f else 0.35f), RoundedCornerShape(50))
                         .clickable { onPickFilter(f) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                 )
@@ -101,16 +101,16 @@ internal fun CleanupBar(count: Int, bytes: Long, onUndo: () -> Unit, onDelete: (
         modifier
             .padding(horizontal = 12.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color.Black.copy(alpha = 0.75f))
+            .background(Makara.Black.copy(alpha = 0.75f))
             .padding(start = 16.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Makara.Cream, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(plural(R.plurals.n_videos, count, formatCount(count)) + " · " + formatSize(bytes), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(plural(R.plurals.n_videos, count, formatCount(count)) + " · " + formatSize(bytes), color = Makara.Cream, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.width(4.dp))
-        TextButton(onClick = onUndo) { Text(str(R.string.undo), color = Color.White.copy(alpha = 0.8f)) }
-        Button(onClick = onDelete, colors = ButtonDefaults.buttonColors(containerColor = DeleteRed, contentColor = Color.White)) {
+        TextButton(onClick = onUndo) { Text(str(R.string.undo), color = Makara.Cream.copy(alpha = 0.8f)) }
+        Button(onClick = onDelete, colors = ButtonDefaults.buttonColors(containerColor = Makara.Error, contentColor = Makara.Cream)) {
             Text(str(R.string.delete))
         }
     }

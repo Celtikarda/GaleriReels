@@ -385,10 +385,10 @@ internal fun PlayIcon(modifier: Modifier) {
         modifier
             .size(76.dp)
             .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.4f)),
+            .background(Makara.Black.copy(alpha = 0.4f)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.ic_play), contentDescription = str(R.string.play), tint = Color.White, modifier = Modifier.size(44.dp))
+        Icon(painterResource(R.drawable.ic_play), contentDescription = str(R.string.play), tint = Makara.Cream, modifier = Modifier.size(44.dp))
     }
 }
 
@@ -398,16 +398,16 @@ internal fun ErrorBox(message: String, onReport: () -> Unit, modifier: Modifier)
         modifier
             .padding(32.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.Black.copy(alpha = 0.65f))
+            .background(Makara.Black.copy(alpha = 0.65f))
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(str(R.string.cant_play), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(str(R.string.cant_play), color = Makara.Cream, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
-        Text(message, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, textAlign = TextAlign.Center)
+        Text(message, color = Makara.Cream.copy(alpha = 0.75f), fontSize = 13.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onReport) {
-            Text(str(R.string.report_this), color = InstaBlue, fontWeight = FontWeight.SemiBold)
+            Text(str(R.string.report_this), color = Makara.Amber, fontWeight = FontWeight.SemiBold)
         }
     }
 }

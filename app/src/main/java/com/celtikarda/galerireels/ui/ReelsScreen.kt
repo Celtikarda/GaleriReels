@@ -1044,7 +1044,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     rewind -> str(R.string.rew_badge)
                     else -> chipText
                 },
-                color = if (fastForward || rewind) FavoriteYellow else Color.White,
+                color = if (fastForward || rewind) Makara.Amber else Color.White,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
@@ -1101,7 +1101,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     TextButton(onClick = {
                         pendingProtected = null
                         markItem(item)
-                    }) { Text(str(R.string.mark_anyway), color = DeleteRed) }
+                    }) { Text(str(R.string.mark_anyway), color = Makara.Error) }
                 },
             )
         }
@@ -1132,7 +1132,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                             chipTick++
                         }
                     ) {
-                        Text(str(R.string.remove), color = LikeRed, fontWeight = FontWeight.Bold)
+                        Text(str(R.string.remove), color = Makara.Error, fontWeight = FontWeight.Bold)
                     }
                 },
             )

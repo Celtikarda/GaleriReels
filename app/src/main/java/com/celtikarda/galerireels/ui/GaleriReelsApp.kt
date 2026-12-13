@@ -481,7 +481,7 @@ fun UpdateDialog(update: AppUpdate, onDismiss: () -> Unit) {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.downloadUrl)))
                 }
             ) {
-                Text(str(R.string.download), color = InstaBlue, fontWeight = FontWeight.SemiBold)
+                Text(str(R.string.download), color = Makara.Amber, fontWeight = FontWeight.SemiBold)
             }
         },
     )

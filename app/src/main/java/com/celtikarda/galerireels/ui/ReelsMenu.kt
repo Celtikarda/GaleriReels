@@ -104,8 +104,8 @@ internal fun PlayerMenu(
         // Silme modu: menüye gömülüp unutulmasın diye üstte
         if (onDeleteMode != null) {
             DropdownMenuItem(
-                text = { Text(str(R.string.delete_mode), color = DeleteRed, fontWeight = FontWeight.SemiBold) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = DeleteRed) },
+                text = { Text(str(R.string.delete_mode), color = Makara.Error, fontWeight = FontWeight.SemiBold) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Makara.Error) },
                 onClick = {
                     onDismiss()
                     onDeleteMode()
@@ -119,7 +119,7 @@ internal fun PlayerMenu(
                     Icon(
                         painterResource(if (favorite) R.drawable.ic_star else R.drawable.ic_star_outline),
                         contentDescription = null,
-                        tint = if (favorite) FavoriteYellow else appColors.textPrimary,
+                        tint = if (favorite) Makara.Amber else appColors.textPrimary,
                     )
                 },
                 onClick = {
@@ -185,7 +185,7 @@ internal fun PlayerMenu(
                     Icon(
                         painterResource(R.drawable.ic_volume_on),
                         contentDescription = null,
-                        tint = if (boost > 0f) FavoriteYellow else appColors.textPrimary,
+                        tint = if (boost > 0f) Makara.Amber else appColors.textPrimary,
                     )
                 },
                 onClick = {
@@ -202,7 +202,7 @@ internal fun PlayerMenu(
                     Icon(
                         painterResource(R.drawable.ic_timer),
                         contentDescription = null,
-                        tint = if (sleepAt > 0L) FavoriteYellow else appColors.textPrimary,
+                        tint = if (sleepAt > 0L) Makara.Amber else appColors.textPrimary,
                     )
                 },
                 onClick = {
@@ -236,7 +236,7 @@ internal fun PlayerMenu(
                     Icon(
                         painterResource(R.drawable.ic_repeat),
                         contentDescription = null,
-                        tint = if (abLoop != null) FavoriteYellow else appColors.textPrimary,
+                        tint = if (abLoop != null) Makara.Amber else appColors.textPrimary,
                     )
                 },
                 onClick = {
@@ -294,11 +294,11 @@ internal fun PlayerMenu(
                         Text(
                             order.title,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (selected) FavoriteYellow else appColors.textPrimary,
+                            color = if (selected) Makara.Amber else appColors.textPrimary,
                         )
                     },
                     trailingIcon = if (selected) {
-                        { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = FavoriteYellow) }
+                        { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = Makara.Amber) }
                     } else null,
                     onClick = {
                         sortMenuOpen = false
@@ -318,7 +318,7 @@ private fun SpeedItem(speed: Float, onClick: () -> Unit) {
             Icon(
                 painterResource(R.drawable.ic_speed),
                 contentDescription = null,
-                tint = if (speed != 1f) FavoriteYellow else appColors.textPrimary,
+                tint = if (speed != 1f) Makara.Amber else appColors.textPrimary,
             )
         },
         onClick = onClick,
@@ -342,7 +342,7 @@ internal fun SpeedMenu(expanded: Boolean, onDismiss: () -> Unit, current: Float,
                     Text(
                         if (option == 1f) str(R.string.speed_normal, formatSpeed(option)) else formatSpeed(option),
                         fontWeight = if (option == speed) FontWeight.Bold else FontWeight.Normal,
-                        color = if (option == speed) FavoriteYellow else appColors.textPrimary,
+                        color = if (option == speed) Makara.Amber else appColors.textPrimary,
                     )
                 },
                 onClick = {
@@ -369,7 +369,7 @@ internal fun SleepMenu(expanded: Boolean, onDismiss: () -> Unit, onPick: (minute
                 text = {
                     Text(
                         if (minutes == 0) str(R.string.off) else plural(R.plurals.n_minutes, minutes, minutes),
-                        color = if (minutes == 0 && sleepAt == 0L) FavoriteYellow else appColors.textPrimary,
+                        color = if (minutes == 0 && sleepAt == 0L) Makara.Amber else appColors.textPrimary,
                     )
                 },
                 onClick = {

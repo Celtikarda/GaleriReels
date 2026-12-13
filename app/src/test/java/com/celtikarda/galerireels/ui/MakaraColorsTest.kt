@@ -35,11 +35,14 @@ class MakaraColorsTest {
     }
 
     @Test
-    fun legacyAliasesPointToMakara() {
-        assertEquals(Makara.Amber, InstaBlue)
-        assertEquals(Makara.Amber, LikeRed)
-        assertEquals(Makara.Error, DeleteRed)
+    fun appColorsUseMakara() {
         assertEquals(Makara.Black, MakaraAppColors.background)
         assertEquals(Makara.Muted, MakaraAppColors.textMuted)
+    }
+
+    @Test
+    fun pillTextIsReadable() {
+        assertTrue(contrast(Makara.CreamSoft, Makara.Black) >= 4.5)
+        assertTrue(contrast(Makara.OnError, Makara.Error) >= 4.5)
     }
 }

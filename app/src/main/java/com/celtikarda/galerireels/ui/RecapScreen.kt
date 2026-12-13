@@ -108,7 +108,7 @@ fun RecapScreen(vm: GalleryViewModel, onBack: () -> Unit) {
             )
             if (recap.hasActivity) {
                 IconButton(onClick = shareCard, enabled = !sharing) {
-                    Icon(painterResource(R.drawable.ic_send), contentDescription = str(R.string.share_recap), tint = appColors.accentGold)
+                    Icon(painterResource(R.drawable.ic_share), contentDescription = str(R.string.share_recap), tint = appColors.accentGold)
                 }
             }
         }
@@ -123,7 +123,7 @@ fun RecapScreen(vm: GalleryViewModel, onBack: () -> Unit) {
                     Box(
                         Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(if (selected) FavoriteYellow else appColors.card)
+                            .background(if (selected) Makara.Amber else appColors.card)
                             .clickable { selectedMonth = month }
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     ) {
@@ -151,7 +151,7 @@ fun RecapScreen(vm: GalleryViewModel, onBack: () -> Unit) {
                 onClick = shareCard,
                 enabled = !sharing,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = FavoriteYellow,
+                    containerColor = Makara.Amber,
                     contentColor = Color.Black,
                 ),
                 shape = RoundedCornerShape(14.dp),
@@ -166,7 +166,7 @@ fun RecapScreen(vm: GalleryViewModel, onBack: () -> Unit) {
                     Spacer(Modifier.width(10.dp))
                     Text(str(R.string.card_preparing), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 } else {
-                    Icon(painterResource(R.drawable.ic_send), contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.ic_share), contentDescription = null, tint = Color.Black, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(str(R.string.share_as_card), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -199,7 +199,7 @@ private fun RecapCard(
         ) {
             Text(
                 str(R.string.recap_card_header),
-                color = FavoriteYellow,
+                color = Makara.Amber,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -382,7 +382,7 @@ private fun TopVideoRow(
     ) {
         Text(
             "#$rank",
-            color = FavoriteYellow,
+            color = Makara.Amber,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.width(30.dp),
@@ -417,7 +417,7 @@ private fun TopVideoRow(
         Spacer(Modifier.width(8.dp))
         Text(
             plural(R.plurals.n_times, ranked.views, formatCount(ranked.views)),
-            color = FavoriteYellow,
+            color = Makara.Amber,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
         )

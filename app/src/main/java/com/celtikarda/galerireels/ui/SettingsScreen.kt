@@ -253,7 +253,7 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                         Spacer(Modifier.width(8.dp))
                         Button(
                             onClick = { trashAction(trash, false) },
-                            colors = ButtonDefaults.buttonColors(containerColor = DeleteRed, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = Makara.Error, contentColor = Color.White),
                         ) { Text(str(R.string.delete_permanently)) }
                     }
                 }
@@ -475,7 +475,7 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                     .padding(vertical = 3.dp)
             ) {
                 Text(str(R.string.source_code), color = appColors.textSecondary, fontSize = 14.sp, modifier = Modifier.labelWidth())
-                Text("github.com/Celtikarda/GaleriReels", color = InstaBlue, fontSize = 14.sp)
+                Text("github.com/Celtikarda/GaleriReels", color = Makara.Amber, fontSize = 14.sp)
             }
             Row(
                 Modifier
@@ -483,7 +483,7 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                     .padding(vertical = 3.dp)
             ) {
                 Text(str(R.string.feedback), color = appColors.textSecondary, fontSize = 14.sp, modifier = Modifier.labelWidth())
-                Text(str(R.string.report_or_suggest), color = InstaBlue, fontSize = 14.sp)
+                Text(str(R.string.report_or_suggest), color = Makara.Amber, fontSize = 14.sp)
             }
             Spacer(Modifier.height(10.dp))
             OutlinedButton(onClick = { openIssueReport(context) }) {
@@ -512,7 +512,7 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                         .padding(vertical = 3.dp)
                 ) {
                     Text(str(R.string.new_version_label), color = appColors.textSecondary, fontSize = 14.sp, modifier = Modifier.labelWidth())
-                    Text(str(R.string.version_ready, update.version), color = InstaBlue, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(str(R.string.version_ready, update.version), color = Makara.Amber, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(Modifier.height(10.dp))

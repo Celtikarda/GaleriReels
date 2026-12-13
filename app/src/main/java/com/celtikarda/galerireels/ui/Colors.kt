@@ -25,15 +25,6 @@ object Makara {
     val OnError = Color(0xFFFFFFFF)
 }
 
-// Eski adlar: Aşama 4'te kaldırılacak. ReelsScreen.kt'ye dokunmadan oynatıcının da Makara'ya geçmesi için.
-val LikeRed = Makara.Amber
-val InstaBlue = Makara.Amber
-val FavoriteYellow = Makara.Amber
-val DeleteRed = Makara.Error
-val CleanupGreen = Makara.Amber
-
-/** Anı / profil halkası renkleri (eski adıyla) */
-val StoryRing = listOf(Makara.Amber, Color(0xFFFFD08A), Makara.Amber)
 
 /** Uygulamanın renk paleti (2.0'da tek, koyu Makara teması) */
 @Immutable

@@ -515,10 +515,10 @@ private fun CleanupCard(
                 Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(CleanupGreen.copy(alpha = 0.18f)),
+                    .background(Makara.Amber.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_delete_sweep), contentDescription = null, tint = CleanupGreen, modifier = Modifier.size(26.dp))
+                Icon(painterResource(R.drawable.ic_delete_sweep), contentDescription = null, tint = Makara.Amber, modifier = Modifier.size(26.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -535,14 +535,14 @@ private fun CleanupCard(
                 if (cleanedToday > 0) {
                     Text(
                         str(R.string.cleaned_today, formatSize(cleanedToday)),
-                        color = CleanupGreen,
+                        color = Makara.Amber,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
             }
             Spacer(Modifier.width(8.dp))
-            Text(str(R.string.start), color = InstaBlue, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(str(R.string.start), color = Makara.Amber, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
         if (duplicateCount > 0) {
             Row(
@@ -561,7 +561,7 @@ private fun CleanupCard(
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(12.dp))
-                Text(str(R.string.review_duplicates), color = InstaBlue, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(str(R.string.review_duplicates), color = Makara.Amber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         // Akıllı öneriler kapalı başlar: tek satırda özet, dokununca kategoriler açılır
@@ -618,7 +618,7 @@ private fun CleanupCard(
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(12.dp))
-                            Text(str(R.string.review), color = InstaBlue, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(str(R.string.review), color = Makara.Amber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

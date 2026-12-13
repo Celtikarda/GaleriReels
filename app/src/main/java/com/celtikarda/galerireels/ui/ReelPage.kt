@@ -276,35 +276,17 @@ internal fun ReelPage(
                         .graphicsLayer { alpha = uiAlpha },
                 )
 
-                // Sağdaki butonların arkasında hafif karartma: parlak videolarda simge ve sayılar okunsun
-                Box(
-                    Modifier
-                        .align(Alignment.CenterEnd)
-                        .width(96.dp)
-                        // Tam boy: kısa olunca üst kenarı videonun üstünde dikdörtgen gibi görünüyordu
-                        .fillMaxHeight()
-                        .graphicsLayer { alpha = uiAlpha }
-                        .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f))))
-                )
-
-                ActionRail(
-                    isPhoto = item.isPhoto,
-                    fullscreen = fullscreen,
+                PlayerRail(
+                    shown = railFit.shown,
+                    metrics = metrics,
                     liked = liked,
                     likes = likes,
-                    views = views,
-                    muted = muted,
-                    boost = boost,
-                    onLike = actions.onToggleLike,
-                    onViews = actions.onViewsTap,
-                    onShare = actions.onShare,
-                    onMute = actions.onToggleMute,
-                    onDelete = actions.onDelete,
+                    speed = speed,
                     actions = actions,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()
-                        .padding(end = 8.dp, bottom = if (fullscreen) 14.dp else 24.dp)
+                        .padding(end = 10.dp, bottom = metrics.bottomAreaDp.dp)
                         .graphicsLayer { alpha = uiAlpha },
                 )
 

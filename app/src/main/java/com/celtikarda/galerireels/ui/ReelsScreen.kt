@@ -803,13 +803,13 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         val topInsetDp = insets.calculateTopPadding().value.roundToInt()
         val bottomInsetDp = insets.calculateBottomPadding().value.roundToInt()
         val metrics = remember(heightDp) { playerMetrics(playerDensity(heightDp.toFloat())) }
-        val currentIsPhoto = current?.isPhoto ?: false
-        val railFit = remember(heightDp, topInsetDp, bottomInsetDp, currentIsPhoto, deleting) {
-            fitRail(
-                railActions(currentIsPhoto, deleting),
-                railBudgetDp(heightDp.toFloat(), topInsetDp.toFloat(), bottomInsetDp.toFloat(), metrics),
-                metrics,
-            )
+        val railBudget = railBudgetDp(heightDp.toFloat(), topInsetDp.toFloat(), bottomInsetDp.toFloat(), metrics)
+        // Video ve foto sütunları ayrı sığdırılır; her sayfa kendi öğesininkini, ⋮ menüsü açıldığı öğeninkini kullanır
+        val videoFit = remember(heightDp, topInsetDp, bottomInsetDp, deleting) {
+            fitRail(railActions(false, deleting), railBudget, metrics)
+        }
+        val photoFit = remember(heightDp, topInsetDp, bottomInsetDp, deleting) {
+            fitRail(railActions(true, deleting), railBudget, metrics)
         }
 
         VerticalPager(
@@ -852,7 +852,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 albumName = vm.albumNameOf(item),
                 avatar = vm.coverOf(item.albumId) ?: item,
                 metrics = metrics,
-                railFit = railFit,
+                railFit = if (item.isPhoto) photoFit else videoFit,
                 deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
             )
         }
@@ -913,7 +913,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                                 chipTick++
                                 scope.launch { pagerState.scrollToPage(index) }
                             },
-                            overflow = railFit.overflow,
+                            overflow = (if (item.isPhoto) photoFit else videoFit).overflow,
                         )
                         // Hız ve uyku listeleri ⋮ menüsünden açılır, aynı yere bağlı
                         SpeedMenu(

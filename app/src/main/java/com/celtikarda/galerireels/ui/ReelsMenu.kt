@@ -195,13 +195,6 @@ internal fun PlayerMenu(
                     actions.onToggleBoost()
                 },
             )
-            // Sağ sütunda hız düğmesi olana kadar burada da durur; sütundan düştüyse yukarıda zaten var
-            if (RailAction.SPEED !in overflow) {
-                SpeedItem(speed) {
-                    onDismiss()
-                    onOpenSpeed()
-                }
-            }
             DropdownMenuItem(
                 text = {
                     val left = ((sleepAt - SystemClock.elapsedRealtime()) / 60_000L + 1).coerceAtLeast(1)

@@ -53,6 +53,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -212,24 +214,19 @@ private fun Avatar(cover: VideoItem, modifier: Modifier) {
     }
 }
 
+/** B3 sağ sütun: [shown] sırasıyla dikey, kare düğmeler. */
 @Composable
-internal fun ActionRail(
-    isPhoto: Boolean = false,
-    fullscreen: Boolean = false,
+internal fun PlayerRail(
+    shown: List<RailAction>,
+    metrics: PlayerMetrics,
     liked: Boolean,
     likes: Int,
-    views: Int,
-    muted: Boolean,
-    boost: Float,
-    onLike: () -> Unit,
-    onViews: () -> Unit,
-    onShare: () -> Unit,
-    onMute: () -> Unit,
-    onDelete: (() -> Unit)?,
+    speed: Float,
     actions: ReelActions,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     var likeMenuOpen by remember { mutableStateOf(false) }
+    var speedMenuOpen by remember { mutableStateOf(false) }
 
     // Beğenince kalp hafifçe zıplar
     val likeScale = remember { Animatable(1f) }
@@ -245,84 +242,129 @@ internal fun ActionRail(
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (fullscreen) 8.dp else 18.dp),
+        verticalArrangement = Arrangement.spacedBy(metrics.gapDp.dp),
     ) {
-        if (onDelete != null) {
-            RailButton(icon = R.drawable.ic_delete, tint = Color.White, label = str(R.string.delete), compact = fullscreen, onClick = onDelete)
-        }
-        // Instagram'daki gibi kalbin altında beğeni sayısı; kalp sadece bu açılışta beğenildiyse dolu
-        // Basılı tutunca: önceki açılışlarda verilen beğenileri geri alma menüsü
-        Box {
-            RailButton(
-                icon = if (liked) R.drawable.ic_heart_filled else R.drawable.ic_heart_outline,
-                tint = if (liked) LikeRed else Color.White,
-                label = formatCount(likes),
-                description = str(if (liked) R.string.unlike else R.string.like),
-                iconScale = likeScale.value,
-                compact = fullscreen,
-                onClick = onLike,
-                onLongClick = if (likes > 0) ({ likeMenuOpen = true }) else null,
-            )
-            DropdownMenu(expanded = likeMenuOpen, onDismissRequest = { likeMenuOpen = false }) {
-                Text(
-                    plural(R.plurals.n_likes, likes, formatCount(likes)),
-                    color = appColors.textSecondary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                )
-                LikeRemovalItems(
-                    likes = likes,
-                    onRemoveOne = actions.onRemoveOneLike,
-                    onClear = actions.onClearLikes,
-                    close = { likeMenuOpen = false },
-                )
+        shown.forEach { action ->
+            when (action) {
+                RailAction.DELETE -> actions.onDelete?.let { onDelete ->
+                    RailButton(
+                        metrics = metrics,
+                        background = Makara.Error,
+                        onClick = onDelete,
+                        description = str(R.string.delete),
+                    ) { RailIcon(R.drawable.ic_delete, Makara.OnError) }
+                }
+                RailAction.LIKE -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box {
+                        RailButton(
+                            metrics = metrics,
+                            background = if (liked) Makara.Amber else Makara.Black.copy(alpha = 0.55f),
+                            onClick = actions.onToggleLike,
+                            onLongClick = if (likes > 0) ({ likeMenuOpen = true }) else null,
+                            description = str(if (liked) R.string.unlike else R.string.like),
+                        ) {
+                            RailIcon(
+                                if (liked) R.drawable.ic_heart_filled else R.drawable.ic_heart_outline,
+                                if (liked) Makara.OnAmber else Makara.Cream,
+                                scale = likeScale.value,
+                            )
+                        }
+                        DropdownMenu(expanded = likeMenuOpen, onDismissRequest = { likeMenuOpen = false }) {
+                            Text(
+                                plural(R.plurals.n_likes, likes, formatCount(likes)),
+                                color = appColors.textSecondary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                            )
+                            LikeRemovalItems(
+                                likes = likes,
+                                onRemoveOne = actions.onRemoveOneLike,
+                                onClear = actions.onClearLikes,
+                                close = { likeMenuOpen = false },
+                            )
+                        }
+                    }
+                    if (likes > 0 && metrics.showLikeCount) {
+                        Text(
+                            "\u00D7" + formatCount(likes),
+                            style = MakaraType.CounterSmall,
+                            color = Makara.CreamSoft,
+                            maxLines = 1,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                }
+                RailAction.SHARE -> RailButton(
+                    metrics = metrics,
+                    onClick = actions.onShare,
+                    description = str(R.string.share),
+                ) { RailIcon(R.drawable.ic_share, Makara.Cream) }
+                RailAction.SPEED -> Box {
+                    RailButton(
+                        metrics = metrics,
+                        onClick = { speedMenuOpen = true },
+                        description = str(R.string.playback_speed),
+                    ) {
+                        Text(
+                            formatSpeed(speed),
+                            fontFamily = MakaraFonts.Display,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp,
+                            color = if (speed != 1f) Makara.Amber else Makara.Cream,
+                            maxLines = 1,
+                        )
+                    }
+                    SpeedMenu(
+                        expanded = speedMenuOpen,
+                        onDismiss = { speedMenuOpen = false },
+                        current = speed,
+                        onPick = actions.onPickSpeed,
+                    )
+                }
+                RailAction.LOCK -> RailButton(
+                    metrics = metrics,
+                    onClick = actions.onLock,
+                    description = str(R.string.lock_screen),
+                ) { RailIcon(R.drawable.ic_lock, Makara.Cream) }
             }
-        }
-        RailButton(
-            icon = R.drawable.ic_eye,
-            tint = Color.White,
-            label = formatCount(views),
-            description = str(R.string.view_count),
-            compact = fullscreen,
-            onClick = onViews,
-        )
-        RailButton(icon = R.drawable.ic_send, tint = Color.White, label = str(R.string.share), compact = fullscreen, onClick = onShare)
-        if (!isPhoto) {
-            RailButton(
-                icon = if (muted) R.drawable.ic_volume_off else R.drawable.ic_volume_on,
-                tint = if (!muted && boost > 0f) FavoriteYellow else Color.White,
-                label = when {
-                    muted -> str(R.string.muted_label)
-                    boost > 0f -> str(R.string.percent, 100 + (boost * 100).roundToInt())
-                    else -> str(R.string.sound)
-                },
-                compact = fullscreen,
-                onClick = onMute,
-            )
         }
     }
 }
 
 @Composable
+private fun RailIcon(icon: Int, tint: Color, scale: Float = 1f) {
+    Icon(
+        painterResource(icon),
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier
+            .size(24.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+    )
+}
+
+@Composable
 private fun RailButton(
-    icon: Int,
-    tint: Color,
-    label: String,
+    metrics: PlayerMetrics,
     onClick: () -> Unit,
-    description: String = label,
-    iconScale: Float = 1f,
-    compact: Boolean = false,
+    description: String,
+    background: Color = Makara.Black.copy(alpha = 0.55f),
     onLongClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .width(64.dp)
+            .size(metrics.buttonDp.dp)
+            .clip(MakaraShape.Control)
+            .background(background)
+            .semantics { contentDescription = description }
             .combinedClickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
                 onClick = onClick,
                 onLongClick = onLongClick?.let { longClick ->
                     {
@@ -331,35 +373,12 @@ private fun RailButton(
                     }
                 },
             ),
-    ) {
-        Icon(
-            painterResource(icon),
-            contentDescription = description,
-            tint = tint,
-            modifier = Modifier
-                .size(if (compact) 23.dp else 30.dp)
-                .graphicsLayer {
-                    scaleX = iconScale
-                    scaleY = iconScale
-                },
-        )
-        if (label.isNotEmpty()) {
-            Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
-            Text(
-                label,
-                color = Color.White,
-                fontSize = if (compact) 11.sp else 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                style = textShadow,
-            )
-        }
-    }
+    ) { content() }
 }
 
-/** "1x", "1,5x", "0,75x" */
+/** "1×", "1,5×", "0,75×" */
 internal fun formatSpeed(speed: Float): String =
-    if (speed % 1f == 0f) "${speed.toInt()}x" else "${speed.toString().trimEnd('0').replace('.', java.text.DecimalFormatSymbols.getInstance(Strings.locale).decimalSeparator)}x"
+    if (speed % 1f == 0f) "${speed.toInt()}\u00D7" else "${speed.toString().trimEnd('0').replace('.', java.text.DecimalFormatSymbols.getInstance(Strings.locale).decimalSeparator)}\u00D7"
 
 @Composable
 internal fun PlayIcon(modifier: Modifier) {

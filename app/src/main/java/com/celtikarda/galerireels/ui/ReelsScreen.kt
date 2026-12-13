@@ -641,6 +641,148 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         }
     }
 
+    fun actionsFor(item: VideoItem, active: Boolean): ReelActions = ReelActions(
+        onAdjust = adjust,
+        onAdjustEnd = adjustEnd,
+        onZoomBy = { delta -> videoZoom = (videoZoom + delta).coerceIn(0f, 1f) },
+        onZoomEnd = {
+            videoZoom = snapZoom(videoZoom)
+            if ((videoZoom == 0f || videoZoom == 1f) && videoZoom != lastZoomEnd) {
+                chipText = str(if (videoZoom == 1f) R.string.zoom_fill else R.string.zoom_fit)
+                chipTick++
+            }
+            lastZoomEnd = videoZoom
+        },
+        onTogglePause = {
+            if (active && !item.isPhoto) {
+                userPaused = !userPaused
+                playback.setPaused(userPaused)
+            }
+        },
+        onSpeedHold = { holding ->
+            if (active && !item.isPhoto) {
+                if (holding && userPaused) {
+                    userPaused = false
+                    playback.setPaused(false)
+                }
+                fastForward = holding
+            }
+        },
+        onRewindHold = { holding ->
+            if (active && !item.isPhoto) {
+                if (holding && userPaused) {
+                    userPaused = false
+                    playback.setPaused(false)
+                }
+                rewind = holding
+            }
+        },
+        onClearHold = { holding ->
+            if (active) {
+                if (hideUi) {
+                    // Sade tam ekranda ortaya basılı tutmak düğmeleri geri getirir
+                    if (holding) hideUi = false
+                } else {
+                    clearView = holding
+                }
+            }
+        },
+        onDoubleTapLike = { vm.like(item) },
+        onToggleLike = { vm.toggleLike(item) },
+        onRemoveOneLike = {
+            vm.removeOneLike(item)
+            chipText = str(R.string.like_undone)
+            chipTick++
+        },
+        onClearLikes = { pendingClearLikes = item },
+        onViewsTap = {
+            val views = vm.viewsOf(item)
+            chipText = if (item.isPhoto) {
+                if (views == 0) str(R.string.photo_not_viewed) else plural(R.plurals.photo_viewed_n, views, formatCount(views))
+            } else {
+                if (views == 0) str(R.string.video_not_watched) else plural(R.plurals.video_watched_n, views, formatCount(views))
+            }
+            chipTick++
+        },
+        onShare = { shareVideo(context, item) },
+        onToggleMute = { muted = !muted },
+        onToggleBoost = {
+            boost = if (boost > 0f) 0f else 1f
+            if (boost > 0f && muted) muted = false
+            chipText = str(if (boost > 0f) R.string.boost_on else R.string.boost_off)
+            chipTick++
+        },
+        onAddToList = { addToListItem = item },
+        onToggleFavorite = {
+            val favorite = !vm.isFavorite(item)
+            MediaActions.favoriteRequest(context, listOf(item), favorite)?.let { request ->
+                pendingFavorite = item to favorite
+                favoriteLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
+            }
+        },
+        onInfo = { infoItem = item },
+        onSeek = { fraction -> playback.seekTo(item, fraction) },
+        onSeekBy = { deltaMs -> if (active) playback.seekBy(item, deltaMs) },
+        onStepFrame = { forward -> if (active) playback.stepFrame(item, forward) },
+        onPickSpeed = { picked ->
+            speed = picked
+            chipText = str(R.string.speed_x, formatSpeed(picked))
+            chipTick++
+        },
+        onPickSleep = pickSleep,
+        onToggleAutoNext = { vm.stats.updateAutoAdvance(!vm.stats.autoAdvance) },
+        onPip = enterPip,
+        onAbLoop = {
+            if (active) {
+                playback.cycleAbLoop(item)
+                val ab = playback.abLoop
+                val b = ab?.second
+                chipText = when {
+                    ab == null -> str(R.string.ab_off)
+                    b == null -> str(R.string.ab_a_set, formatDuration(ab.first))
+                    else -> str(R.string.ab_range, formatDuration(ab.first), formatDuration(b))
+                }
+                chipTick++
+            }
+        },
+        onTrim = {
+            if (active) {
+                trimTarget = item
+                // Kırparken video durur (kodlayıcı ile oynatıcı aynı anda yorulmasın)
+                userPaused = true
+                playback.setPaused(true)
+            }
+        },
+        onSaveFrame = {
+            val position = playback.positionOf(item)
+            if (active && position != null) {
+                chipText = str(R.string.frame_saving)
+                chipTick++
+                scope.launch {
+                    val saved = saveFrameAsPhoto(context, item, position)
+                    chipText = str(if (saved != null) R.string.frame_saved else R.string.frame_failed)
+                    chipTick++
+                }
+            }
+        },
+        onDelete = if (deleting) {
+            {
+                if (deleteMode && (vm.isLiked(item) || vm.isFavorite(item))) pendingProtected = item else markItem(item)
+            }
+        } else {
+            null
+        },
+        onDeleteMode = if (!deleting) {
+            {
+                vm.enterDeleteMode()
+                chipText = str(R.string.swipe_left_to_delete)
+                chipTick++
+            }
+        } else {
+            null
+        },
+    )
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         VerticalPager(
             state = pagerState,
@@ -667,17 +809,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 fullscreen = fullscreen,
                 zoom = { if (fullscreen) videoZoom else 0f },
                 gesturesEnabled = fullscreen && !locked && !inPip,
-                onAdjust = adjust,
-                onAdjustEnd = adjustEnd,
-                onZoomBy = { delta -> videoZoom = (videoZoom + delta).coerceIn(0f, 1f) },
-                onZoomEnd = {
-                    videoZoom = snapZoom(videoZoom)
-                    if ((videoZoom == 0f || videoZoom == 1f) && videoZoom != lastZoomEnd) {
-                        chipText = str(if (videoZoom == 1f) R.string.zoom_fill else R.string.zoom_fit)
-                        chipTick++
-                    }
-                    lastZoomEnd = videoZoom
-                },
+                actions = actionsFor(item, active),
                 leftHoldAction = vm.stats.leftHoldAction,
                 rightHoldAction = vm.stats.rightHoldAction,
                 liked = vm.isLikedNow(item),
@@ -692,136 +824,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 abLoop = playback.abLoop.takeIf { active },
                 albumName = vm.albumNameOf(item),
                 avatar = vm.coverOf(item.albumId) ?: item,
-                onTogglePause = {
-                    if (active && !item.isPhoto) {
-                        userPaused = !userPaused
-                        playback.setPaused(userPaused)
-                    }
-                },
-                onSpeedHold = { holding ->
-                    if (active && !item.isPhoto) {
-                        if (holding && userPaused) {
-                            userPaused = false
-                            playback.setPaused(false)
-                        }
-                        fastForward = holding
-                    }
-                },
-                onRewindHold = { holding ->
-                    if (active && !item.isPhoto) {
-                        if (holding && userPaused) {
-                            userPaused = false
-                            playback.setPaused(false)
-                        }
-                        rewind = holding
-                    }
-                },
-                onClearHold = { holding ->
-                    if (active) {
-                        if (hideUi) {
-                            // Sade tam ekranda ortaya basılı tutmak düğmeleri geri getirir
-                            if (holding) hideUi = false
-                        } else {
-                            clearView = holding
-                        }
-                    }
-                },
-                onDoubleTapLike = { vm.like(item) },
-                onToggleLike = { vm.toggleLike(item) },
-                onRemoveOneLike = {
-                    vm.removeOneLike(item)
-                    chipText = str(R.string.like_undone)
-                    chipTick++
-                },
-                onClearLikes = { pendingClearLikes = item },
-                onViewsTap = {
-                    val views = vm.viewsOf(item)
-                    chipText = if (item.isPhoto) {
-                        if (views == 0) str(R.string.photo_not_viewed) else plural(R.plurals.photo_viewed_n, views, formatCount(views))
-                    } else {
-                        if (views == 0) str(R.string.video_not_watched) else plural(R.plurals.video_watched_n, views, formatCount(views))
-                    }
-                    chipTick++
-                },
-                onShare = { shareVideo(context, item) },
-                onToggleMute = { muted = !muted },
-                onToggleBoost = {
-                    boost = if (boost > 0f) 0f else 1f
-                    if (boost > 0f && muted) muted = false
-                    chipText = str(if (boost > 0f) R.string.boost_on else R.string.boost_off)
-                    chipTick++
-                },
-                onAddToList = { addToListItem = item },
-                onToggleFavorite = {
-                    val favorite = !vm.isFavorite(item)
-                    MediaActions.favoriteRequest(context, listOf(item), favorite)?.let { request ->
-                        pendingFavorite = item to favorite
-                        favoriteLauncher.launch(IntentSenderRequest.Builder(request.intentSender).build())
-                    }
-                },
-                onInfo = { infoItem = item },
-                onSeek = { fraction -> playback.seekTo(item, fraction) },
-                onSeekBy = { deltaMs -> if (active) playback.seekBy(item, deltaMs) },
-                onStepFrame = { forward -> if (active) playback.stepFrame(item, forward) },
-                onPickSpeed = { picked ->
-                    speed = picked
-                    chipText = str(R.string.speed_x, formatSpeed(picked))
-                    chipTick++
-                },
-                onPickSleep = pickSleep,
                 autoNext = vm.stats.autoAdvance,
-                onToggleAutoNext = { vm.stats.updateAutoAdvance(!vm.stats.autoAdvance) },
-                onPip = enterPip,
-                onAbLoop = {
-                    if (active) {
-                        playback.cycleAbLoop(item)
-                        val ab = playback.abLoop
-                        val b = ab?.second
-                        chipText = when {
-                            ab == null -> str(R.string.ab_off)
-                            b == null -> str(R.string.ab_a_set, formatDuration(ab.first))
-                            else -> str(R.string.ab_range, formatDuration(ab.first), formatDuration(b))
-                        }
-                        chipTick++
-                    }
-                },
-                onTrim = {
-                    if (active) {
-                        trimTarget = item
-                        // Kırparken video durur (kodlayıcı ile oynatıcı aynı anda yorulmasın)
-                        userPaused = true
-                        playback.setPaused(true)
-                    }
-                },
-                onSaveFrame = {
-                    val position = playback.positionOf(item)
-                    if (active && position != null) {
-                        chipText = str(R.string.frame_saving)
-                        chipTick++
-                        scope.launch {
-                            val saved = saveFrameAsPhoto(context, item, position)
-                            chipText = str(if (saved != null) R.string.frame_saved else R.string.frame_failed)
-                            chipTick++
-                        }
-                    }
-                },
-                onDelete = if (deleting) {
-                    {
-                        if (deleteMode && (vm.isLiked(item) || vm.isFavorite(item))) pendingProtected = item else markItem(item)
-                    }
-                } else {
-                    null
-                },
                 deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
-                onDeleteMode = if (!deleting) {
-                    {
-                        vm.enterDeleteMode()
-                        chipText = str(R.string.swipe_left_to_delete)
-                        chipTick++
-                    }
-                } else {
-                    null
-                },
             )
         }
 

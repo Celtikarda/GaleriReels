@@ -63,12 +63,7 @@ internal fun ReelPage(
     /** Video ekranı doldurur (kenarları kırpılır) */
     /** Okuma yeniden çizimle olur, yeniden yerleşim olmaz: parmakları gecikmesiz takip eder */
     zoom: () -> Float,
-    /** Parlaklık / ses kaydırma ve iki parmakla kademeli yakınlaştırma */
     gesturesEnabled: Boolean,
-    onAdjust: (side: Int, delta: Float) -> Unit,
-    onAdjustEnd: () -> Unit,
-    onZoomBy: (delta: Float) -> Unit,
-    onZoomEnd: () -> Unit,
     leftHoldAction: EdgeHoldAction,
     rightHoldAction: EdgeHoldAction,
     /** Bu açılışta beğenildi mi (kalp dolu) */
@@ -90,54 +85,25 @@ internal fun ReelPage(
     abLoop: Pair<Long, Long?>?,
     albumName: String,
     avatar: VideoItem,
-    onTogglePause: () -> Unit,
-    onSpeedHold: (Boolean) -> Unit,
-    onRewindHold: (Boolean) -> Unit,
-    onClearHold: (Boolean) -> Unit,
-    onDoubleTapLike: () -> Unit,
-    onToggleLike: () -> Unit,
-    onRemoveOneLike: () -> Unit,
-    onClearLikes: () -> Unit,
-    onViewsTap: () -> Unit,
-    onShare: () -> Unit,
-    onToggleMute: () -> Unit,
-    onToggleBoost: () -> Unit,
-    onAddToList: () -> Unit,
-    onToggleFavorite: () -> Unit,
-    onInfo: () -> Unit,
-    onSeek: (Float) -> Unit,
-    /** Tam ekranda kenarlara çift dokununca ±10 sn */
-    onSeekBy: (Long) -> Unit,
-    onStepFrame: (forward: Boolean) -> Unit,
-    onPickSpeed: (Float) -> Unit,
-    onPickSleep: (minutes: Int) -> Unit,
     autoNext: Boolean,
-    onToggleAutoNext: () -> Unit,
-    onPip: () -> Unit,
-    onAbLoop: () -> Unit,
-    onSaveFrame: () -> Unit,
-    onTrim: () -> Unit,
-    /** Temizlik modunda: videoyu silinecekler listesine ekler (sola kaydırma ya da çöp kutusu) */
-    onDelete: (() -> Unit)?,
     /** Beğenilen / favori video: kaydırınca hemen düşmez, geri gelir ve [onDelete] önce sorar */
     deleteNeedsConfirm: Boolean = false,
-    /** ⋮ menüsünün ilk satırı: silme modunu açar (Temizlik'te ve modun içindeyken null) */
-    onDeleteMode: (() -> Unit)? = null,
+    actions: ReelActions,
 ) {
     val haptic = LocalHapticFeedback.current
     var burstId by remember { mutableIntStateOf(0) }
     var burstAt by remember { mutableStateOf(Offset.Zero) }
-    val tap by rememberUpdatedState(onTogglePause)
-    val speedHold by rememberUpdatedState(onSpeedHold)
-    val rewindHold by rememberUpdatedState(onRewindHold)
-    val clearHold by rememberUpdatedState(onClearHold)
+    val tap by rememberUpdatedState(actions.onTogglePause)
+    val speedHold by rememberUpdatedState(actions.onSpeedHold)
+    val rewindHold by rememberUpdatedState(actions.onRewindHold)
+    val clearHold by rememberUpdatedState(actions.onClearHold)
     val leftAction by rememberUpdatedState(leftHoldAction)
     val rightAction by rememberUpdatedState(rightHoldAction)
-    val doubleTap by rememberUpdatedState(onDoubleTapLike)
-    val seekBy by rememberUpdatedState(onSeekBy)
+    val doubleTap by rememberUpdatedState(actions.onDoubleTapLike)
+    val seekBy by rememberUpdatedState(actions.onSeekBy)
     // Kenarlara çift dokunarak sarma sadece yatay tam ekranda; dikeyde her yer beğenir
     val edgeSeek by rememberUpdatedState(fullscreen && !item.isPhoto)
-    val delete by rememberUpdatedState(onDelete)
+    val delete by rememberUpdatedState(actions.onDelete)
     val confirmFirst by rememberUpdatedState(deleteNeedsConfirm)
     // Çift dokunarak sarma göstergesi: hangi taraf (-1 / 1), toplam saniye, kaçıncı dokunuş
     var seekSide by remember { mutableIntStateOf(0) }
@@ -153,7 +119,7 @@ internal fun ReelPage(
     // Temizlik: video sola kaydırılır, yeterince gidince silinecekler listesine düşer
     val swipeX = remember { Animatable(0f) }
     val pageScope = rememberCoroutineScope()
-    val swipe = if (onDelete == null) Modifier else Modifier.pointerInput(Unit) {
+    val swipe = if (actions.onDelete == null) Modifier else Modifier.pointerInput(Unit) {
         detectHorizontalDragGestures(
             onDragEnd = {
                 pageScope.launch {
@@ -178,10 +144,10 @@ internal fun ReelPage(
         )
     }
 
-    val adjustBy by rememberUpdatedState(onAdjust)
-    val adjustEnd by rememberUpdatedState(onAdjustEnd)
-    val zoomBy by rememberUpdatedState(onZoomBy)
-    val zoomEnd by rememberUpdatedState(onZoomEnd)
+    val adjustBy by rememberUpdatedState(actions.onAdjust)
+    val adjustEnd by rememberUpdatedState(actions.onAdjustEnd)
+    val zoomBy by rememberUpdatedState(actions.onZoomBy)
+    val zoomEnd by rememberUpdatedState(actions.onZoomEnd)
     val videoRatio by rememberUpdatedState(aspectRatio)
     val gestures = if (!gesturesEnabled) Modifier else Modifier.fullscreenGestures(
         onAdjust = { side, delta -> adjustBy(side, delta) },
@@ -265,7 +231,7 @@ internal fun ReelPage(
                 PlayIcon(Modifier.align(Alignment.Center))
                 if (!item.isPhoto) {
                     FrameStepButtons(
-                        onStep = onStepFrame,
+                        onStep = actions.onStepFrame,
                         modifier = Modifier
                             .align(Alignment.Center)
                             .offset(y = 76.dp),
@@ -332,26 +298,26 @@ internal fun ReelPage(
                     sleepAt = sleepAt,
                     pipSupported = pipSupported,
                     abLoop = abLoop,
-                    onLike = onToggleLike,
-                    onRemoveOneLike = onRemoveOneLike,
-                    onClearLikes = onClearLikes,
-                    onViews = onViewsTap,
-                    onShare = onShare,
-                    onMute = onToggleMute,
-                    onBoost = onToggleBoost,
-                    onAddToList = onAddToList,
-                    onFavorite = onToggleFavorite,
-                    onInfo = onInfo,
-                    onPickSpeed = onPickSpeed,
-                    onPickSleep = onPickSleep,
+                    onLike = actions.onToggleLike,
+                    onRemoveOneLike = actions.onRemoveOneLike,
+                    onClearLikes = actions.onClearLikes,
+                    onViews = actions.onViewsTap,
+                    onShare = actions.onShare,
+                    onMute = actions.onToggleMute,
+                    onBoost = actions.onToggleBoost,
+                    onAddToList = actions.onAddToList,
+                    onFavorite = actions.onToggleFavorite,
+                    onInfo = actions.onInfo,
+                    onPickSpeed = actions.onPickSpeed,
+                    onPickSleep = actions.onPickSleep,
                     autoNext = autoNext,
-                    onToggleAutoNext = onToggleAutoNext,
-                    onPip = onPip,
-                    onAbLoop = onAbLoop,
-                    onSaveFrame = onSaveFrame,
-                    onTrim = onTrim,
-                    onDelete = onDelete,
-                    onDeleteMode = onDeleteMode,
+                    onToggleAutoNext = actions.onToggleAutoNext,
+                    onPip = actions.onPip,
+                    onAbLoop = actions.onAbLoop,
+                    onSaveFrame = actions.onSaveFrame,
+                    onTrim = actions.onTrim,
+                    onDelete = actions.onDelete,
+                    onDeleteMode = actions.onDeleteMode,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .navigationBarsPadding()
@@ -370,7 +336,7 @@ internal fun ReelPage(
                         },
                         durationMs = item.durationMs,
                         uri = item.uri,
-                        onSeek = onSeek,
+                        onSeek = actions.onSeek,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()

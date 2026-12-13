@@ -845,6 +845,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 paused = active && userPaused,
                 clearView = active && (clearView || inPip || locked || hideUi),
                 fullscreen = fullscreen,
+                maxPreviewDp = minOf(140f, maxHeight.value * 0.30f),
                 zoom = { if (fullscreen) videoZoom else 0f },
                 gesturesEnabled = fullscreen && !locked && !inPip,
                 actions = actionsFor(item, active),

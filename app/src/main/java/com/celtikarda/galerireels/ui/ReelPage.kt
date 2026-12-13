@@ -60,6 +60,8 @@ internal fun ReelPage(
     paused: Boolean,
     clearView: Boolean,
     fullscreen: Boolean,
+    /** Sararken görünen önizleme karesinin en çok yüksekliği (dp) */
+    maxPreviewDp: Float,
     /** Video ekranı doldurur (kenarları kırpılır) */
     /** Okuma yeniden çizimle olur, yeniden yerleşim olmaz: parmakları gecikmesiz takip eder */
     zoom: () -> Float,
@@ -322,10 +324,13 @@ internal fun ReelPage(
                         },
                         durationMs = item.durationMs,
                         uri = item.uri,
+                        maxPreviewDp = maxPreviewDp,
                         onSeek = actions.onSeek,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
+                            // Yatay tam ekranda iki yanda 24 dp, dikeyde 16 dp
+                            .padding(horizontal = if (fullscreen) 24.dp else 16.dp)
                             // REGULAR: hap en altta, ilerleme şeridi onun üstüne kalkar
                             .padding(bottom = if (pillOn && !metrics.pillInInfo) 52.dp else 0.dp)
                             .graphicsLayer { alpha = uiAlpha },

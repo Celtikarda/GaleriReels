@@ -332,6 +332,17 @@
     <string name="like">Beğen</string>
     <string name="view_count">İzlenme sayısı</string>
     <string name="muted_label">Sessiz</string>
+    <string name="player_next">Sıradaki</string>
+    <string name="player_auto">Otomatik</string>
+    <string name="auto_next_on">Otomatik geçiş açık</string>
+    <string name="auto_next_off">Otomatik geçiş kapalı</string>
+    <string name="auto_next_pill_desc">Otomatik geçiş %1$s, değiştirmek için dokun</string>
+    <string name="watch_first">İlk kez izliyorsun</string>
+    <string name="watch_nth">%1$d. kez izliyorsun</string>
+    <string name="view_first">İlk kez bakıyorsun</string>
+    <string name="view_nth">%1$d. kez bakıyorsun</string>
+    <string name="mute_action">Sessize al</string>
+    <string name="unmute_action">Sesi aç</string>
     <string name="more">Diğer</string>
     <string name="fav_remove">Favorilerden çıkar</string>
     <string name="fav_add">Favorilere ekle</string>

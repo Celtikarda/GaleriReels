@@ -333,6 +333,17 @@
     <string name="like">Like</string>
     <string name="view_count">View count</string>
     <string name="muted_label">Muted</string>
+    <string name="player_next">Up next</string>
+    <string name="player_auto">Auto</string>
+    <string name="auto_next_on">Auto-advance on</string>
+    <string name="auto_next_off">Auto-advance off</string>
+    <string name="auto_next_pill_desc">Auto-advance is %1$s, tap to change</string>
+    <string name="watch_first">First time watching</string>
+    <string name="watch_nth">Watched %1$d times</string>
+    <string name="view_first">First time viewing</string>
+    <string name="view_nth">Viewed %1$d times</string>
+    <string name="mute_action">Mute</string>
+    <string name="unmute_action">Unmute</string>
     <string name="more">More</string>
     <string name="fav_remove">Remove from favorites</string>
     <string name="fav_add">Add to favorites</string>

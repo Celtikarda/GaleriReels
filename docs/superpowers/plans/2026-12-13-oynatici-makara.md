@@ -23,15 +23,15 @@
 
 ## Review Focus
 
-1. **Yatay tam ekranda (≈360–411 dp yükseklik) silme modu**: Sil + 4 düğme sığmayabilir → düşen düğmeler ⋮'de görünmeli, hiçbir eylem kaybolmamalı (Görev 2 testi `deleteModeOnShortLandscapeOverflowsLockFirst`).
-2. **Son kare ve tek videolu klasör**: hap gizlenmeli, sayaç `0001 / 0001` (Görev 2 `frameNumber` + Görev 9 `pillHiddenOnLastAndInDeleteMode`).
-3. **İzlenme sayısının 1,5 sn sonra zıplaması**: ekrandaki sayı sabit kalmalı (Görev 2 `watchOrdinalIsStableAcrossTheCount`).
-4. **Yazı boyutu 1,3 ve İngilizce**: satırlar kesilmemeli, metinler TR/EN eşleşmeli (Görev 3 `everyNewStringExistsInBothLanguages`; Görev 14 görsel kontrol).
-5. **Çentik yanda (yatay) / 3 tuşlu gezinme**: düğmeler sistem alanının altında kalmamalı (Görev 6 `safeDrawing`; Görev 14 görsel kontrol).
+1. **Yatay tam ekranda (≈360–411 dp yükseklik) silme modu**: Sil + 4 düğme sığmayabilir → düşen düğmeler ⋮'de görünmeli, hiçbir eylem kaybolmamalı (Task 2 testi `deleteModeOnShortLandscapeOverflowsLockFirst`).
+2. **Son kare ve tek videolu klasör**: hap gizlenmeli, sayaç `0001 / 0001` (Task 2 `frameNumber` + Task 9 `pillHiddenOnLastAndInDeleteMode`).
+3. **İzlenme sayısının 1,5 sn sonra zıplaması**: ekrandaki sayı sabit kalmalı (Task 2 `watchOrdinalIsStableAcrossTheCount`).
+4. **Yazı boyutu 1,3 ve İngilizce**: satırlar kesilmemeli, metinler TR/EN eşleşmeli (Task 3 `everyNewStringExistsInBothLanguages`; Task 14 görsel kontrol).
+5. **Çentik yanda (yatay) / 3 tuşlu gezinme**: düğmeler sistem alanının altında kalmamalı (Task 6 `safeDrawing`; Task 14 görsel kontrol).
 
 ---
 
-### Görev 1: DESIGN.md güncellemesi
+### Task 1: DESIGN.md güncellemesi
 
 **Files:**
 - Modify: `DESIGN.md` (Layout > "Oynatıcı" ve "İlerleme çubuğu" maddeleri, yeni "Sıradaki hapı" ve "Ölçü durumları" maddeleri)
@@ -42,7 +42,7 @@
 - [ ] **Step 4:** `designmd lint DESIGN.md` (Windows alias; yoksa atla ve commit mesajına yaz). Beklenen: hata yok.
 - [ ] **Step 5: Commit** `git commit -am "Design: player rules for the Makara player"`
 
-### Görev 2: Ölçü ve sütun hesapları (saf fonksiyonlar)
+### Task 2: Ölçü ve sütun hesapları (saf fonksiyonlar)
 
 **Files:**
 - Create: `app/src/main/java/com/celtikarda/galerireels/ui/PlayerLayout.kt`
@@ -75,7 +75,7 @@
 - [ ] **Step 4:** Aynı komut → PASS.
 - [ ] **Step 5: Commit** `"Player: layout metrics and rail fitting (pure, tested)"`
 
-### Görev 3: Yeni metinler
+### Task 3: Yeni metinler
 
 **Files:**
 - Modify: `app/src/main/res/values/strings.xml`, `app/src/main/res/values-tr/strings.xml`
@@ -102,7 +102,7 @@
 - [ ] **Step 4:** Test → PASS.
 - [ ] **Step 5: Commit** `"Player: strings for the watch line and the next pill"`
 
-### Görev 4: `ReelActions` — sayfa eylemlerini tek sınıfta topla (yalnız taşıma)
+### Task 4: `ReelActions` — sayfa eylemlerini tek sınıfta topla (yalnız taşıma)
 
 **Files:**
 - Create: `app/src/main/java/com/celtikarda/galerireels/ui/ReelActions.kt`
@@ -116,7 +116,7 @@
 - [ ] **Step 2:** Derle + testler: Global komut → BUILD SUCCESSFUL. `git diff --stat` yalnız bu üç dosya.
 - [ ] **Step 3: Commit** `"Player: gather page callbacks into ReelActions (move only)"`
 
-### Görev 5: ⋮ menüsünü ayrı dosyaya taşı (yalnız taşıma)
+### Task 5: ⋮ menüsünü ayrı dosyaya taşı (yalnız taşıma)
 
 **Files:**
 - Create: `app/src/main/java/com/celtikarda/galerireels/ui/ReelsMenu.kt`
@@ -128,19 +128,19 @@
   - `data class PlayerMenuState(val isPhoto: Boolean, val favorite: Boolean, val likes: Int, val muted: Boolean, val boost: Float, val speed: Float, val sleepAt: Long, val pipSupported: Boolean, val abLoop: Pair<Long, Long?>?, val autoNext: Boolean)`
   - `SpeedMenu(expanded: Boolean, onDismiss: () -> Unit, current: Float, onPick: (Float) -> Unit)`
   - `SleepMenu(expanded: Boolean, onDismiss: () -> Unit, onPick: (minutes: Int) -> Unit)`
-- Consumes: `ReelActions` (Görev 4).
+- Consumes: `ReelActions` (Task 4).
 
 - [ ] **Step 1:** Menüleri satırı satırına aynı içerikle taşı; `ActionRail` bunları çağırsın.
 - [ ] **Step 2:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 3: Commit** `"Player: move the ⋮, speed and sleep menus to ReelsMenu.kt (move only)"`
 
-### Görev 6: Ekran ölçüsü + yeni üst çubuk + ⋮ üst çubukta
+### Task 6: Ekran ölçüsü + yeni üst çubuk + ⋮ üst çubukta
 
 **Files:**
 - Modify: `ui/ReelsScreen.kt` (kök `Box` → `BoxWithConstraints`; `TopBar` çağrısı ~842), `ui/ReelsChrome.kt` (`TopBar`), `ui/ReelsMenu.kt` (yeni satırlar), `ui/ReelPage.kt` (`metrics` parametresi)
 
 **Interfaces:**
-- Consumes: `playerDensity`, `playerMetrics`, `railBudgetDp`, `fitRail`, `railActions`, `frameNumber` (Görev 2); `PlayerMenu` (Görev 5); `actionsFor` (Görev 4).
+- Consumes: `playerDensity`, `playerMetrics`, `railBudgetDp`, `fitRail`, `railActions`, `frameNumber` (Task 2); `PlayerMenu` (Task 5); `actionsFor` (Task 4).
 - Produces:
   - `TopBar(position: Int, total: Int, albumName: String, fullscreen: Boolean, metrics: PlayerMetrics, menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit, onBack: () -> Unit, onToggleFullscreen: () -> Unit, onHideUi: () -> Unit)`
   - `PlayerMenu` yeni parametreler: `sortOrder: SortOrder?` (null = sıralama satırı yok, silme modunda null), `onPickSort: (SortOrder) -> Unit`, `overflow: List<RailAction>`
@@ -154,14 +154,14 @@
 - [ ] **Step 5:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 6: Commit** `"Player: frame-counter top bar, ⋮ menu moves to the top"`
 
-### Görev 7: Sağ sütun B3
+### Task 7: Sağ sütun B3
 
 **Files:**
 - Modify: `ui/ReelsChrome.kt` (`ActionRail` → `PlayerRail`, `RailButton`), `ui/ReelPage.kt` (çağrı ~322)
 - Create: `app/src/main/res/drawable/ic_share.xml` (24 dp çizgi simge: kutudan yukarı çıkan ok; yol `M12 3v12M7 8l5-5 5 5` + `M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6`, stroke 2, round cap/join)
 
 **Interfaces:**
-- Consumes: `RailFit`, `RailAction`, `PlayerMetrics` (Görev 2); `SpeedMenu` (Görev 5); `ReelActions`.
+- Consumes: `RailFit`, `RailAction`, `PlayerMetrics` (Task 2); `SpeedMenu` (Task 5); `ReelActions`.
 - Produces: `PlayerRail(shown: List<RailAction>, metrics: PlayerMetrics, liked: Boolean, likes: Int, speed: Float, actions: ReelActions, modifier: Modifier)`
 
 - [ ] **Step 1:** `PlayerRail`: `shown` sırasıyla dikey, aralık `metrics.gapDp`. Kare düğme `metrics.buttonDp`, `MakaraShape.Control`, zemin `Makara.Black.copy(alpha = .55f)`.
@@ -176,13 +176,13 @@
 - [ ] **Step 4:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 5: Commit** `"Player: B3 right rail (like ×N, share, speed, lock)"`
 
-### Görev 8: Alt bilgi
+### Task 8: Alt bilgi
 
 **Files:**
 - Modify: `ui/ReelsChrome.kt` (`BottomInfo`, `Avatar` silinir), `ui/ReelPage.kt` (çağrı ~297), `ui/ReelsScreen.kt` (`viewCountedId`)
 
 **Interfaces:**
-- Consumes: `watchOrdinal` (Görev 2), `watchLine` (Görev 3), `PlayerMetrics`.
+- Consumes: `watchOrdinal` (Task 2), `watchLine` (Task 3), `PlayerMetrics`.
 - Produces: `BottomInfo(item: VideoItem, favorite: Boolean, ordinal: Int, muted: Boolean, boost: Float, abLoop: Pair<Long, Long?>?, sleepAt: Long, metrics: PlayerMetrics, pill: (@Composable () -> Unit)?, modifier: Modifier)`
 
 - [ ] **Step 1:** `ReelsScreen`: `var viewCountedId by remember { mutableStateOf<Long?>(null) }`; `ReelsPlayback`'in `onViewed` geri çağrısında mevcut işe ek olarak `viewCountedId = it.id`; sayfa değişince `null`. `ReelPage`'e `ordinal = watchOrdinal(views, viewCountedId == item.id)`.
@@ -195,14 +195,14 @@
 - [ ] **Step 3:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 4: Commit** `"Player: bottom info with date, watch count and state line"`
 
-### Görev 9: Sıradaki/Otomatik hapı
+### Task 9: Sıradaki/Otomatik hapı
 
 **Files:**
 - Modify: `ui/ReelsChrome.kt` (yeni `NextPill`), `ui/ReelPage.kt`, `ui/ReelsScreen.kt` (`next` öğesi, aç/kapa + baloncuk), `ui/ReelsMenu.kt` ("Bitince" satırı kalkar)
 - Modify: `ui/PlayerLayout.kt` + `PlayerLayoutTest.kt`
 
 **Interfaces:**
-- Consumes: `nextPillLabel` (Görev 3), `frameNumber`.
+- Consumes: `nextPillLabel` (Task 3), `frameNumber`.
 - Produces: `fun pillShown(hasNext: Boolean, deleting: Boolean): Boolean = hasNext && !deleting`; `NextPill(auto: Boolean, nextNumber: Int, next: VideoItem, onToggle: () -> Unit, modifier: Modifier)`
 
 - [ ] **Step 1: Failing test** `pillHiddenOnLastAndInDeleteMode`: `pillShown(false, false)` false, `pillShown(true, true)` false, `pillShown(true, false)` true. Çalıştır → FAIL; yaz → PASS.
@@ -212,7 +212,7 @@
 - [ ] **Step 5:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 6: Commit** `"Player: next/auto pill toggles auto-advance"`
 
-### Görev 10: İlerleme şeridi + sarma önizlemesi
+### Task 10: İlerleme şeridi + sarma önizlemesi
 
 **Files:**
 - Create: `app/src/main/java/com/celtikarda/galerireels/ui/ReelsProgress.kt` (`VideoProgress` buraya taşınır ve yeniden çizilir)
@@ -227,7 +227,7 @@
 - [ ] **Step 4:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 5: Commit** `"Player: segmented progress strip and single-frame scrub preview"`
 
-### Görev 11: Sistem alanları ve sıkışık düzen
+### Task 11: Sistem alanları ve sıkışık düzen
 
 **Files:**
 - Modify: `ui/ReelPage.kt`, `ui/ReelsScreen.kt`, `ui/ReelsChrome.kt`
@@ -238,7 +238,7 @@
 - [ ] **Step 4:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 5: Commit** `"Player: safe-area insets and compact layout"`
 
-### Görev 12: Göstergelerin renkleri
+### Task 12: Göstergelerin renkleri
 
 **Files:**
 - Modify: `ui/ReelsIndicators.kt`, `ui/ReelsDeleteMode.kt`, `ui/ReelsChrome.kt` (`PlayIcon`, `ErrorBox`)
@@ -247,7 +247,7 @@
 - [ ] **Step 2:** Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 3: Commit** `"Player: indicators and overlays in Makara colours"`
 
-### Görev 13: Eski renk adlarını sil
+### Task 13: Eski renk adlarını sil
 
 **Files:**
 - Modify: `ui/Colors.kt` (29–36 arası eski adlar silinir), `ui/AlbumsScreen.kt`, `ui/RecapScreen.kt` (+ `ic_send` → `ic_share`), `ui/SettingsScreen.kt`, `ui/GaleriReelsApp.kt`, `ui/ReelsScreen.kt` (beğenileri temizle onayı ~1053 → `Makara.Error`)
@@ -258,7 +258,7 @@
 - [ ] **Step 3:** `grep -rn "LikeRed\|InstaBlue\|FavoriteYellow\|CleanupGreen\|DeleteRed\|StoryRing" app/src` → boş. Global komut → BUILD SUCCESSFUL.
 - [ ] **Step 4: Commit** `"Colours: drop the legacy Instagram-era names"`
 
-### Görev 14: Temizlik, görsel kontrol, akıcılık
+### Task 14: Temizlik, görsel kontrol, akıcılık
 
 **Files:**
 - Delete (kullanılmıyorsa): `res/drawable/ic_send.xml`, `ic_eye.xml`; kullanılmayan metinler (`original_audio`, `view_count`, `sound`, `when_ends_menu` vb. — Android Lint `UnusedResources` ile bul)

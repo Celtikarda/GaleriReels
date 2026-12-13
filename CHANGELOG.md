@@ -2,6 +2,17 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.3 (13 Aralık 2026)
+
+- Oynatıcının yeni görünümü. Instagram'a benzeyen yuvarlak avatar, "Orijinal ses" satırı ve kalp/göz sayılı sütun kalktı.
+- Üstte kaçıncı videoda olduğun yazıyor (0214 / 1284 gibi), yanında açık videonun klasörü. Üç nokta menüsü de üste geldi.
+- Sağda dört düğme: beğen (altında toplam beğeni, ×3 gibi), paylaş, hız ve kilit. Kilit artık dikey ekranda da çalışıyor. Favori üç nokta menüsünde; favori videolarda tarihin altında ★ çıkıyor.
+- Altta çekim tarihi ve "12. kez izliyorsun" satırı. Sessiz, %200 ses ya da uyku zamanlayıcısı açıksa onun altında küçük bir satırda yazıyor.
+- İlerleme çubuğu artık ince, parçalı bir şerit. Sürükleyince büyüyor, üstünde tek bir önizleme karesi ve süre çıkıyor; alttaki yazılar o sırada gizleniyor.
+- En alttaki "Sıradaki" yazısına dokununca otomatik geçiş açılıp kapanıyor.
+- Küçük telefonda, yatay ekranda, büyük yazı boyutunda ve çentikli ekranda düğmeler üst üste binmiyor.
+- Kaydırırken ekran 120 Hz'de kalıyor (120 Hz ekranlı, Android 15 ve sonrası telefonlarda).
+
 ## 2.2.2 (9 Aralık 2026)
 
 - Android 8 ve 9: veri klasörü seçilirken pencere boş bir "Son" ekranıyla açılıyordu. Artık dahili depolama görünüyor ve Documents › GaleriReels klasörü önceden açılıyor.

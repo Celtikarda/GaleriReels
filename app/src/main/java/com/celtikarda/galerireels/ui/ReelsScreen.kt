@@ -816,54 +816,57 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
 
         val maxPreviewDp = minOf(140f, maxHeight.value * 0.30f)
 
-        VerticalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            userScrollEnabled = !locked && !inPip,
-            beyondViewportPageCount = 1,
-            key = { items[it].id },
-        ) { index ->
-            val item = items[index]
-            val active = index == page
+        // Dokunur dokunmaz 120 Hz: kaydırmanın ilk anı da akıcı olsun
+        HighRefreshDuringTouch(scrolling = { pagerState.isScrollInProgress }) {
+            VerticalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = !locked && !inPip,
+                beyondViewportPageCount = 1,
+                key = { items[it].id },
+            ) { index ->
+                val item = items[index]
+                val active = index == page
 
-            ReelPage(
-                item = item,
-                active = active,
-                player = playback.players[item.id],
-                vlc = playback.vlc?.takeIf { playback.vlcViewItemId == item.id },
-                aspectRatio = item.aspectRatio.takeIf { it > 0f } ?: playback.aspectRatios[item.id] ?: 0f,
-                // Hazırda bekleyen komşu, kaydırırken küçük resmiyle görünür: bazı videoların
-                // ilk karesi simsiyah (kararmadan açılan kurgular), küçük resim daha iyi duruyor
-                firstFrameShown = active && item.id in playback.renderedIds,
-                error = playback.error?.takeIf { it.first == item.id }?.second,
-                paused = active && userPaused,
-                clearView = active && (clearView || inPip || locked || hideUi),
-                fullscreen = fullscreen,
-                maxPreviewDp = maxPreviewDp,
-                zoom = { if (fullscreen) videoZoom else 0f },
-                gesturesEnabled = fullscreen && !locked && !inPip,
-                // Sayfa başına bir kez üretilir: her yeniden çizimde yeni nesne gelirse ReelPage atlanamaz.
-                // actionsFor yalnızca State temsilcileri, kararlı nesneler ve item/active/deleting/deleteMode okur.
-                actions = remember(item, active, deleting, deleteMode) { actionsFor(item, active) },
-                leftHoldAction = vm.stats.leftHoldAction,
-                rightHoldAction = vm.stats.rightHoldAction,
-                liked = vm.isLikedNow(item),
-                likes = vm.likesOf(item),
-                favorite = vm.isFavorite(item),
-                ordinal = watchOrdinal(vm.viewsOf(item), viewCountedId == item.id),
-                muted = muted,
-                boost = boost,
-                speed = speed,
-                sleepAt = sleepAt,
-                abLoop = playback.abLoop.takeIf { active },
-                metrics = metrics,
-                railFit = if (item.isPhoto) photoFit else videoFit,
-                deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
-                next = items.getOrNull(index + 1),
-                nextNumber = index + 2,
-                deleting = deleting,
-                autoNext = vm.stats.autoAdvance,
-            )
+                ReelPage(
+                    item = item,
+                    active = active,
+                    player = playback.players[item.id],
+                    vlc = playback.vlc?.takeIf { playback.vlcViewItemId == item.id },
+                    aspectRatio = item.aspectRatio.takeIf { it > 0f } ?: playback.aspectRatios[item.id] ?: 0f,
+                    // Hazırda bekleyen komşu, kaydırırken küçük resmiyle görünür: bazı videoların
+                    // ilk karesi simsiyah (kararmadan açılan kurgular), küçük resim daha iyi duruyor
+                    firstFrameShown = active && item.id in playback.renderedIds,
+                    error = playback.error?.takeIf { it.first == item.id }?.second,
+                    paused = active && userPaused,
+                    clearView = active && (clearView || inPip || locked || hideUi),
+                    fullscreen = fullscreen,
+                    maxPreviewDp = maxPreviewDp,
+                    zoom = { if (fullscreen) videoZoom else 0f },
+                    gesturesEnabled = fullscreen && !locked && !inPip,
+                    // Sayfa başına bir kez üretilir: her yeniden çizimde yeni nesne gelirse ReelPage atlanamaz.
+                    // actionsFor yalnızca State temsilcileri, kararlı nesneler ve item/active/deleting/deleteMode okur.
+                    actions = remember(item, active, deleting, deleteMode) { actionsFor(item, active) },
+                    leftHoldAction = vm.stats.leftHoldAction,
+                    rightHoldAction = vm.stats.rightHoldAction,
+                    liked = vm.isLikedNow(item),
+                    likes = vm.likesOf(item),
+                    favorite = vm.isFavorite(item),
+                    ordinal = watchOrdinal(vm.viewsOf(item), viewCountedId == item.id),
+                    muted = muted,
+                    boost = boost,
+                    speed = speed,
+                    sleepAt = sleepAt,
+                    abLoop = playback.abLoop.takeIf { active },
+                    metrics = metrics,
+                    railFit = if (item.isPhoto) photoFit else videoFit,
+                    deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
+                    next = items.getOrNull(index + 1),
+                    nextNumber = index + 2,
+                    deleting = deleting,
+                    autoNext = vm.stats.autoAdvance,
+                )
+            }
         }
 
         if (deleting && items.isEmpty()) {

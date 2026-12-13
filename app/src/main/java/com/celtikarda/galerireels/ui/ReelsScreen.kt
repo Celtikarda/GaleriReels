@@ -797,16 +797,17 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
 
     // Ölçüler ekrandan değil pencereden: yatay tam ekran, bölünmüş ekran ve küçük pencere aynı kurallarla
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black)) {
-        val heightDp = maxHeight.value
+        // Tam dp'ye yuvarlanır: tam ekrana geçerken çubuklar kayarken her karede yeni ölçü üretilmesin
+        val heightDp = maxHeight.value.roundToInt()
         val insets = WindowInsets.safeDrawing.asPaddingValues()
-        val topInsetDp = insets.calculateTopPadding().value
-        val bottomInsetDp = insets.calculateBottomPadding().value
-        val metrics = remember(heightDp) { playerMetrics(playerDensity(heightDp)) }
+        val topInsetDp = insets.calculateTopPadding().value.roundToInt()
+        val bottomInsetDp = insets.calculateBottomPadding().value.roundToInt()
+        val metrics = remember(heightDp) { playerMetrics(playerDensity(heightDp.toFloat())) }
         val currentIsPhoto = current?.isPhoto ?: false
         val railFit = remember(heightDp, topInsetDp, bottomInsetDp, currentIsPhoto, deleting) {
             fitRail(
                 railActions(currentIsPhoto, deleting),
-                railBudgetDp(heightDp, topInsetDp, bottomInsetDp, metrics),
+                railBudgetDp(heightDp.toFloat(), topInsetDp.toFloat(), bottomInsetDp.toFloat(), metrics),
                 metrics,
             )
         }
@@ -878,9 +879,15 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 fullscreen = fullscreen,
                 metrics = metrics,
                 menu = { expanded, onDismiss ->
-                    val item = current
+                    // ⋮'ye basıldığı andaki öğe tutulur: menü açıkken sayfa arkada değişse de
+                    // (otomatik geçiş) menü ve alt menüleri (sıra, hız, uyku) o öğe için çalışır
+                    val opened = remember { MenuTarget() }
+                    if (expanded && !opened.wasOpen) opened.item = current
+                    opened.wasOpen = expanded
+                    val item = opened.item ?: current
                     if (item != null) {
-                        val itemActions = actionsFor(item, true)
+                        val itemActive = item.id == current?.id
+                        val itemActions = actionsFor(item, itemActive)
                         PlayerMenu(
                             expanded = expanded,
                             onDismiss = onDismiss,
@@ -893,7 +900,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                                 speed = speed,
                                 sleepAt = sleepAt,
                                 pipSupported = pipSupported,
-                                abLoop = playback.abLoop,
+                                abLoop = playback.abLoop.takeIf { itemActive },
                                 autoNext = vm.stats.autoAdvance,
                             ),
                             actions = itemActions,
@@ -1163,6 +1170,12 @@ private const val PIP_EXTRA = "pip"
 private const val PIP_PLAY_PAUSE = 1
 
 private const val PIP_NEXT = 2
+
+/** ⋮ menüsünün açıldığı öğe; durum değil, menü açılırken bir kez yazılır */
+private class MenuTarget {
+    var item: VideoItem? = null
+    var wasOpen = false
+}
 
 /** Küçük penceredeki düğme (oynat / durdur, sonraki); basılınca ReelsScreen'deki alıcıya gider */
 @androidx.annotation.RequiresApi(26)

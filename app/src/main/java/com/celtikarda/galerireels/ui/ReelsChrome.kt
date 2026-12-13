@@ -56,6 +56,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -572,6 +577,76 @@ internal fun VideoProgress(progress: () -> Float, durationMs: Long, uri: android
                     .fillMaxHeight()
                     .background(Color.White)
             )
+        }
+    }
+}
+
+/** "Sıradaki / Otomatik" hapı: sıradaki kareyi gösterir, dokununca otomatik geçişi açar/kapar. */
+@Composable
+internal fun NextPill(
+    auto: Boolean,
+    nextNumber: Int,
+    next: VideoItem,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val onOff = str(if (auto) R.string.on else R.string.off).lowercase(Strings.locale)
+    val desc = str(R.string.auto_next_pill_desc, onOff)
+    // 44 dp dokunma alanı; görünen hap en az 30 dp
+    Box(
+        modifier
+            .heightIn(min = 44.dp)
+            .semantics(mergeDescendants = true) {
+                role = Role.Switch
+                stateDescription = onOff
+                contentDescription = desc
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onToggle,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier
+                .heightIn(min = 30.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Makara.Black.copy(alpha = 0.6f))
+                .border(
+                    1.dp,
+                    if (auto) Makara.Amber.copy(alpha = 0.55f) else Makara.Cream.copy(alpha = 0.18f),
+                    RoundedCornerShape(50),
+                )
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                nextPillLabel(auto),
+                color = if (auto) Makara.Cream else Makara.CreamSoft,
+                style = MakaraType.BodySmall.copy(fontWeight = if (auto) FontWeight.SemiBold else FontWeight.Normal),
+                maxLines = 1,
+            )
+            Text(
+                " \u2191 ",
+                color = if (auto) Makara.Amber else Makara.CreamSoft,
+                style = MakaraType.BodySmall,
+                maxLines = 1,
+            )
+            Text(
+                frameNumber(nextNumber),
+                color = Makara.Amber,
+                style = TextStyle(fontFamily = MakaraFonts.Display, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                maxLines = 1,
+            )
+            if (!next.isPhoto) {
+                Text(
+                    " \u00B7 " + formatDuration(next.durationMs),
+                    color = Makara.CreamSoft,
+                    style = MakaraType.BodySmall,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

@@ -84,3 +84,6 @@ fun watchLine(isPhoto: Boolean, ordinal: Int): String = when {
 /** Sıradaki hapının etiketi: otomatik geçişte "Otomatik", değilse "Sıradaki". */
 fun nextPillLabel(auto: Boolean): String =
     if (auto) str(R.string.player_auto) else str(R.string.player_next)
+
+/** Sıradaki hapı: sıradaki kare varsa ve silme modunda değilse görünür. */
+fun pillShown(hasNext: Boolean, deleting: Boolean): Boolean = hasNext && !deleting

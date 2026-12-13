@@ -34,7 +34,6 @@ internal data class PlayerMenuState(
     val sleepAt: Long,
     val pipSupported: Boolean,
     val abLoop: Pair<Long, Long?>?,
-    val autoNext: Boolean,
 )
 
 private val speedOptions = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
@@ -68,7 +67,6 @@ internal fun PlayerMenu(
     val sleepAt = state.sleepAt
     val pipSupported = state.pipSupported
     val abLoop = state.abLoop
-    val autoNext = state.autoNext
     val onDeleteMode = actions.onDeleteMode
     var sortMenuOpen by remember { mutableStateOf(false) }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
@@ -271,20 +269,6 @@ internal fun PlayerMenu(
                 )
             }
         }
-        // Video bitince: sıradakine geç / başa sar (Ayarlar'daki ile aynı ayar); menü açık kalır, yeni durum görünür
-        DropdownMenuItem(
-            text = {
-                Text(str(R.string.when_ends_menu, str(if (autoNext) R.string.when_ends_next_short else R.string.when_ends_replay_short)))
-            },
-            leadingIcon = {
-                Icon(
-                    painterResource(if (autoNext) R.drawable.ic_skip_next else R.drawable.ic_repeat),
-                    contentDescription = null,
-                    tint = appColors.textPrimary,
-                )
-            },
-            onClick = actions.onToggleAutoNext,
-        )
         DropdownMenuItem(
             text = { Text(str(if (isPhoto) R.string.photo_info else R.string.video_info)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_info), contentDescription = null, tint = appColors.textPrimary) },

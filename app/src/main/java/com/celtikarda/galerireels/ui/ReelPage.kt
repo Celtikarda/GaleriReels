@@ -88,6 +88,13 @@ internal fun ReelPage(
     /** Sağ sütunda gösterilecek ve ⋮ menüsüne düşen düğmeler */
     railFit: RailFit,
     /** Beğenilen / favori video: kaydırınca hemen düşmez, geri gelir ve [onDelete] önce sorar */
+    /** Sıradaki kare (son sayfada null) ve onun kare numarası */
+    next: VideoItem? = null,
+    nextNumber: Int = 0,
+    /** Silme / temizlik modunda hap gizlenir */
+    deleting: Boolean = false,
+    /** Otomatik geçiş açık mı */
+    autoNext: Boolean = false,
     deleteNeedsConfirm: Boolean = false,
     actions: ReelActions,
 ) {
@@ -261,6 +268,10 @@ internal fun ReelPage(
             if (burstId > 0) key(burstId) { HeartBurst(burstAt) }
 
             if (uiAlpha > 0f) {
+                val pillOn = next != null && pillShown(true, deleting)
+                val pill: (@Composable () -> Unit)? = if (pillOn && next != null) {
+                    { NextPill(autoNext, nextNumber, next, actions.onToggleAutoNext) }
+                } else null
                 BottomInfo(
                     item = item,
                     favorite = favorite,
@@ -270,7 +281,7 @@ internal fun ReelPage(
                     abLoop = abLoop,
                     sleepAt = sleepAt,
                     metrics = metrics,
-                    pill = null,
+                    pill = if (metrics.pillInInfo) pill else null,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .graphicsLayer { alpha = uiAlpha },
@@ -290,6 +301,16 @@ internal fun ReelPage(
                         .graphicsLayer { alpha = uiAlpha },
                 )
 
+                if (pillOn && !metrics.pillInInfo && pill != null) {
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(bottom = 8.dp)
+                            .graphicsLayer { alpha = uiAlpha },
+                    ) { pill() }
+                }
+
                 if (active && !item.isPhoto) {
                     VideoProgress(
                         progress = {
@@ -305,6 +326,8 @@ internal fun ReelPage(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
+                            // REGULAR: hap en altta, ilerleme şeridi onun üstüne kalkar
+                            .padding(bottom = if (pillOn && !metrics.pillInInfo) 52.dp else 0.dp)
                             .graphicsLayer { alpha = uiAlpha },
                     )
                 }

@@ -1,6 +1,7 @@
 package com.celtikarda.galerireels.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -69,5 +70,12 @@ class PlayerLayoutTest {
         assertEquals(12, watchOrdinal(views = 11, countedNow = false))
         assertEquals(12, watchOrdinal(views = 12, countedNow = true))
         assertEquals(1, watchOrdinal(views = 0, countedNow = false))
+    }
+
+    @Test
+    fun pillHiddenOnLastAndInDeleteMode() {
+        assertFalse(pillShown(hasNext = false, deleting = false))
+        assertFalse(pillShown(hasNext = true, deleting = true))
+        assertTrue(pillShown(hasNext = true, deleting = false))
     }
 }

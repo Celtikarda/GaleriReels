@@ -747,7 +747,12 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             chipTick++
         },
         onPickSleep = pickSleep,
-        onToggleAutoNext = { vm.stats.updateAutoAdvance(!vm.stats.autoAdvance) },
+        onToggleAutoNext = {
+            val newValue = !vm.stats.autoAdvance
+            vm.stats.updateAutoAdvance(newValue)
+            chipText = str(if (newValue) R.string.auto_next_on else R.string.auto_next_off)
+            chipTick++
+        },
         onPip = enterPip,
         onAbLoop = {
             if (active) {
@@ -857,6 +862,10 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 metrics = metrics,
                 railFit = if (item.isPhoto) photoFit else videoFit,
                 deleteNeedsConfirm = deleteMode && (vm.isLiked(item) || vm.isFavorite(item)),
+                next = items.getOrNull(index + 1),
+                nextNumber = index + 2,
+                deleting = deleting,
+                autoNext = vm.stats.autoAdvance,
             )
         }
 
@@ -904,7 +913,6 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                                 sleepAt = sleepAt,
                                 pipSupported = pipSupported,
                                 abLoop = playback.abLoop.takeIf { itemActive },
-                                autoNext = vm.stats.autoAdvance,
                             ),
                             actions = itemActions,
                             onOpenSpeed = { speedMenuOpen = true },

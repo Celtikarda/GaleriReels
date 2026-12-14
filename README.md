@@ -13,8 +13,8 @@ indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
   <img src="docs/ekran/ana-ekran.jpg" width="19%" alt="Ana ekran">
   <img src="docs/ekran/en-cok-sarilanlar.jpg" width="19%" alt="En çok izlenenler">
   <img src="docs/ekran/oynatici.jpg" width="19%" alt="Oynatıcı">
-  <img src="docs/ekran/sevdiklerim.jpg" width="19%" alt="Sevdiklerim">
-  <img src="docs/ekran/temizlik.jpg" width="19%" alt="Temizlik">
+  <img src="docs/ekran/listeler.jpg" width="19%" alt="Listeler">
+  <img src="docs/ekran/temizlik.jpg" width="19%" alt="Temizlik modu">
 </p>
 
 <sub>Ekran görüntülerindeki videolar Mixkit'in ücretsiz stok videoları.</sub>
@@ -23,6 +23,9 @@ indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
 
 - Videolar, fotoğraflar ya da ikisi birden tam ekran kaydırılır. Klasör klasör ya da ay ay gezebilirsin.
 - Çift dokununca beğenirsin, kaç kere beğendiğin ve kaç kere izlediğin sayılır.
+- Oynatıcı film makarası gibi: üstte kaçıncı videoda olduğun (0214 / 1284 gibi), altta çekim
+  tarihi ve kaçıncı kez izlediğin yazar. İlerleme çubuğu parçalı bir şerit, sürükleyince önizleme
+  karesi çıkar.
 - Kenara basılı tutunca 2x hız, yatay tam ekran, kaldığın yerden devam, kare kare ilerleme, A-B tekrarı.
 - Kısık videolarda ses %200'e kadar açılabiliyor. Ses dengeleme de var, bağıran videoyla fısıldayanı
   aynı seviyeye çekiyor.
@@ -38,6 +41,7 @@ indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
 - Her ay en çok izlediklerinin özeti çıkar, istersen hikâye olarak paylaşırsın.
 - Klasör gizleme (istersen PIN ya da parmak iziyle), kırpma, uyku zamanlayıcısı, küçük pencere.
 - Telefonun açamadığı büyük videolar VLC ile oynatılır.
+- İlk açılışta hareketleri anlatan kısa bir tanıtım çıkar.
 - Türkçe ve İngilizce.
 
 Veriler (beğeniler, izlenme sayıları) sadece telefonda ve seçtiğin bir klasörde tutulur. Uygulama

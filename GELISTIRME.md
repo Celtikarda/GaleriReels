@@ -2,7 +2,7 @@
 
 Bu dosya projeye sonradan bakacak kişi (ya da yapay zekâ) için: nasıl derlenir, nasıl imzalanır,
 nasıl yayınlanır, kod nerede ne yapar ve nelere dikkat edilmeli. Kullanıcıya yönelik tanıtım ve
-yol haritası [README](README.md)'de.
+yol haritası [README](README.tr.md)'de.
 
 ## Derleme
 

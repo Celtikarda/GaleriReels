@@ -11,20 +11,23 @@ It runs on 64-bit phones with Android 8.0 or newer. Cleanup, delete mode and the
 [Releases](../../releases) page. It installs over the previous version and keeps your data.
 
 <p>
-  <img src="docs/ekran/ana-ekran.jpg" width="19%" alt="Home screen">
-  <img src="docs/ekran/en-cok-sarilanlar.jpg" width="19%" alt="Most watched">
-  <img src="docs/ekran/oynatici.jpg" width="19%" alt="Player">
-  <img src="docs/ekran/sevdiklerim.jpg" width="19%" alt="Liked videos">
-  <img src="docs/ekran/temizlik.jpg" width="19%" alt="Cleanup">
+  <img src="docs/ekran/en/home.jpg" width="19%" alt="Home screen">
+  <img src="docs/ekran/en/most-replayed.jpg" width="19%" alt="Most replayed">
+  <img src="docs/ekran/en/player.jpg" width="19%" alt="Player">
+  <img src="docs/ekran/en/lists.jpg" width="19%" alt="Lists">
+  <img src="docs/ekran/en/cleanup.jpg" width="19%" alt="Cleanup mode">
 </p>
 
-<sub>The screenshots show the Turkish UI. The videos in them are free stock clips from Mixkit.</sub>
+<sub>The videos in the screenshots are free stock clips from Mixkit.</sub>
 
 ## What it does
 
 - Scroll through videos, photos or both in full screen. You can browse folder by folder or month by
   month.
 - Double tap to like. The app counts how many times you liked and watched each video.
+- The player looks like a film reel: the top shows where you are (like 0214 / 1284), the bottom
+  shows the date it was shot and how many times you've watched it. The progress bar is a segmented
+  strip that shows a preview frame while you drag.
 - Hold the edge for 2x speed, landscape full screen, resume where you left off, frame-by-frame
   stepping, A-B repeat.
 - Quiet videos can go up to 200% volume. There is also volume leveling, so a loud video and a
@@ -42,6 +45,7 @@ It runs on 64-bit phones with Android 8.0 or newer. Cleanup, delete mode and the
 - Every month you get a recap of what you watched most, and you can share it as a story.
 - Hidden folders (optionally behind a PIN or fingerprint), trimming, sleep timer, picture-in-picture.
 - Large videos the phone can't decode are played with VLC.
+- A short intro shows the gestures the first time you open the app.
 - English and Turkish.
 
 Your data (likes, view counts) stays on the phone and in a folder you choose. The app only goes

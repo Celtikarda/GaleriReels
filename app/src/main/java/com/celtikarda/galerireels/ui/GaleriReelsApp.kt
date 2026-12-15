@@ -85,7 +85,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null, vm: GalleryViewModel = viewModel()) {
+fun GaleriReelsApp(
+    openVideoId: Long? = null,
+    openCleanupIds: List<Long>? = null,
+    /** "Şununla aç" ile gelen video ve türü */
+    openExternal: Pair<Uri, String?>? = null,
+    vm: GalleryViewModel = viewModel(),
+) {
     val context = LocalContext.current
     var access by rememberSaveable { mutableStateOf(MediaAccess.current(context)) }
     var askedOnce by rememberSaveable { mutableStateOf(false) }
@@ -165,6 +171,10 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
         if (openVideoId != null) vm.openVideo(openVideoId)
     }
 
+    LaunchedEffect(openExternal) {
+        openExternal?.let { (uri, type) -> vm.openExternal(uri, type) }
+    }
+
     // Yeni sürüm var mı; açılışı yavaşlatmasın diye videolar yüklendikten sonra
     LaunchedEffect(vm.loaded) {
         if (vm.loaded) vm.updates.check()
@@ -174,7 +184,13 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.hiddenLock.lock() }
 
     val openAlbum = vm.openAlbum
-    BackHandler(enabled = openAlbum != null) { vm.close() }
+    // "Şununla aç" ile gelindiyse oynatıcıdan çıkınca gelinen uygulamaya dönülür
+    val closePlayer: () -> Unit = {
+        val fromOutside = vm.openedFromOutside
+        vm.close()
+        if (fromOutside) (context as? Activity)?.finish()
+    }
+    BackHandler(enabled = openAlbum != null) { closePlayer() }
     BackHandler(enabled = openAlbum == null && showSettings) { showSettings = false }
     BackHandler(enabled = openAlbum == null && showAchievements) { showAchievements = false }
     BackHandler(enabled = openAlbum == null && showRecap) { showRecap = false }
@@ -240,7 +256,7 @@ fun GaleriReelsApp(openVideoId: Long? = null, openCleanupIds: List<Long>? = null
                         )
                     }
                     openAlbum != null -> key(openAlbum.id) {
-                        ReelsScreen(vm = vm, album = openAlbum, onBack = vm::close)
+                        ReelsScreen(vm = vm, album = openAlbum, onBack = closePlayer)
                     }
                     showSearch -> SearchScreen(vm = vm, onBack = { showSearch = false })
                     showRecap -> RecapScreen(vm = vm, onBack = { showRecap = false })

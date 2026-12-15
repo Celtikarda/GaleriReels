@@ -31,6 +31,9 @@ data class VideoItem(
     /** Fotoğraf ise true, video ise false */
     val isPhoto: Boolean = false,
 ) {
+    /** "Şununla aç" ile gelen, galeride olmayan dosyalar false: favori, silme ve listeler bunlarda kapalı */
+    val inGallery: Boolean get() = id >= 0
+
     /** En / boy; bilinmiyorsa 0 */
     val aspectRatio: Float get() = if (width > 0 && height > 0) width.toFloat() / height else 0f
 }
@@ -84,6 +87,8 @@ data class Album(
         const val MONTH_REEL = "__month_reel__"
         const val MOST_WATCHED = "__most_watched__"
         const val SEARCH = "__search__"
+        /** "Şununla aç" ile gelen, galeride olmayan tek video */
+        const val EXTERNAL = "__external__"
         /** Kendi listelerin: "__list__:" + [Playlist.id] */
         const val PLAYLIST_PREFIX = "__list__:"
     }

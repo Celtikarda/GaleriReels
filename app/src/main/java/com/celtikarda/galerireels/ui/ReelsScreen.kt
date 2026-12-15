@@ -721,8 +721,21 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             chipText = str(if (boost > 0f) R.string.boost_on else R.string.boost_off)
             chipTick++
         },
-        onAddToList = { addToListItem = item },
-        onToggleFavorite = {
+        // "Şununla aç" ile gelen, galeride olmayan dosya: listeler ve favoriler galeriye bağlı
+        onAddToList = {
+            if (item.inGallery) {
+                addToListItem = item
+            } else {
+                chipText = str(R.string.not_in_gallery)
+                chipTick++
+            }
+        },
+        onToggleFavorite = onToggleFavorite@{
+            if (!item.inGallery) {
+                chipText = str(R.string.not_in_gallery)
+                chipTick++
+                return@onToggleFavorite
+            }
             val favorite = !vm.isFavorite(item)
             MediaActions.favoriteRequest(context, listOf(item), favorite)?.let { request ->
                 pendingFavorite = item to favorite
@@ -786,7 +799,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         } else {
             null
         },
-        onDeleteMode = if (!deleting) {
+        onDeleteMode = if (!deleting && album.id != Album.EXTERNAL) {
             {
                 vm.enterDeleteMode()
                 chipText = str(R.string.swipe_left_to_delete)

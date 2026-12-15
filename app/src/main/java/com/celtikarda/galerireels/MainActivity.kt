@@ -1,5 +1,6 @@
 package com.celtikarda.galerireels
 
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
@@ -56,8 +57,11 @@ class MainActivity : ComponentActivity() {
             slowMo = intent.getFloatExtra("slow_mo", 1f).coerceIn(0.01f, 1f)
         }
 
+        // "Şununla aç": Dosyalar, WhatsApp gibi uygulamalardan gelen video
+        val openExternal = intent.takeIf { it.action == Intent.ACTION_VIEW }?.data?.let { it to intent.type }
+
         setContent {
-            GaleriReelsApp(openVideoId = openVideoId, openCleanupIds = openCleanupIds)
+            GaleriReelsApp(openVideoId = openVideoId, openCleanupIds = openCleanupIds, openExternal = openExternal)
         }
     }
 

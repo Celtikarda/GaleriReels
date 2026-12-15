@@ -283,6 +283,7 @@
     <string name="frame_saving">Kare kaydediliyor…</string>
     <string name="frame_saved">Kare Resimler/GaleriReels\'e kaydedildi</string>
     <string name="frame_failed">Bu videodan kare alınamadı</string>
+    <string name="not_in_gallery">Bu video galeride değil</string>
     <string name="marked_delete">Silinecekler listesine eklendi</string>
     <string name="no_more_videos">Gösterilecek video kalmadı</string>
     <string name="sort_by">Sıra</string>

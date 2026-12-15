@@ -284,6 +284,7 @@
     <string name="frame_saving">Saving frame…</string>
     <string name="frame_saved">Frame saved to Pictures/GaleriReels</string>
     <string name="frame_failed">Couldn\'t grab a frame from this video</string>
+    <string name="not_in_gallery">This video isn\'t in your gallery</string>
     <string name="marked_delete">Added to the delete list</string>
     <string name="no_more_videos">No more videos to show</string>
     <string name="sort_by">Order</string>

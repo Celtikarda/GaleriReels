@@ -9,7 +9,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.celtikarda.galerireels.ui.formatMonth
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
@@ -34,6 +36,17 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     private var folders by mutableStateOf<List<Album>>(emptyList())
     private var lastToken: Any? = null
     private var pendingVideoId: Long? = null
+    /** Galeri yüklenince açılacak "Şununla aç" videosu */
+    private var pendingExternal: Pair<Uri, String?>? = null
+    /** En son açılan "Şununla aç" videosu; ekran yeniden kurulunca ikinci kez açılmasın */
+    private var handledExternal: Uri? = null
+
+    /**
+     * Oynatıcı başka bir uygulamadan "Şununla aç" ile açıldı: geri tuşu uygulamanın ana ekranına değil,
+     * gelinen uygulamaya döner.
+     */
+    var openedFromOutside by mutableStateOf(false)
+        private set
 
     /** Gizlenen klasörler dışındaki görünür videolar */
     private val visibleVideos: List<VideoItem>
@@ -125,6 +138,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             loaded = true
             checkAchievements()
             pendingVideoId?.let { openVideo(it) }
+            pendingExternal?.let { (uri, type) -> openExternal(uri, type) }
             scanDuplicates()
         }
     }
@@ -589,6 +603,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun close() {
         resetDeleteMode()
+        openedFromOutside = false
         openAlbum = null
     }
 
@@ -609,6 +624,39 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         source = all
         items = listOf(target) + all.filter { it.id != id }
         openAlbum = Album(Album.ALL, str(R.string.all_videos), all.size, all.first())
+    }
+
+    /**
+     * "Şununla aç": video galerideyse "Tüm videolar" o videodan başlar, kaydırınca diğerleri gelir.
+     * Galeride değilse (ör. sohbetten doğrudan açılan dosya) sadece o video oynar.
+     */
+    fun openExternal(uri: Uri, type: String?) {
+        if (uri == handledExternal) return
+        if (!loaded) {
+            pendingExternal = uri to type
+            return
+        }
+        pendingExternal = null
+        handledExternal = uri
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            val match = withContext(Dispatchers.IO) { ExternalVideo.match(app, uri, allVideos) }
+            if (match != null) {
+                val visible = visibleVideos
+                source = visible
+                items = listOf(match) + sortVideos(visible.filter { it.id != match.id }, sortOrder, ::viewsOf)
+                resetDeleteMode()
+                openedFromOutside = true
+                openAlbum = Album(Album.ALL, str(R.string.all_videos), visible.size, match)
+                return@launch
+            }
+            val single = withContext(Dispatchers.IO) { ExternalVideo.describe(app, uri, type) } ?: return@launch
+            source = listOf(single)
+            items = source
+            resetDeleteMode()
+            openedFromOutside = true
+            openAlbum = Album(Album.EXTERNAL, single.name, 1, single)
+        }
     }
 
     /** Sırayı değiştirir; o an bakılan video ekranda kalsın diye yeni indeksini döndürür. */

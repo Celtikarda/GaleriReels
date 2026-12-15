@@ -40,7 +40,7 @@ internal fun VideoInfoDialog(item: VideoItem, views: Int, likes: Int, favorite: 
                 InfoRow(str(R.string.size), formatSize(item.sizeBytes))
                 if (item.width > 0) InfoRow(str(R.string.resolution), "${item.width} × ${item.height}")
                 if (!item.isPhoto) InfoRow(str(R.string.duration), formatDuration(item.durationMs))
-                InfoRow(str(R.string.date), formatDate(item.dateMillis))
+                InfoRow(str(R.string.date), if (item.dateMillis > 0) formatDate(item.dateMillis) else "—")
                 InfoRow(str(if (item.isPhoto) R.string.views_photo else R.string.views_video), plural(R.plurals.n_times, views, formatCount(views)))
                 InfoRow(str(R.string.likes_label), if (likes > 0) plural(R.plurals.n_times, likes, formatCount(likes)) else "—")
                 InfoRow(str(R.string.favorite), str(if (favorite) R.string.yes else R.string.no))

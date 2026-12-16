@@ -298,6 +298,13 @@ private fun TopBackdrop(video: VideoItem, paused: Boolean) {
         LaunchedEffect(paused) { player.playWhenReady = !paused }
         val ratio = video.aspectRatio
         Box(Modifier.fillMaxSize().background(Makara.SurfaceHigh), contentAlignment = Alignment.Center) {
+            // Video ilk kareyi verene kadar küçük resim görünür
+            AsyncImage(
+                model = VideoThumb(video.uri, 1080, allowLarge = true),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
             AndroidView(
                 factory = { ctx -> android.view.TextureView(ctx).also { player.setVideoTextureView(it) } },
                 onRelease = { player.clearVideoTextureView(it) },

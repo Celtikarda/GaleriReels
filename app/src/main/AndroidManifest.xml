@@ -53,6 +53,87 @@
                 <data android:scheme="file" />
                 <data android:mimeType="video/*" />
             </intent-filter>
+            <!-- "Şununla aç": bazı dosya yöneticileri MKV, TS ve AVI'yi "bilinmeyen dosya"
+                 (application/octet-stream) ya da türsüz gönderir; bunlar dosya uzantısından tanınır -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\.ts" />
+                <data android:pathPattern=".*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\.TS" />
+                <data android:pathPattern=".*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\.avi" />
+                <data android:pathPattern=".*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Avi" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\.ts" />
+                <data android:pathPattern=".*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\.TS" />
+                <data android:pathPattern=".*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\.avi" />
+                <data android:pathPattern=".*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Avi" />
+            </intent-filter>
         </activity>
 
         <!-- Aylık özet kartını (PNG) diğer uygulamalarla paylaşmak için -->

@@ -22,7 +22,7 @@ fun seasonOf(date: LocalDate): Season {
 
 /**
  * Ekranın altında biriken kar: [columns] sütun, her biri en fazla [maxHeight]. Düşen tane
- * sütununa ve biraz da komşularına eklenir, böylece yığın tepecikler halinde yumuşak durur.
+ * sütununa ve iki yanındaki ikişer sütuna azalarak eklenir, böylece yığın tepecikler halinde yumuşak durur.
  */
 class SnowPile(val columns: Int, val maxHeight: Float) {
 
@@ -37,8 +37,10 @@ class SnowPile(val columns: Int, val maxHeight: Float) {
     fun land(col: Int, amount: Float) {
         if (col !in 0 until columns) return
         add(col, amount)
-        add(col - 1, amount * 0.35f)
-        add(col + 1, amount * 0.35f)
+        add(col - 1, amount * 0.6f)
+        add(col + 1, amount * 0.6f)
+        add(col - 2, amount * 0.3f)
+        add(col + 2, amount * 0.3f)
     }
 
     private fun add(col: Int, amount: Float) {

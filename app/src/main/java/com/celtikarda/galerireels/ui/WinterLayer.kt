@@ -44,6 +44,7 @@ private const val PLOW_SECONDS = 3f
 private const val PLOW_EVERY_SECONDS = 60f
 private const val KEY_CONFETTI_DAY = "confetti_day"
 
+private val Tire = Color(0xFF5A4C40)
 private val ConfettiColors = listOf(Makara.Amber, Makara.Cream, Makara.CreamSoft, Color(0xFFE07A3F), Makara.Muted)
 
 /** Animasyonlar kapalıysa ya da pil tasarrufu açıksa efekt çizilmez */
@@ -179,7 +180,7 @@ private class WinterSim(private val dp: Float) {
             fx[i] += sin(time * 1.3f + fp[i]) * 12f * dp * dt
             val col = colOf(fx[i])
             if (fy[i] >= ground - pile.heightAt(col)) {
-                pile.land(col, fr[i] * 0.9f)
+                pile.land(col, fr[i] * 0.35f)
                 spawn(i, randomY = false)
             }
         }
@@ -249,7 +250,10 @@ private class WinterSim(private val dp: Float) {
         val base = groundY - 5f * u
         // Bıçağın önünde toplanan kar tümseği
         if (load > 0f) {
-            drawOval(Makara.Cream, topLeft = Offset(x + 40f * u, base - 6f * u - 10f * u * load), size = Size((8f + 10f * load) * u, (8f + 12f * load) * u))
+            val w = (10f + 14f * load) * u
+            val h = (6f + 12f * load) * u
+            // Zemine oturan yarım tümsek (oval yarısı yerin altında kalır)
+            drawOval(Makara.Cream, topLeft = Offset(x + 37f * u, groundY - h), size = Size(w, h * 2f))
         }
         // Gövde ve kabin
         drawRoundRect(Makara.Amber, topLeft = Offset(x, base - 14f * u), size = Size(30f * u, 11f * u), cornerRadius = CornerRadius(2f * u))
@@ -258,15 +262,15 @@ private class WinterSim(private val dp: Float) {
         // Tepe lambası
         drawCircle(Makara.Cream, 1.6f * u, Offset(x + 11.5f * u, base - 25.5f * u))
         // Bıçak kolu ve bıçak
-        drawRect(Makara.Black, topLeft = Offset(x + 30f * u, base - 9f * u), size = Size(6f * u, 2f * u))
-        drawRoundRect(Makara.Cream, topLeft = Offset(x + 35f * u, base - 16f * u), size = Size(4f * u, 16f * u), cornerRadius = CornerRadius(1.5f * u))
+        drawRect(Makara.CreamSoft, topLeft = Offset(x + 29f * u, base - 9f * u), size = Size(7f * u, 2.5f * u))
+        drawRoundRect(Makara.Cream, topLeft = Offset(x + 35f * u, base - 15f * u), size = Size(4.5f * u, 20f * u), cornerRadius = CornerRadius(1.5f * u))
         // Tekerlekler
         wheel(x + 7f * u, base, u)
         wheel(x + 23f * u, base, u)
     }
 
     private fun DrawScope.wheel(wx: Float, wy: Float, u: Float) {
-        drawCircle(Makara.Black, 5f * u, Offset(wx, wy))
+        drawCircle(Tire, 5f * u, Offset(wx, wy))
         drawCircle(Makara.CreamSoft, 1.8f * u, Offset(wx, wy))
     }
 

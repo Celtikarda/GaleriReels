@@ -257,6 +257,36 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         return cleaned.entries.filter { it.key.startsWith(prefix) }.sumOf { it.value }
     }
 
+    // --- Yıl özeti sorguları
+
+    /** Verilen yılın günlük izlemeleri (gün → video anahtarı → sayı) */
+    fun yearDayViews(year: Int): Map<String, Map<String, Int>> {
+        historyRevision
+        val prefix = "$year-"
+        return days.filterKeys { it.startsWith(prefix) }.mapValues { HashMap(it.value) }
+    }
+
+    /** Verilen yılda gün gün temizlenen bayt */
+    fun yearCleaned(year: Int): Map<String, Long> {
+        historyRevision
+        val prefix = "$year-"
+        return cleaned.filterKeys { it.startsWith(prefix) }
+    }
+
+    /** Verilen yılda uygulamanın açıldığı günler */
+    fun yearActiveDays(year: Int): Set<String> {
+        historyRevision
+        val prefix = "$year-"
+        return activeDays.filterTo(HashSet()) { it.startsWith(prefix) }
+    }
+
+    /** Verilen yılda beğenilen video sayısı */
+    fun yearLikedCount(year: Int): Int =
+        stats.values.count { s ->
+            s.liked && s.likeChangedAt > 0 &&
+                Instant.ofEpochMilli(s.likeChangedAt).atZone(ZoneId.systemDefault()).year == year
+        }
+
     /** Verilen ayda beğenilen video sayısı */
     fun monthLikedCount(month: YearMonth): Int =
         stats.values.count { s ->

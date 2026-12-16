@@ -108,6 +108,7 @@ fun GaleriReelsApp(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showAchievements by rememberSaveable { mutableStateOf(false) }
     var showRecap by rememberSaveable { mutableStateOf(false) }
+    var yearRecapYear by rememberSaveable { mutableStateOf<Int?>(null) }
     var showSearch by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(HomeTab.REEL) }
     val scope = rememberCoroutineScope()
@@ -194,9 +195,10 @@ fun GaleriReelsApp(
     BackHandler(enabled = openAlbum == null && showSettings) { showSettings = false }
     BackHandler(enabled = openAlbum == null && showAchievements) { showAchievements = false }
     BackHandler(enabled = openAlbum == null && showRecap) { showRecap = false }
+    BackHandler(enabled = openAlbum == null && yearRecapYear != null) { yearRecapYear = null }
     BackHandler(enabled = openAlbum == null && showSearch) { showSearch = false }
     // Sevdiklerim / Sen sekmesindeyken geri tuşu önce Makara'ya döner
-    BackHandler(enabled = openAlbum == null && !showSettings && !showAchievements && !showRecap && !showSearch && tab != HomeTab.REEL) {
+    BackHandler(enabled = openAlbum == null && !showSettings && !showAchievements && !showRecap && yearRecapYear == null && !showSearch && tab != HomeTab.REEL) {
         tab = HomeTab.REEL
     }
 
@@ -259,6 +261,7 @@ fun GaleriReelsApp(
                         ReelsScreen(vm = vm, album = openAlbum, onBack = closePlayer)
                     }
                     showSearch -> SearchScreen(vm = vm, onBack = { showSearch = false })
+                    yearRecapYear != null -> YearRecapScreen(vm = vm, year = yearRecapYear!!, onBack = { yearRecapYear = null })
                     showRecap -> RecapScreen(vm = vm, onBack = { showRecap = false })
                     showAchievements -> AchievementsScreen(vm = vm, onBack = { showAchievements = false })
                     showSettings -> SettingsScreen(
@@ -270,6 +273,7 @@ fun GaleriReelsApp(
                     tab == HomeTab.YOU -> YouScreen(
                         vm = vm,
                         onOpenRecap = { showRecap = true },
+                        onOpenYearRecap = { yearRecapYear = it },
                         onOpenAchievements = { showAchievements = true },
                         onOpenSettings = { showSettings = true },
                         contentBottomPadding = bottomSpace,
@@ -297,7 +301,7 @@ fun GaleriReelsApp(
 
                 // Yüzen alt menü yalnızca ana ekran sekmelerinde; oynatıcı, ayarlar, özet ve başarımlarda gizli
                 val onTabs = onHome && access != MediaAccess.NONE && vm.totalVideoCount > 0 &&
-                    !showSettings && !showRecap && !showAchievements && !showSearch
+                    !showSettings && !showRecap && yearRecapYear == null && !showAchievements && !showSearch
                 if (onTabs) {
                     FloatingBottomBar(
                         current = tab,
@@ -341,6 +345,7 @@ fun GaleriReelsApp(
                             vm.close()
                             showSettings = false
                             showRecap = false
+                            yearRecapYear = null
                             showAchievements = true
                         },
                     )

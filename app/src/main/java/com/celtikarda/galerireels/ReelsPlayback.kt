@@ -17,6 +17,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DecoderReuseEvaluation
@@ -981,6 +982,14 @@ class ReelsPlayback(
             switchToVlc(eventTime)
         }
 
+        // ExoPlayer dosyayı açıp görüntüyü çözemezse (ör. MJPEG'li eski AVI) hata vermez, siyah ekranla
+        // oynar gibi durur. Görüntü kanalı var ama hiçbiri oynatılamıyorsa VLC'ye geçilir.
+        override fun onTracksChanged(eventTime: AnalyticsListener.EventTime, tracks: Tracks) {
+            if (ownId(eventTime) == null) return
+            val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.map { it.isSupported }
+            if (videoUnplayable(video)) switchToVlc(eventTime)
+        }
+
         override fun onVideoDecoderInitialized(
             eventTime: AnalyticsListener.EventTime,
             decoderName: String,
@@ -1082,6 +1091,10 @@ private const val VIEW_AFTER_MS = 5_000L
 private const val REWIND_AFTER_LEAVE_MS = 300L
 /** Kaldığın yere bu kadar yakın hazırlanan video ayrıca atlatılmaz */
 private const val RESUME_SEEK_TOLERANCE_MS = 1_500L
+
+/** Görüntü kanalı var ama ExoPlayer hiçbirini çözemiyor */
+internal fun videoUnplayable(videoTracksSupported: List<Boolean>): Boolean =
+    videoTracksSupported.isNotEmpty() && videoTracksSupported.none { it }
 
 private fun isSoftwareDecoder(name: String): Boolean =
     name.startsWith("c2.android.") || name.startsWith("OMX.google.")

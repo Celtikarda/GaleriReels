@@ -30,6 +30,7 @@ import java.time.ZonedDateTime
  */
 object MemoryAlarm {
 
+    private const val TAG = "GaleriAnilar"
     const val CHANNEL_ID = "galerireels_memories"
     private const val NOTIFICATION_ID = 1907
     private const val WINDOW_MS = 30L * 60 * 1000
@@ -78,8 +79,13 @@ object MemoryAlarm {
     /** Bugün bildirim gerekiyorsa atar. Arka planda çağrılır (medya listesini okur). */
     suspend fun check(context: Context, today: LocalDate = LocalDate.now()) {
         val prefs = context.getSharedPreferences(StatsStore.PREFS, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(StatsStore.KEY_MEMORIES_NOTIFY, true) || !canNotify(context)) return
-        if (MediaAccess.current(context) == MediaAccess.NONE) return
+        val enabled = prefs.getBoolean(StatsStore.KEY_MEMORIES_NOTIFY, true)
+        val allowed = canNotify(context)
+        val media = MediaAccess.current(context)
+        if (!enabled || !allowed || media == MediaAccess.NONE) {
+            Log.i(TAG, "atlandı: ayar=$enabled izin=$allowed medya=$media")
+            return
+        }
 
         val saved = runCatching {
             AtomicFile(File(context.filesDir, DataFolder.DATA_FILE)).readFully().toString(Charsets.UTF_8).let(StatsStore::parse)
@@ -90,7 +96,7 @@ object MemoryAlarm {
         val recapYear = recapNoticeYear(today)?.takeIf { year ->
             saved != null && buildYearRecap(year, videos.filter { it.albumId !in hidden }, saved.days, saved.cleaned, saved.activeDays, 0).showable
         }
-        Log.i("GaleriAnilar", "kontrol: ${memories.size} anı, özet=$recapYear")
+        Log.i(TAG, "kontrol: ${memories.size} anı, özet=$recapYear")
         if (memories.isEmpty() && recapYear == null) return
 
         ensureChannel(context)
@@ -132,12 +138,13 @@ object MemoryAlarm {
     /** Alarm çalınca: kontrol et, yarın için yeniden kur */
     class Receiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            Log.i(TAG, "alarm çaldı")
             val pending = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     check(context)
                 } catch (e: Exception) {
-                    Log.w("GaleriAnilar", "kontrol başarısız", e)
+                    Log.w(TAG, "kontrol başarısız", e)
                 } finally {
                     schedule(context)
                     pending.finish()

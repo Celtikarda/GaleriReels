@@ -1,4 +1,6 @@
 package com.celtikarda.galerireels.ui
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.Dp
 
 import com.celtikarda.galerireels.frameNumber
 
@@ -113,8 +115,13 @@ private fun AchievementCard(achievement: Achievement, input: AchievementInput, u
             .background(if (done) appColors.achievementDoneBg else appColors.card)
             .padding(14.dp)
     ) {
-        AchievementBadge(achievement, done)
-        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.Top) {
+            AchievementBadge(achievement, done)
+            Spacer(Modifier.weight(1f))
+            val number = achievements.indexOfFirst { it.id == achievement.id } + 1
+            Text(frameNumber(number), style = MakaraType.CounterSmall.copy(fontSize = 14.sp), color = if (done) Makara.Amber else Makara.Muted.copy(alpha = 0.7f))
+        }
+        Spacer(Modifier.height(10.dp))
         Text(
             achievement.title,
             color = if (done) appColors.accentGold else appColors.textPrimary,
@@ -171,22 +178,40 @@ fun AchievementBanner(unlocked: List<Achievement>, onClick: () -> Unit, modifier
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AchievementBadge(unlocked.first(), done = true)
+        AchievementBadge(unlocked.first(), done = true, size = 32.dp)
         Spacer(Modifier.width(10.dp))
         Text(title, color = appColors.accentGold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
-/** Başarım rozeti: listedeki sıra numarası ("0007"), açıldıysa kehribar kutu */
+/** Başarım rozeti: film karesi içinde çizgi ikon; açıldıysa kehribar, kilitliyse koyu ve soluk */
 @Composable
-private fun AchievementBadge(achievement: Achievement, done: Boolean) {
-    val number = achievements.indexOfFirst { it.id == achievement.id } + 1
+private fun AchievementBadge(achievement: Achievement, done: Boolean, size: Dp = 58.dp) {
+    val hole = if (done) Makara.OnAmber.copy(alpha = 0.45f) else Makara.Outline
     Box(
         Modifier
-            .clip(MakaraShape.Small)
-            .background(if (done) Makara.Amber else Makara.SurfaceHigh)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .size(size)
+            .clip(MakaraShape.Tile)
+            .background(if (done) Makara.Amber else Makara.SurfaceHigh),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(frameNumber(number), style = MakaraType.Counter, color = if (done) Makara.OnAmber else Makara.Muted)
+        // Film delikleri: üstte ve altta beşer
+        listOf(Alignment.TopCenter, Alignment.BottomCenter).forEach { edge ->
+            Row(
+                Modifier
+                    .align(edge)
+                    .fillMaxWidth()
+                    .padding(horizontal = size * 0.1f, vertical = size * 0.05f),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                repeat(5) { Box(Modifier.size(width = size * 0.086f, height = size * 0.052f).clip(MakaraShape.Frame).background(hole)) }
+            }
+        }
+        Icon(
+            painterResource(achievement.icon),
+            contentDescription = null,
+            tint = if (done) Makara.OnAmber else Makara.Muted.copy(alpha = 0.75f),
+            modifier = Modifier.size(size * 0.52f),
+        )
     }
 }

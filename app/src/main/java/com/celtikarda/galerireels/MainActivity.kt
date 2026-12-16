@@ -60,8 +60,12 @@ class MainActivity : ComponentActivity() {
         // "Şununla aç": Dosyalar, WhatsApp gibi uygulamalardan gelen video
         val openExternal = intent.takeIf { it.action == Intent.ACTION_VIEW }?.data?.let { it to intent.type }
 
+        // Anı / özet bildirimine dokunulduysa
+        val openMemories = intent.getBooleanExtra(MemoryAlarm.EXTRA_OPEN_MEMORIES, false)
+        val openYearRecap = intent.getIntExtra(MemoryAlarm.EXTRA_OPEN_YEAR_RECAP, 0).takeIf { it > 0 }
+
         setContent {
-            GaleriReelsApp(openVideoId = openVideoId, openCleanupIds = openCleanupIds, openExternal = openExternal)
+            GaleriReelsApp(openVideoId = openVideoId, openCleanupIds = openCleanupIds, openExternal = openExternal, openMemories = openMemories, openYearRecap = openYearRecap)
         }
     }
 

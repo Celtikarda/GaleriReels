@@ -103,6 +103,21 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
             notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
+    // Anı bildirimi açılırken izin yoksa sorulur; verilmezse açılmaz
+    val memoriesPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        stats.updateMemoriesNotify(granted)
+        if (granted) com.celtikarda.galerireels.MemoryAlarm.schedule(context)
+    }
+    val turnOnMemories = {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            memoriesPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            stats.updateMemoriesNotify(true)
+            com.celtikarda.galerireels.MemoryAlarm.schedule(context)
+        }
+    }
     // Geri getirme / kalıcı silme: Android önce kullanıcıya sorar
     var pendingTrash by remember { mutableStateOf<Pair<List<Long>, Boolean>?>(null) }
     val trashLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -349,6 +364,41 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                         Text(str(R.string.set_pin))
                     }
                 }
+            }
+        }
+
+        SectionTitle(str(R.string.notify_effects_section), R.drawable.ic_recap)
+        Card {
+            val on = stats.memoriesNotify && com.celtikarda.galerireels.MemoryAlarm.canNotify(context)
+            Text(str(R.string.memories_notify_title), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(str(R.string.memories_notify_explain), color = appColors.textSecondary, fontSize = 14.sp)
+            if (stats.memoriesNotify && !on) {
+                Spacer(Modifier.height(6.dp))
+                Text(str(R.string.memories_notify_blocked), color = appColors.accentGold, fontSize = 14.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            InfoLine(str(R.string.status), str(if (on) R.string.on else R.string.off))
+            Spacer(Modifier.height(10.dp))
+            if (on) {
+                OutlinedButton(onClick = { stats.updateMemoriesNotify(false) }) { Text(str(R.string.turn_off)) }
+            } else {
+                Button(onClick = turnOnMemories) { Text(str(R.string.turn_on)) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Card {
+            val seasonal = stats.seasonalEffects
+            Text(str(R.string.seasonal_title), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(str(R.string.seasonal_explain), color = appColors.textSecondary, fontSize = 14.sp)
+            Spacer(Modifier.height(10.dp))
+            InfoLine(str(R.string.status), str(if (seasonal) R.string.on else R.string.off))
+            Spacer(Modifier.height(10.dp))
+            if (seasonal) {
+                OutlinedButton(onClick = { stats.updateSeasonalEffects(false) }) { Text(str(R.string.turn_off)) }
+            } else {
+                Button(onClick = { stats.updateSeasonalEffects(true) }) { Text(str(R.string.turn_on)) }
             }
         }
 

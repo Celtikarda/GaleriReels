@@ -90,6 +90,10 @@ fun GaleriReelsApp(
     openCleanupIds: List<Long>? = null,
     /** "Şununla aç" ile gelen video ve türü */
     openExternal: Pair<Uri, String?>? = null,
+    /** Anı bildirimine dokunuldu: "Tarihte bugün" makarası açılır */
+    openMemories: Boolean = false,
+    /** "Özetin hazır" bildirimine dokunuldu: o yılın özeti açılır */
+    openYearRecap: Int? = null,
     vm: GalleryViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -170,6 +174,12 @@ fun GaleriReelsApp(
 
     LaunchedEffect(openVideoId) {
         if (openVideoId != null) vm.openVideo(openVideoId)
+    }
+
+    LaunchedEffect(vm.loaded) {
+        if (!vm.loaded) return@LaunchedEffect
+        if (openYearRecap != null) yearRecapYear = openYearRecap
+        else if (openMemories) vm.memories().firstOrNull()?.let(vm::openMemories)
     }
 
     LaunchedEffect(openExternal) {

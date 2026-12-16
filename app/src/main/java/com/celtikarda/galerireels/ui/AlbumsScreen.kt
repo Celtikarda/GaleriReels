@@ -1,5 +1,10 @@
 package com.celtikarda.galerireels.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.celtikarda.galerireels.MemoryAlarm
 import androidx.compose.runtime.derivedStateOf
 
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -139,6 +144,12 @@ fun AlbumsScreen(
 
     // Ay makarası: varsa en başta "BUGÜN" (tarihte bugün), sonra aylar
     val todayCount = memories.size
+    // Android 13+: ilk kez "Tarihte bugün" görününce bildirim izni sorulur (bir kez)
+    val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        vm.stats.updateMemoriesNotify(granted)
+        if (granted) MemoryAlarm.schedule(context)
+    }
+    val askNotify = todayCount > 0 && Build.VERSION.SDK_INT >= 33 && !vm.stats.notifyAsked && !MemoryAlarm.canNotify(context)
     val chipCount = reels.size + if (todayCount > 0) 1 else 0
     var selectedChip by rememberSaveable { mutableIntStateOf(0) }
     if (selectedChip >= chipCount) selectedChip = 0
@@ -246,6 +257,19 @@ fun AlbumsScreen(
                         MonthChips(reels = reels, selected = selectedChip, onSelect = { selectedChip = it }, todayCount = todayCount)
                         Spacer(Modifier.height(14.dp))
                         if (showingToday) {
+                            if (askNotify) {
+                                NotifyAskStrip(
+                                    onYes = {
+                                        vm.stats.markNotifyAsked()
+                                        notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    },
+                                    onNo = {
+                                        vm.stats.markNotifyAsked()
+                                        vm.stats.updateMemoriesNotify(false)
+                                    },
+                                )
+                                Spacer(Modifier.height(10.dp))
+                            }
                             FilmStrip(
                                 title = str(R.string.memories_reel),
                                 items = memories,
@@ -623,6 +647,26 @@ private fun CleanupCard(
                     }
                 }
             }
+        }
+    }
+}
+
+/** "Böyle günlerde haber verelim mi?" şeridi: Tarihte bugün makarasının üstünde, bir kez */
+@Composable
+private fun NotifyAskStrip(onYes: () -> Unit, onNo: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MakaraShape.Default)
+            .background(Makara.SurfaceHigh)
+            .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 4.dp)
+    ) {
+        Text(str(R.string.notify_ask), style = MakaraType.Title, color = Makara.Cream)
+        Spacer(Modifier.height(2.dp))
+        Text(str(R.string.notify_ask_body), style = MakaraType.BodySmall, color = Makara.Muted, modifier = Modifier.padding(end = 8.dp))
+        Row(Modifier.align(Alignment.End)) {
+            TextButton(onClick = onNo) { Text(str(R.string.notify_no), style = MakaraType.Label, color = Makara.Muted) }
+            TextButton(onClick = onYes) { Text(str(R.string.notify_yes), style = MakaraType.Label, color = Makara.Amber) }
         }
     }
 }

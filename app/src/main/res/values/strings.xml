@@ -553,4 +553,25 @@
     <string name="yr_save_failed">Couldn\'t save</string>
     <string name="yr_replay">Watch again</string>
     <string name="yr_close">Close recap</string>
+    <!-- Memories notification, seasonal effects -->
+    <string name="notif_channel">Memories</string>
+    <string name="notif_channel_desc">Videos you shot on this day in past years</string>
+    <string name="notif_last_year">On this day last year</string>
+    <string name="notif_years_ago">On this day %1$s years ago</string>
+    <plurals name="notif_mem_body">
+        <item quantity="one">You have %1$d video from this day. Tap to watch.</item>
+        <item quantity="other">You have %1$d videos from this day. Tap to watch.</item>
+    </plurals>
+    <string name="notif_recap_title">Your %1$d recap is ready</string>
+    <string name="notif_recap_body">See what you watched this year, in 6 cards.</string>
+    <string name="notify_ask">Want a heads-up on days like this?</string>
+    <string name="notify_ask_body">When you have a video from this day in a past year, you get one notification around 7 pm.</string>
+    <string name="notify_yes">Yes</string>
+    <string name="notify_no">No</string>
+    <string name="notify_effects_section">Notifications and effects</string>
+    <string name="memories_notify_title">Memory notifications</string>
+    <string name="memories_notify_explain">If you shot a video on this exact day in a past year, you get one notification around 7 pm. No memories, no notification.</string>
+    <string name="memories_notify_blocked">Notifications are turned off in your phone settings.</string>
+    <string name="seasonal_title">Seasonal effects</string>
+    <string name="seasonal_explain">In December and January it snows on the home screen and a little plow clears it away. Confetti at New Year. Never shown while you watch.</string>
 </resources>

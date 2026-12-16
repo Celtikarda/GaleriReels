@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
@@ -97,7 +98,8 @@ fun WinterLayer(enabled: Boolean, bottomInset: Dp, modifier: Modifier = Modifier
         }
     }
     val insetPx = with(density) { bottomInset.toPx() }
-    Canvas(modifier.fillMaxSize()) {
+    // Kendi katmanı: her karede yalnız kar yeniden çizilir, arkadaki ana ekran listesi değil
+    Canvas(modifier.fillMaxSize().graphicsLayer()) {
         frame // her karede yeniden çiz
         sim.resize(size, size.height - insetPx)
         sim.draw(this)

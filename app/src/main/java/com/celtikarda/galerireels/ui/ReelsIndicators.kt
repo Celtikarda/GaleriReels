@@ -1,4 +1,11 @@
 package com.celtikarda.galerireels.ui
+import kotlin.math.abs
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.LinearEasing
 
 import com.celtikarda.galerireels.str
 import com.celtikarda.galerireels.MainActivity
@@ -366,23 +373,66 @@ internal fun FrameStepButtons(onStep: (forward: Boolean) -> Unit, modifier: Modi
     }
 }
 
-/** Yatay tam ekranda kenara çift dokununca: "⏪ 10 sn" / "20 sn ⏩", kısa süre görünüp kaybolur */
+/**
+ * Yatay tam ekranda kenara çift dokununca: o kenardan yayılan yarım koyu parlama, içinde sırayla
+ * yanan üç ok ve biriken saniye (art arda dokundukça 10, 20, 30). Son dokunuştan sonra solar.
+ */
 @Composable
 internal fun SeekBurst(seconds: Int, forward: Boolean, modifier: Modifier) {
     val alpha = remember { Animatable(1f) }
+    val spread = remember { Animatable(0.85f) }
+    val phase = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        delay(450)
+        launch { spread.animateTo(1f, tween(300)) }
+        launch { phase.animateTo(1f, tween(650, easing = LinearEasing)) }
+        delay(600)
         alpha.animateTo(0f, tween(250))
     }
-    Text(
-        if (forward) str(R.string.seconds_short, seconds) + " ⏩" else "⏪ " + str(R.string.seconds_short, seconds),
-        color = Makara.Cream,
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = modifier
+    Box(
+        modifier
             .graphicsLayer { this.alpha = alpha.value }
-            .clip(RoundedCornerShape(50))
-            .background(Makara.Black.copy(alpha = 0.5f))
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-    )
+            .drawBehind {
+                val cx = if (forward) size.width else 0f
+                val rx = size.width * spread.value
+                val ry = size.height * 0.62f * spread.value
+                drawOval(
+                    Makara.Black.copy(alpha = 0.3f),
+                    topLeft = Offset(cx - rx, size.height / 2f - ry),
+                    size = Size(rx * 2f, ry * 2f),
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            SeekChevrons(forward = forward, phase = { phase.value }, modifier = Modifier.size(width = 54.dp, height = 22.dp))
+            Spacer(Modifier.height(6.dp))
+            Text(str(R.string.seconds_short, seconds), style = MakaraType.Counter.copy(fontSize = 24.sp), color = Makara.Cream)
+        }
+    }
+}
+
+/**
+ * Üç ok (ileri ›››, geri ‹‹‹). [phase] 0→1 ilerledikçe oklar sırayla kehribar yanıp kreme döner;
+ * null ise hepsi sabit kehribar (2× rozetinde).
+ */
+@Composable
+internal fun SeekChevrons(forward: Boolean, phase: (() -> Float)?, modifier: Modifier, count: Int = 3) {
+    Canvas(modifier) {
+        val stroke = 2.6.dp.toPx()
+        val w = size.width / count
+        val h = size.height
+        val p = phase?.invoke()
+        for (i in 0 until count) {
+            // İleride soldan sağa, geride sağdan sola yanar
+            val order = if (forward) i else count - 1 - i
+            val glow = if (p == null) 1f else (1f - abs(p * (count + 1) - order - 0.5f)).coerceIn(0f, 1f)
+            val color = lerp(Makara.Cream.copy(alpha = 0.55f), Makara.Amber, glow)
+            val left = i * w + w * 0.25f
+            val right = left + w * 0.5f
+            val tip = if (forward) right else left
+            val back = if (forward) left else right
+            drawLine(color, Offset(back, h * 0.15f), Offset(tip, h / 2f), stroke, cap = StrokeCap.Round)
+            drawLine(color, Offset(tip, h / 2f), Offset(back, h * 0.85f), stroke, cap = StrokeCap.Round)
+        }
+    }
 }

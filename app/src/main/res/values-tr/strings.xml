@@ -305,8 +305,8 @@
     </plurals>
     <string name="clean_view_hint">Sade görünüm · geri tuşu ya da ortaya basılı tut: düğmeler</string>
     <string name="unlocked">Kilit açıldı</string>
-    <string name="ff_badge">2x İleri ⏩</string>
-    <string name="rew_badge">⏪ 2x Geri</string>
+    <string name="ff_badge">2× İLERİ</string>
+    <string name="rew_badge">2× GERİ</string>
     <string name="pending_delete_title">Silinecekler var</string>
     <string name="pending_delete_body">%1$s (%2$s) silinmek üzere işaretli. Çöp kutusuna taşınsın mı?</string>
     <string name="exit_without_delete">Silmeden çık</string>

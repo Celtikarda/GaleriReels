@@ -306,8 +306,8 @@
     </plurals>
     <string name="clean_view_hint">Clean view · back or hold the center: buttons</string>
     <string name="unlocked">Unlocked</string>
-    <string name="ff_badge">2x Forward ⏩</string>
-    <string name="rew_badge">⏪ 2x Back</string>
+    <string name="ff_badge">2× FORWARD</string>
+    <string name="rew_badge">2× BACK</string>
     <string name="pending_delete_title">Items to delete</string>
     <string name="pending_delete_body">%1$s (%2$s) marked for deletion. Move to trash?</string>
     <string name="exit_without_delete">Exit without deleting</string>

@@ -47,7 +47,7 @@ internal fun DeleteBackdrop() {
     }
 }
 
-/** Silme modunda üstte: kırmızı şerit (ne yapıldığı + ✕ çıkış) ve filtre çipleri */
+/** Silme modunda üstte: kırmızı şerit (ne yapıldığı + çıkış düğmesi) ve filtre çipleri */
 @Composable
 internal fun DeleteModeHeader(filter: DeleteFilter?, onPickFilter: (DeleteFilter) -> Unit, onExit: () -> Unit, modifier: Modifier) {
     Column(modifier.padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -69,7 +69,7 @@ internal fun DeleteModeHeader(filter: DeleteFilter?, onPickFilter: (DeleteFilter
                     .clickable(onClickLabel = str(R.string.delete_mode_exit), onClick = onExit),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("✕", color = Makara.Cream, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Icon(painterResource(R.drawable.ic_close), contentDescription = null, tint = Makara.Cream, modifier = Modifier.size(20.dp))
             }
         }
         Spacer(Modifier.height(8.dp))

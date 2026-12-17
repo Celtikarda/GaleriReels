@@ -2,7 +2,6 @@ package com.celtikarda.galerireels.ui
 
 import android.content.Context
 import android.os.PowerManager
-import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import android.provider.Settings
@@ -67,8 +66,12 @@ internal object WinterSnow {
     private var simDensity = 0f
     /** Son dokunulan nokta (ekran koordinatı); kar buradan dışa savrulur */
     var lastTap = Offset.Unspecified
-    /** Ana ekrandaki kar katmanının kapandığı an (uptime ms); 0 = henüz hiç */
-    var leftAt = 0L
+    /**
+     * Ana ekranda kar şu an çiziliyor. Videoya geçilen karede ana ekran henüz kapanmamıştır
+     * (Compose eski ekranı yeni ekran çizildikten sonra kaldırır), bu yüzden [SnowLeave] ilk
+     * çiziminde bu hâlâ true'dur; Listeler sekmesinden açılan videoda false.
+     */
+    var showing = false
     /** Kar savruldu: ana ekrana dönünce taneler yeniden dağıtılıp yavaşça belirir */
     var blown = false
 
@@ -115,8 +118,10 @@ fun WinterLayer(enabled: Boolean, bottomInset: Dp, modifier: Modifier = Modifier
         Animatable(if (returning) 0f else 1f)
     }
     LaunchedEffect(Unit) { if (fade.value < 1f) fade.animateTo(1f, tween((RETURN_MS / MainActivity.slowMo).toInt())) }
-    // Kapanış anı: hemen ardından oynatıcı açıldıysa [SnowLeave] bu kar ile savrulmayı çizer
-    DisposableEffect(Unit) { onDispose { WinterSnow.leftAt = SystemClock.uptimeMillis() } }
+    DisposableEffect(Unit) {
+        WinterSnow.showing = true
+        onDispose { WinterSnow.showing = false }
+    }
     val confettiToday = remember {
         if (season != Season.NEW_YEAR) false
         else {
@@ -158,8 +163,8 @@ fun WinterLayer(enabled: Boolean, bottomInset: Dp, modifier: Modifier = Modifier
 @Composable
 fun SnowLeave() {
     val sim = WinterSnow.current() ?: return
-    // Sadece kar katmanı az önce (bu geçişte) kapandıysa; ör. Listeler sekmesinden açılan videoda yok
-    val fresh = remember { WinterSnow.leftAt != 0L && SystemClock.uptimeMillis() - WinterSnow.leftAt < 500L }
+    // Sadece ana ekranda kar yağarken açılan videoda; ör. Listeler sekmesinden açılanda yok
+    val fresh = remember { WinterSnow.showing }
     if (!fresh) return
     val context = LocalContext.current
     if (!remember { effectsAllowed(context) }) return

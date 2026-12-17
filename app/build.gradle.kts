@@ -11,6 +11,13 @@ val keystoreProps = Properties().apply {
     if (file.exists()) file.reader(Charsets.UTF_8).use { load(it) }
 }
 
+// libVLC her işlemci mimarisi için ~25 MB. GitHub için mimari başına ayrı APK çıkar (herkes sadece
+// kendi telefonununkini indirir); bölme sadece GitHub APK'ları derlenirken açık, Play AAB'si ve
+// emülatördeki debug kurulumu bundan etkilenmez.
+val githubApkSplit = gradle.startParameter.taskNames.any {
+    it.contains("assembleGithub", ignoreCase = true) || it.equals("assemble", ignoreCase = true)
+}
+
 android {
     namespace = "com.celtikarda.galerireels"
     compileSdk = 37
@@ -21,9 +28,16 @@ android {
         targetSdk = 37
         versionCode = 36
         versionName = "2.4"
+    }
 
-        // libVLC her işlemci mimarisi için ~25 MB; sadece telefonlardaki 64-bit ARM
-        ndk { abiFilters += "arm64-v8a" }
+    splits {
+        abi {
+            isEnable = githubApkSplit
+            reset()
+            // 64-bit ARM: bugünkü telefonların neredeyse hepsi; 32-bit ARM: eski / ucuz telefonlar
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
     }
 
     // İki dağıtım: GitHub APK'sı kendi güncelleme bildirimini yapar; Play sürümünde bu kapalıdır
@@ -37,6 +51,8 @@ android {
         create("play") {
             dimension = "store"
             buildConfigField("boolean", "UPDATE_CHECK", "false")
+            // Play her cihaza sadece kendi mimarisinin parçasını gönderir; x86_64 = Chromebook'lar
+            if (!githubApkSplit) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         }
     }
 

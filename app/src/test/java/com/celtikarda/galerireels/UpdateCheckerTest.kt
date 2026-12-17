@@ -1,10 +1,30 @@
 package com.celtikarda.galerireels
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateCheckerTest {
+
+    private val apks = listOf("GaleriReels-2.4-arm64-v8a.apk", "GaleriReels-2.4-armeabi-v7a.apk")
+
+    @Test
+    fun telefonaUyanApkSecilir() {
+        // 64-bit telefon 32-bit'i de çalıştırabilir ama önce kendi mimarisi
+        assertEquals(0, UpdateChecker.pickApk(apks, listOf("arm64-v8a", "armeabi-v7a", "armeabi")))
+        assertEquals(1, UpdateChecker.pickApk(apks, listOf("armeabi-v7a", "armeabi")))
+        // Sıra GitHub'da değişse de doğru dosya
+        assertEquals(1, UpdateChecker.pickApk(apks.reversed(), listOf("arm64-v8a")))
+    }
+
+    @Test
+    fun eskiTekApkVeEslesmeyenDurumlar() {
+        assertEquals(0, UpdateChecker.pickApk(listOf("GaleriReels-2.3.apk"), listOf("arm64-v8a")))
+        assertEquals(0, UpdateChecker.pickApk(apks, listOf("x86_64")))
+        assertNull(UpdateChecker.pickApk(emptyList(), listOf("arm64-v8a")))
+    }
 
     @Test
     fun yeniSurumTanınır() {

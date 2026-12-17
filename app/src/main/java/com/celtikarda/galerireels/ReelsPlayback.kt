@@ -35,6 +35,7 @@ import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.extractor.DefaultExtractorsFactory
 import android.os.Handler
 import android.os.SystemClock
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -979,7 +980,7 @@ class ReelsPlayback(
                 }
                 return
             }
-            switchToVlc(eventTime)
+            switchToVlc(eventTime, "hata ${error.errorCodeName}")
         }
 
         // ExoPlayer dosyayı açıp görüntüyü çözemezse (ör. MJPEG'li eski AVI) hata vermez, siyah ekranla
@@ -987,7 +988,7 @@ class ReelsPlayback(
         override fun onTracksChanged(eventTime: AnalyticsListener.EventTime, tracks: Tracks) {
             if (ownId(eventTime) == null) return
             val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.map { it.isSupported }
-            if (videoUnplayable(video)) switchToVlc(eventTime)
+            if (videoUnplayable(video)) switchToVlc(eventTime, "görüntü çözülemiyor")
         }
 
         override fun onVideoDecoderInitialized(
@@ -996,8 +997,9 @@ class ReelsPlayback(
             initializedTimestampMs: Long,
             initializationDurationMs: Long,
         ) {
-            if (ownId(eventTime) == null) return
+            val id = ownId(eventTime) ?: return
             this.decoderName = decoderName
+            Log.i("GaleriAcilis", "çözücü: video=$id $decoderName ($initializationDurationMs ms)")
             checkOverload(eventTime)
         }
 
@@ -1015,18 +1017,24 @@ class ReelsPlayback(
         // (2x hızda 60 Hz ekranda fazla karelerin atlanması normaldir, o sırada motor değiştirilmez)
         override fun onDroppedVideoFrames(eventTime: AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
             val name = decoderName ?: return
-            if (speed <= 1f && !rewinding && droppedFrames >= 50 && elapsedMs < 4000 && isSoftwareDecoder(name)) switchToVlc(eventTime)
+            Log.i("GaleriAcilis", "atlanan kare: video=$itemId $droppedFrames kare / $elapsedMs ms, hız=$speed, çözücü=$name")
+            if (speed <= 1f && !rewinding && droppedFrames >= 50 && elapsedMs < 4000 && isSoftwareDecoder(name)) {
+                switchToVlc(eventTime, "yazılım çözücü kare atlıyor")
+            }
         }
 
         // Yazılım çözücü videoyu kapasitesinin üstünde bulduysa en baştan VLC'ye geç
         private fun checkOverload(eventTime: AnalyticsListener.EventTime) {
             val name = decoderName ?: return
             val format = videoFormat ?: return
-            if (isOverloadedSoftwareDecoder(name, format)) switchToVlc(eventTime)
+            if (isOverloadedSoftwareDecoder(name, format)) {
+                switchToVlc(eventTime, "yazılım çözücüye ağır (${format.width}x${format.height})")
+            }
         }
 
-        private fun switchToVlc(eventTime: AnalyticsListener.EventTime) {
+        private fun switchToVlc(eventTime: AnalyticsListener.EventTime, reason: String) {
             val id = ownId(eventTime) ?: return
+            Log.i("GaleriAcilis", "VLC'ye geçiş: video=$id sebep=$reason")
             DecoderCheck.markVlc(id)
             arrange()
         }

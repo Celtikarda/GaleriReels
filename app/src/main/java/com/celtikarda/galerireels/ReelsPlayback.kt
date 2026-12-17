@@ -174,7 +174,7 @@ class ReelsPlayback(
     fun setMuted(muted: Boolean) {
         this.muted = muted
         slots.forEach {
-            it.player.volume = if (muted) 0f else 1f
+            it.player.volume = if (muted || MainActivity.testMuted) 0f else 1f
             it.updateBoost()
             it.updateNormalize()
         }
@@ -741,7 +741,7 @@ class ReelsPlayback(
             stepTimeoutJob?.cancel()
             stepTimeoutJob = null
             if (!(active && !paused && !hostPaused)) player.playWhenReady = false
-            player.volume = if (muted) 0f else 1f
+            player.volume = if (muted || MainActivity.testMuted) 0f else 1f
             setAudioDisabled(false)
             updateSpeed()
         }
@@ -1195,6 +1195,7 @@ private fun createPlayer(context: Context): ExoPlayer {
         .build()
         .apply {
             repeatMode = Player.REPEAT_MODE_ONE
+            if (MainActivity.testMuted) volume = 0f
             // Debug sürümde oynatma olaylarını (atlanan kareler, hatalar) logcat'e yazar
             if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
                 addAnalyticsListener(EventLogger())

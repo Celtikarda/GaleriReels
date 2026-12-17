@@ -188,7 +188,7 @@ class VlcEngine private constructor(
     }
 
     private fun targetVolume(): Int = when {
-        muted || scrubbing || normalizerPending || restoringPaused -> 0
+        muted || MainActivity.testMuted || scrubbing || normalizerPending || restoringPaused -> 0
         else -> 100 + (boost * 100).roundToInt()
     }
 

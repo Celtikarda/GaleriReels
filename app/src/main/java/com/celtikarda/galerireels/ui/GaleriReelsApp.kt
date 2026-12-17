@@ -61,6 +61,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -224,7 +227,20 @@ fun GaleriReelsApp(
     val bottomSpace = BottomBarSpace + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     MakaraTheme {
         CompositionLocalProvider(LocalAppColors provides MakaraAppColors) {
-            Box(Modifier.fillMaxSize().background(if (openAlbum != null) Color.Black else MakaraAppColors.background)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(if (openAlbum != null) Color.Black else MakaraAppColors.background)
+                    // Son dokunulan nokta (sadece izlenir, dokunuş tüketilmez): videoya geçişte kar oradan savrulur
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                event.changes.firstOrNull { it.changedToDown() }?.let { WinterSnow.lastTap = it.position }
+                            }
+                        }
+                    },
+            ) {
                 when {
                     access == MediaAccess.NONE -> PermissionScreen(
                         deniedBefore = askedOnce,
@@ -298,6 +314,8 @@ fun GaleriReelsApp(
                         contentBottomPadding = bottomSpace,
                     )
                 }
+                // Ana ekrandan videoya geçerken kar dokunulan yerden savrulup kaybolur (0,4 sn)
+                if (openAlbum != null) SnowLeave()
                 // Video izlerken ve ilk kurulum ekranlarında araya girmesin; ana ekrana gelince gösterilir
                 val update = vm.updates.available
                 val onHome = vm.loaded && openAlbum == null && vm.stats.mediaModeAsked &&

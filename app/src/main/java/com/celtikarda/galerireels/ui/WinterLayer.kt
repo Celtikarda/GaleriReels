@@ -2,12 +2,17 @@ package com.celtikarda.galerireels.ui
 
 import android.content.Context
 import android.os.PowerManager
+import android.os.SystemClock
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -15,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
@@ -28,13 +34,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.compose.runtime.withFrameNanos
+import com.celtikarda.galerireels.MainActivity
 import com.celtikarda.galerireels.Season
 import com.celtikarda.galerireels.SnowPile
 import com.celtikarda.galerireels.StatsStore
 import com.celtikarda.galerireels.seasonOf
 import java.time.LocalDate
 import kotlin.math.PI
+import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 private const val FLAKES = 36
@@ -44,6 +53,30 @@ private const val PLOW_SECONDS = 3f
 /** Yığın dolmasa da bu kadar saniyede bir araç geçer (yarıdan fazla birikmişse) */
 private const val PLOW_EVERY_SECONDS = 60f
 private const val KEY_CONFETTI_DAY = "confetti_day"
+/** Videoya geçişte karın savrulup kaybolma süresi */
+private const val LEAVE_MS = 400f
+/** Ana ekrana dönüşte karın yeniden belirme süresi */
+private const val RETURN_MS = 700
+
+/**
+ * Kar uygulama boyunca tek: ana ekran kapanıp açılınca yığın sıfırlanmasın, videoya geçerken
+ * oynatıcının üstünde ([SnowLeave]) aynı taneler dokunulan yerden savrulabilsin.
+ */
+internal object WinterSnow {
+    private var sim: WinterSim? = null
+    private var simDensity = 0f
+    /** Son dokunulan nokta (ekran koordinatı); kar buradan dışa savrulur */
+    var lastTap = Offset.Unspecified
+    /** Ana ekrandaki kar katmanının kapandığı an (uptime ms); 0 = henüz hiç */
+    var leftAt = 0L
+    /** Kar savruldu: ana ekrana dönünce taneler yeniden dağıtılıp yavaşça belirir */
+    var blown = false
+
+    fun sim(density: Float): WinterSim =
+        sim?.takeIf { simDensity == density } ?: WinterSim(density).also { sim = it; simDensity = density }
+
+    fun current(): WinterSim? = sim
+}
 
 private val Tire = Color(0xFF5A4C40)
 private val ConfettiColors = listOf(Makara.Amber, Makara.Cream, Makara.CreamSoft, Color(0xFFE07A3F), Makara.Muted)
@@ -71,7 +104,19 @@ fun WinterLayer(enabled: Boolean, bottomInset: Dp, modifier: Modifier = Modifier
     if (!allowed) return
 
     val density = LocalDensity.current
-    val sim = remember { WinterSim(density.density) }
+    val sim = remember(density.density) { WinterSnow.sim(density.density) }
+    // Videodan dönüş: savrulan kar yeniden dağıtılır ve yavaşça belirir
+    val fade = remember {
+        val returning = WinterSnow.blown
+        if (returning) {
+            WinterSnow.blown = false
+            sim.respawnAll()
+        }
+        Animatable(if (returning) 0f else 1f)
+    }
+    LaunchedEffect(Unit) { if (fade.value < 1f) fade.animateTo(1f, tween((RETURN_MS / MainActivity.slowMo).toInt())) }
+    // Kapanış anı: hemen ardından oynatıcı açıldıysa [SnowLeave] bu kar ile savrulmayı çizer
+    DisposableEffect(Unit) { onDispose { WinterSnow.leftAt = SystemClock.uptimeMillis() } }
     val confettiToday = remember {
         if (season != Season.NEW_YEAR) false
         else {
@@ -99,15 +144,44 @@ fun WinterLayer(enabled: Boolean, bottomInset: Dp, modifier: Modifier = Modifier
     }
     val insetPx = with(density) { bottomInset.toPx() }
     // Kendi katmanı: her karede yalnız kar yeniden çizilir, arkadaki ana ekran listesi değil
-    Canvas(modifier.fillMaxSize().graphicsLayer()) {
+    Canvas(modifier.fillMaxSize().graphicsLayer { alpha = fade.value }) {
         frame // her karede yeniden çiz
         sim.resize(size, size.height - insetPx)
         sim.draw(this)
     }
 }
 
+/**
+ * Ana ekrandan videoya geçerken oynatıcının üstünde [LEAVE_MS] boyunca: kar ve yığın son dokunulan
+ * noktadan rüzgâr çarpmış gibi dışa savrulup kaybolur. Video arkada beklemeden açılır.
+ */
+@Composable
+fun SnowLeave() {
+    val sim = WinterSnow.current() ?: return
+    // Sadece kar katmanı az önce (bu geçişte) kapandıysa; ör. Listeler sekmesinden açılan videoda yok
+    val fresh = remember { WinterSnow.leftAt != 0L && SystemClock.uptimeMillis() - WinterSnow.leftAt < 500L }
+    if (!fresh) return
+    val context = LocalContext.current
+    if (!remember { effectsAllowed(context) }) return
+    val tap = remember { WinterSnow.lastTap }
+    var progress by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        WinterSnow.blown = true
+        val start = withFrameNanos { it }
+        while (progress < 1f) {
+            // Debug sürümde --ef slow_mo 0.1 ile 10 kat yavaş (ekran görüntüsüyle bakmak için)
+            withFrameNanos { now -> progress = ((now - start) / 1e6f / (LEAVE_MS / MainActivity.slowMo)).coerceAtMost(1f) }
+        }
+    }
+    if (progress >= 1f) return
+    Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+        val from = if (tap.isSpecified) tap else Offset(size.width / 2f, size.height / 2f)
+        sim.drawLeave(this, progress, from)
+    }
+}
+
 /** Kar, yığın, araç ve konfetinin bütün durumu; karede yeni nesne oluşturmaz */
-private class WinterSim(private val dp: Float) {
+internal class WinterSim(private val dp: Float) {
     private val rnd = Random(System.nanoTime())
     private var width = 0f
     private var ground = 0f
@@ -170,6 +244,46 @@ private class WinterSim(private val dp: Float) {
         fr[i] = (1.5f + rnd.nextFloat() * 2.5f) * dp
         fv[i] = (35f + rnd.nextFloat() * 45f) * dp
         fp[i] = rnd.nextFloat() * 2f * PI.toFloat()
+    }
+
+    /** Taneleri ekrana yeniden dağıtır (savrulduktan sonra dönüşte) */
+    fun respawnAll() {
+        if (width == 0f) return
+        for (i in 0 until FLAKES) spawn(i, randomY = true)
+    }
+
+    /** [p] 0..1: taneler ve yığın [from] noktasından dışa savrulurken söner (araç çizilmez) */
+    fun drawLeave(scope: DrawScope, p: Float, from: Offset) = with(scope) {
+        if (width == 0f) return@with
+        val e = p * p
+        val fadeOut = 1f - p
+        val reach = 700f * dp
+        for (i in 0 until FLAKES) {
+            val dx = fx[i] - from.x
+            val dy = fy[i] - from.y
+            val d = sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+            // Yakındakiler daha sert savrulur
+            val push = e * 560f * dp * (1.25f - min(d, reach) / reach * 0.6f)
+            drawCircle(
+                Makara.Cream.copy(alpha = (0.55f + 0.1f * (fr[i] / dp - 1.5f)) * fadeOut),
+                fr[i],
+                Offset(fx[i] + dx / d * push, fy[i] + dy / d * push),
+            )
+        }
+        // Yığın sütun sütun parçalanıp uçar
+        val step = width / COLUMNS
+        val pileColor = Makara.Cream.copy(alpha = 0.92f * fadeOut)
+        for (c in 0 until COLUMNS) {
+            val h = pile.heightAt(c)
+            if (h < 0.5f) continue
+            val cx = (c + 0.5f) * step
+            val cy = ground - h / 2f
+            val dx = cx - from.x
+            val dy = cy - from.y
+            val d = sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+            val push = e * 420f * dp
+            drawRect(pileColor, topLeft = Offset(cx - step / 2f + dx / d * push, cy - h / 2f + dy / d * push), size = Size(step + 0.5f, h))
+        }
     }
 
     private fun colOf(x: Float): Int = ((x / width) * COLUMNS).toInt().coerceIn(0, COLUMNS - 1)

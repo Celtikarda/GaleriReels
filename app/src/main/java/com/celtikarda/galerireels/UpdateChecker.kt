@@ -32,7 +32,7 @@ class UpdateChecker(context: Context) {
     private val currentVersion: String =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0"
 
-    var enabled by mutableStateOf(prefs.getBoolean(KEY_ENABLED, true))
+    var enabled by mutableStateOf(BuildConfig.UPDATE_CHECK && prefs.getBoolean(KEY_ENABLED, true))
         private set
     /** Bulunan yeni sürüm; güncel sürüm kullanılıyorsa null */
     var available by mutableStateOf<AppUpdate?>(null)
@@ -63,6 +63,8 @@ class UpdateChecker(context: Context) {
      * Sonuç: true = yeni sürüm var, false = güncel, null = bağlanılamadı.
      */
     suspend fun check(force: Boolean = false): Boolean? {
+        // Play sürümü: güncellemeleri Play Store yapar, GitHub'a hiç bakılmaz
+        if (!BuildConfig.UPDATE_CHECK) return false
         if (!force && !enabled) return false
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) {

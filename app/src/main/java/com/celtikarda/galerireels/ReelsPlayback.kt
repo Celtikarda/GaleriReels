@@ -65,6 +65,8 @@ class ReelsPlayback(
     private val onViewed: (VideoItem) -> Unit,
     /** Video kaldığı yerden ([ResumeStore]) başladı; konum ms */
     private val onResumed: (VideoItem, Long) -> Unit,
+    /** VLC bu videoyu çözmeye yetişemiyor (kare kaybı yüksek); oturumda video başına bir kez */
+    private val onTooHeavy: (VideoItem) -> Unit = {},
     /** "Bitince sonrakine geç" açıkken ekrandaki video bitti; sıradaki yoksa false döner ve video başa sarar */
     private val onEnded: () -> Boolean,
 ) {
@@ -109,6 +111,8 @@ class ReelsPlayback(
     /** Uygulama arka plana geçti */
     private var hostPaused = false
     private var muted = false
+    /** "Bu video telefon için ağır" uyarısı gösterilen videolar */
+    private val heavyWarned = mutableSetOf<Long>()
     /** Kısık sesli videolar için %200 ses yükseltme */
     private var boost = 0f
     /** Ses dengeleme (bkz. [PlayerSlot.updateNormalize]) */
@@ -547,6 +551,9 @@ class ReelsPlayback(
             item.uri,
             // Otomatik geçişte VLC kendisi başa sarmasın: bitiş yakalanıp sıradakine geçilir
             stopAtEnd = autoAdvance,
+            onStutter = {
+                if (heavyWarned.add(item.id)) onTooHeavy(item)
+            },
             onFirstFrame = {
                 renderedIds = renderedIds + item.id
                 OpenTimer.firstFrame(item.id, "vlc")

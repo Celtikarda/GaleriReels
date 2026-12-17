@@ -214,6 +214,10 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 chipText = str(R.string.resumed_from, formatDuration(ms))
                 chipTick++
             },
+            onTooHeavy = {
+                chipText = str(R.string.video_too_heavy)
+                chipTick++
+            },
             onEnded = { advanceToNext() },
         )
     }
@@ -373,7 +377,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     LaunchedEffect(chipTick) {
         if (chipTick == 0) return@LaunchedEffect
         chipVisible = true
-        delay(1400)
+        // Uzun yazı (ör. ağır video uyarısı) okunabilsin diye daha uzun kalır
+        delay(if (chipText.length > 30) 2800 else 1400)
         chipVisible = false
     }
 

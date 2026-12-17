@@ -267,6 +267,7 @@
     <string name="vlc_software">VLC (yazılım)</string>
     <string name="exo_hardware">ExoPlayer (donanım)</string>
     <string name="resumed_from">Kaldığın yerden: %1$s</string>
+    <string name="video_too_heavy">Bu video telefonun için çok büyük, takılabilir</string>
     <string name="fav_added">Favorilere eklendi</string>
     <string name="fav_removed">Favorilerden çıkarıldı</string>
     <string name="swipe_left_to_delete">Silmek istediğin videoyu sola kaydır</string>

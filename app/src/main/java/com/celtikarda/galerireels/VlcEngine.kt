@@ -129,6 +129,28 @@ class VlcEngine private constructor(
     var onEndReached: () -> Boolean = { false }
 
     private var onFirstFrame: () -> Unit = {}
+    private var onStutter: () -> Unit = {}
+
+    /**
+     * Açılıştan 3 sn sonra kare kaybına bakar: telefon videoyu çözmeye yetişemiyorsa (ör. donanım
+     * sınırını aşan 2160x2400 AV1) [onStutter] bir kez çağrılır. 2x hızda kare atmak normal, bakılmaz.
+     */
+    private val stutterCheck = Runnable {
+        if (!hasMedia || speed > 1f) return@Runnable
+        val gen = generation
+        onControl {
+            player.media?.let { media ->
+                media.stats?.let { s ->
+                    val shown = s.displayedPictures
+                    val lost = s.lostPictures
+                    if (shown + lost >= STUTTER_MIN_FRAMES && lost * 3 > shown) {
+                        main.post { if (gen == generation) onStutter() }
+                    }
+                }
+                media.release()
+            }
+        }
+    }
     private var onViewLost: () -> Unit = {}
     private var onError: () -> Unit = {}
 
@@ -204,8 +226,12 @@ class VlcEngine private constructor(
         waitForView: Boolean = false,
         startMs: Long = 0L,
         stopAtEnd: Boolean = false,
+        onStutter: () -> Unit = {},
     ) {
         val gen = ++generation
+        this.onStutter = onStutter
+        main.removeCallbacks(stutterCheck)
+        main.postDelayed(stutterCheck, STUTTER_CHECK_MS)
         readyGeneration = 0
         this.onFirstFrame = onFirstFrame
         this.onError = onError
@@ -315,6 +341,7 @@ class VlcEngine private constructor(
         generation++
         readyGeneration = 0
         main.removeCallbacks(statsLogger)
+        main.removeCallbacks(stutterCheck)
         hasMedia = false
         manualRepeat = false
         pendingStart = false
@@ -539,6 +566,9 @@ class VlcEngine private constructor(
 
     companion object {
         private const val TAG = "VlcEngine"
+        private const val STUTTER_CHECK_MS = 3_000L
+        /** Bundan az kare geçtiyse (duraklatıldı, çok kısa) karar verilmez */
+        private const val STUTTER_MIN_FRAMES = 40
         /** Ses izinin başladığı haberi gelmezse dengeleme beklenmeden ses bu kadar sonra açılır */
         private const val NORMALIZER_FALLBACK_MS = 500L
         /** Duraklatılmış videoda yüzey dönünce görüntü çıkışı açıldıktan sonra ilk karenin çizilmesi için beklenen süre */

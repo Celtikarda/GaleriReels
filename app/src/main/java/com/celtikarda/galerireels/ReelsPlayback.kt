@@ -552,6 +552,7 @@ class ReelsPlayback(
             // Otomatik geçişte VLC kendisi başa sarmasın: bitiş yakalanıp sıradakine geçilir
             stopAtEnd = autoAdvance,
             onStutter = {
+                Log.i("GaleriAcilis", "ağır video: ${item.id}")
                 if (heavyWarned.add(item.id)) onTooHeavy(item)
             },
             onFirstFrame = {

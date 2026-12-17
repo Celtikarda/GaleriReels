@@ -136,6 +136,7 @@ class VlcEngine private constructor(
      * sınırını aşan 2160x2400 AV1) [onStutter] bir kez çağrılır. 2x hızda kare atmak normal, bakılmaz.
      */
     private val stutterCheck = Runnable {
+        if (debug) Log.i(TAG, "takılma kontrolü: medya=$hasMedia hız=$speed")
         if (!hasMedia || speed > 1f) return@Runnable
         val gen = generation
         onControl {
@@ -143,8 +144,12 @@ class VlcEngine private constructor(
                 media.stats?.let { s ->
                     val shown = s.displayedPictures
                     val lost = s.lostPictures
+                    if (debug) Log.i(TAG, "takılma kontrolü: gösterilen=$shown kaybolan=$lost")
                     if (shown + lost >= STUTTER_MIN_FRAMES && lost * 3 > shown) {
-                        main.post { if (gen == generation) onStutter() }
+                        main.post {
+                            if (debug) Log.i(TAG, "takılma uyarısı: gen=$gen şimdi=$generation")
+                            if (gen == generation) onStutter()
+                        }
                     }
                 }
                 media.release()

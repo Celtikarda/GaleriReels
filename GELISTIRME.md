@@ -7,7 +7,12 @@ yol haritası [README](README.md)'de.
 ## Derleme
 
 - Android Studio'nun içindeki JDK ile: `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew assembleDebug`
-- Sürüm (imzalı) APK: `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
+- İki dağıtım (flavor) var: `github` (güncelleme bildirimi açık, INTERNET izni var) ve `play`
+  (güncelleme bildirimi ve Ayarlar'daki kartı yok, INTERNET izni kaldırılmış; Play, uygulamanın
+  kendini Play dışından güncellemesine izin vermez).
+- GitHub için imzalı APK: `./gradlew assembleGithubRelease` → `app/build/outputs/apk/github/release/app-github-release.apk`
+- Play Store için AAB: `./gradlew bundlePlayRelease` → `app/build/outputs/bundle/playRelease/app-play-release.aab`
+- Telefona debug kurmak: `./gradlew installGithubDebug`
 - Sadece `arm64-v8a` (libVLC her mimari için ~25 MB). `jniLibs.useLegacyPackaging = true`:
   VLC kütüphanesi APK içinde sıkıştırılır, APK ~35 MB.
 
@@ -35,7 +40,7 @@ yol haritası [README](README.md)'de.
 1. `app/build.gradle.kts`: `versionCode` +1, `versionName` (yeni özellik → 0.x, düzeltme → 0.x.y)
 2. README'deki yol haritasını güncelle
 3. Commit, `git tag -a v0.x -m "v0.x"`, `git push origin main v0.x`
-4. `./gradlew assembleRelease`, APK'yı `GaleriReels-v0.x.apk` adıyla kopyala
+4. `./gradlew assembleGithubRelease`, APK'yı `GaleriReels-v0.x.apk` adıyla kopyala
 5. `gh release create v0.x GaleriReels-v0.x.apk --title "…" --notes-file notlar.md --latest`
 
 Commit e-postası: hesap e-postayı gizli tutuyor, repoda `user.email` GitHub'ın

@@ -26,6 +26,20 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // İki dağıtım: GitHub APK'sı kendi güncelleme bildirimini yapar; Play sürümünde bu kapalıdır
+    // (Play, uygulamanın kendini Play dışından güncellemesine izin vermez) ve internet izni de yoktur.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            buildConfigField("boolean", "UPDATE_CHECK", "true")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("boolean", "UPDATE_CHECK", "false")
+        }
+    }
+
     signingConfigs {
         if (!keystoreProps.isEmpty) {
             create("release") {
@@ -63,6 +77,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

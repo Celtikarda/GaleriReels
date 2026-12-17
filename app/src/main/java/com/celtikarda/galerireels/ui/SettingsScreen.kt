@@ -1,6 +1,7 @@
 package com.celtikarda.galerireels.ui
 
 import com.celtikarda.galerireels.AppLanguage
+import com.celtikarda.galerireels.BuildConfig
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
 import android.app.Activity
@@ -540,57 +541,60 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                 Text(str(R.string.report_problem))
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Card {
-            val updates = vm.updates
-            val update = updates.available
-            val scope = rememberCoroutineScope()
-            var showDialog by remember { mutableStateOf(false) }
-            Text(str(R.string.updates), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                str(R.string.updates_explain),
-                color = appColors.textSecondary,
-                fontSize = 14.sp,
-            )
+        // Play sürümünde güncellemeleri Play Store yapar; bu kart yalnızca GitHub APK'sında var
+        if (BuildConfig.UPDATE_CHECK) {
             Spacer(Modifier.height(10.dp))
-            InfoLine(str(R.string.notification), str(if (updates.enabled) R.string.on else R.string.off))
-            if (update != null) {
-                Row(
-                    Modifier
-                        .clickable { showDialog = true }
-                        .padding(vertical = 3.dp)
-                ) {
-                    Text(str(R.string.new_version_label), color = appColors.textSecondary, fontSize = 14.sp, modifier = Modifier.labelWidth())
-                    Text(str(R.string.version_ready, update.version), color = Makara.Amber, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Card {
+                val updates = vm.updates
+                val update = updates.available
+                val scope = rememberCoroutineScope()
+                var showDialog by remember { mutableStateOf(false) }
+                Text(str(R.string.updates), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    str(R.string.updates_explain),
+                    color = appColors.textSecondary,
+                    fontSize = 14.sp,
+                )
+                Spacer(Modifier.height(10.dp))
+                InfoLine(str(R.string.notification), str(if (updates.enabled) R.string.on else R.string.off))
+                if (update != null) {
+                    Row(
+                        Modifier
+                            .clickable { showDialog = true }
+                            .padding(vertical = 3.dp)
+                    ) {
+                        Text(str(R.string.new_version_label), color = appColors.textSecondary, fontSize = 14.sp, modifier = Modifier.labelWidth())
+                        Text(str(R.string.version_ready, update.version), color = Makara.Amber, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            ButtonFlow {
-                if (updates.enabled) {
-                    OutlinedButton(onClick = { updates.updateEnabled(false) }) { Text(str(R.string.turn_off)) }
-                } else {
-                    Button(onClick = { updates.updateEnabled(true) }) { Text(str(R.string.turn_on)) }
-                }
-                OutlinedButton(
-                    enabled = !updates.checking,
-                    onClick = {
-                        scope.launch {
-                            val text = when (updates.check(force = true)) {
-                                true -> null
-                                false -> str(R.string.up_to_date, "$version")
-                                null -> str(R.string.no_connection)
+                Spacer(Modifier.height(10.dp))
+                ButtonFlow {
+                    if (updates.enabled) {
+                        OutlinedButton(onClick = { updates.updateEnabled(false) }) { Text(str(R.string.turn_off)) }
+                    } else {
+                        Button(onClick = { updates.updateEnabled(true) }) { Text(str(R.string.turn_on)) }
+                    }
+                    OutlinedButton(
+                        enabled = !updates.checking,
+                        onClick = {
+                            scope.launch {
+                                val text = when (updates.check(force = true)) {
+                                    true -> null
+                                    false -> str(R.string.up_to_date, "$version")
+                                    null -> str(R.string.no_connection)
+                                }
+                                if (text == null) showDialog = true
+                                else Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
                             }
-                            if (text == null) showDialog = true
-                            else Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                ) {
-                    Text(str(if (updates.checking) R.string.checking else R.string.check_now))
+                        },
+                    ) {
+                        Text(str(if (updates.checking) R.string.checking else R.string.check_now))
+                    }
                 }
-            }
-            if (showDialog && update != null) {
-                UpdateDialog(update = update, onDismiss = { showDialog = false })
+                if (showDialog && update != null) {
+                    UpdateDialog(update = update, onDismiss = { showDialog = false })
+                }
             }
         }
         Spacer(Modifier.height(24.dp))

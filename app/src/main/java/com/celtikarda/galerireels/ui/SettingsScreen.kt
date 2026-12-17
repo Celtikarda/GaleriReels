@@ -1,6 +1,7 @@
 package com.celtikarda.galerireels.ui
 
 import com.celtikarda.galerireels.AppLanguage
+import com.celtikarda.galerireels.BuildConfig
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
 import android.app.Activity
@@ -101,6 +102,21 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    // Anı bildirimi açılırken izin yoksa sorulur; verilmezse açılmaz
+    val memoriesPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        stats.updateMemoriesNotify(granted)
+        if (granted) com.celtikarda.galerireels.MemoryAlarm.schedule(context)
+    }
+    val turnOnMemories = {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            memoriesPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            stats.updateMemoriesNotify(true)
+            com.celtikarda.galerireels.MemoryAlarm.schedule(context)
         }
     }
     // Geri getirme / kalıcı silme: Android önce kullanıcıya sorar
@@ -352,6 +368,41 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
             }
         }
 
+        SectionTitle(str(R.string.notify_effects_section), R.drawable.ic_recap)
+        Card {
+            val on = stats.memoriesNotify && com.celtikarda.galerireels.MemoryAlarm.canNotify(context)
+            Text(str(R.string.memories_notify_title), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(str(R.string.memories_notify_explain), color = appColors.textSecondary, fontSize = 14.sp)
+            if (stats.memoriesNotify && !on) {
+                Spacer(Modifier.height(6.dp))
+                Text(str(R.string.memories_notify_blocked), color = appColors.accentGold, fontSize = 14.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            InfoLine(str(R.string.status), str(if (on) R.string.on else R.string.off))
+            Spacer(Modifier.height(10.dp))
+            if (on) {
+                OutlinedButton(onClick = { stats.updateMemoriesNotify(false) }) { Text(str(R.string.turn_off)) }
+            } else {
+                Button(onClick = turnOnMemories) { Text(str(R.string.turn_on)) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Card {
+            val seasonal = stats.seasonalEffects
+            Text(str(R.string.seasonal_title), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(str(R.string.seasonal_explain), color = appColors.textSecondary, fontSize = 14.sp)
+            Spacer(Modifier.height(10.dp))
+            InfoLine(str(R.string.status), str(if (seasonal) R.string.on else R.string.off))
+            Spacer(Modifier.height(10.dp))
+            if (seasonal) {
+                OutlinedButton(onClick = { stats.updateSeasonalEffects(false) }) { Text(str(R.string.turn_off)) }
+            } else {
+                Button(onClick = { stats.updateSeasonalEffects(true) }) { Text(str(R.string.turn_on)) }
+            }
+        }
+
         SectionTitle(str(R.string.playback), R.drawable.ic_play)
         Card {
             val bgPlay = stats.backgroundPlay
@@ -490,57 +541,60 @@ fun SettingsScreen(vm: GalleryViewModel, onPickFolder: () -> Unit, onBack: () ->
                 Text(str(R.string.report_problem))
             }
         }
-        Spacer(Modifier.height(10.dp))
-        Card {
-            val updates = vm.updates
-            val update = updates.available
-            val scope = rememberCoroutineScope()
-            var showDialog by remember { mutableStateOf(false) }
-            Text(str(R.string.updates), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                str(R.string.updates_explain),
-                color = appColors.textSecondary,
-                fontSize = 14.sp,
-            )
+        // Play sürümünde güncellemeleri Play Store yapar; bu kart yalnızca GitHub APK'sında var
+        if (BuildConfig.UPDATE_CHECK) {
             Spacer(Modifier.height(10.dp))
-            InfoLine(str(R.string.notification), str(if (updates.enabled) R.string.on else R.string.off))
-            if (update != null) {
-                Row(
-                    Modifier
-                        .clickable { showDialog = true }
-                        .padding(vertical = 3.dp)
-                ) {
-                    Text(str(R.string.new_version_label), color = appColors.textSecondary, fontSize = 14.sp, modifier = Modifier.labelWidth())
-                    Text(str(R.string.version_ready, update.version), color = Makara.Amber, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Card {
+                val updates = vm.updates
+                val update = updates.available
+                val scope = rememberCoroutineScope()
+                var showDialog by remember { mutableStateOf(false) }
+                Text(str(R.string.updates), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    str(R.string.updates_explain),
+                    color = appColors.textSecondary,
+                    fontSize = 14.sp,
+                )
+                Spacer(Modifier.height(10.dp))
+                InfoLine(str(R.string.notification), str(if (updates.enabled) R.string.on else R.string.off))
+                if (update != null) {
+                    Row(
+                        Modifier
+                            .clickable { showDialog = true }
+                            .padding(vertical = 3.dp)
+                    ) {
+                        Text(str(R.string.new_version_label), color = appColors.textSecondary, fontSize = 14.sp, modifier = Modifier.labelWidth())
+                        Text(str(R.string.version_ready, update.version), color = Makara.Amber, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            ButtonFlow {
-                if (updates.enabled) {
-                    OutlinedButton(onClick = { updates.updateEnabled(false) }) { Text(str(R.string.turn_off)) }
-                } else {
-                    Button(onClick = { updates.updateEnabled(true) }) { Text(str(R.string.turn_on)) }
-                }
-                OutlinedButton(
-                    enabled = !updates.checking,
-                    onClick = {
-                        scope.launch {
-                            val text = when (updates.check(force = true)) {
-                                true -> null
-                                false -> str(R.string.up_to_date, "$version")
-                                null -> str(R.string.no_connection)
+                Spacer(Modifier.height(10.dp))
+                ButtonFlow {
+                    if (updates.enabled) {
+                        OutlinedButton(onClick = { updates.updateEnabled(false) }) { Text(str(R.string.turn_off)) }
+                    } else {
+                        Button(onClick = { updates.updateEnabled(true) }) { Text(str(R.string.turn_on)) }
+                    }
+                    OutlinedButton(
+                        enabled = !updates.checking,
+                        onClick = {
+                            scope.launch {
+                                val text = when (updates.check(force = true)) {
+                                    true -> null
+                                    false -> str(R.string.up_to_date, "$version")
+                                    null -> str(R.string.no_connection)
+                                }
+                                if (text == null) showDialog = true
+                                else Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
                             }
-                            if (text == null) showDialog = true
-                            else Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                ) {
-                    Text(str(if (updates.checking) R.string.checking else R.string.check_now))
+                        },
+                    ) {
+                        Text(str(if (updates.checking) R.string.checking else R.string.check_now))
+                    }
                 }
-            }
-            if (showDialog && update != null) {
-                UpdateDialog(update = update, onDismiss = { showDialog = false })
+                if (showDialog && update != null) {
+                    UpdateDialog(update = update, onDismiss = { showDialog = false })
+                }
             }
         }
         Spacer(Modifier.height(24.dp))

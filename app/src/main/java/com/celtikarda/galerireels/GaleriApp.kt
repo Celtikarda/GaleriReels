@@ -18,6 +18,8 @@ class GaleriApp : Application(), SingletonImageLoader.Factory {
         Strings.use(resources)
         // Çözücü listesini ilk okumak ~250 ms sürüyor; ilk video açılırken beklemesin
         thread(name = "decoder-warmup") { DecoderCheck.warmUp() }
+        // Akşam anı kontrolünün alarmı; her açılışta yeniden kurulur (vivo gibi telefonlar silebiliyor)
+        MemoryAlarm.schedule(this)
     }
 
     // Coil, VideoThumb modelinden videoların küçük resmini çizebilsin

@@ -61,6 +61,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -90,6 +93,10 @@ fun GaleriReelsApp(
     openCleanupIds: List<Long>? = null,
     /** "Şununla aç" ile gelen video ve türü */
     openExternal: Pair<Uri, String?>? = null,
+    /** Anı bildirimine dokunuldu: "Tarihte bugün" makarası açılır */
+    openMemories: Boolean = false,
+    /** "Özetin hazır" bildirimine dokunuldu: o yılın özeti açılır */
+    openYearRecap: Int? = null,
     vm: GalleryViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -108,6 +115,7 @@ fun GaleriReelsApp(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showAchievements by rememberSaveable { mutableStateOf(false) }
     var showRecap by rememberSaveable { mutableStateOf(false) }
+    var yearRecapYear by rememberSaveable { mutableStateOf<Int?>(null) }
     var showSearch by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(HomeTab.REEL) }
     val scope = rememberCoroutineScope()
@@ -171,6 +179,12 @@ fun GaleriReelsApp(
         if (openVideoId != null) vm.openVideo(openVideoId)
     }
 
+    LaunchedEffect(vm.loaded) {
+        if (!vm.loaded) return@LaunchedEffect
+        if (openYearRecap != null) yearRecapYear = openYearRecap
+        else if (openMemories) vm.memories().firstOrNull()?.let(vm::openMemories)
+    }
+
     LaunchedEffect(openExternal) {
         openExternal?.let { (uri, type) -> vm.openExternal(uri, type) }
     }
@@ -194,9 +208,10 @@ fun GaleriReelsApp(
     BackHandler(enabled = openAlbum == null && showSettings) { showSettings = false }
     BackHandler(enabled = openAlbum == null && showAchievements) { showAchievements = false }
     BackHandler(enabled = openAlbum == null && showRecap) { showRecap = false }
+    BackHandler(enabled = openAlbum == null && yearRecapYear != null) { yearRecapYear = null }
     BackHandler(enabled = openAlbum == null && showSearch) { showSearch = false }
     // Sevdiklerim / Sen sekmesindeyken geri tuşu önce Makara'ya döner
-    BackHandler(enabled = openAlbum == null && !showSettings && !showAchievements && !showRecap && !showSearch && tab != HomeTab.REEL) {
+    BackHandler(enabled = openAlbum == null && !showSettings && !showAchievements && !showRecap && yearRecapYear == null && !showSearch && tab != HomeTab.REEL) {
         tab = HomeTab.REEL
     }
 
@@ -212,7 +227,20 @@ fun GaleriReelsApp(
     val bottomSpace = BottomBarSpace + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     MakaraTheme {
         CompositionLocalProvider(LocalAppColors provides MakaraAppColors) {
-            Box(Modifier.fillMaxSize().background(if (openAlbum != null) Color.Black else MakaraAppColors.background)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(if (openAlbum != null) Color.Black else MakaraAppColors.background)
+                    // Son dokunulan nokta (sadece izlenir, dokunuş tüketilmez): videoya geçişte kar oradan savrulur
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                event.changes.firstOrNull { it.changedToDown() }?.let { WinterSnow.lastTap = it.position }
+                            }
+                        }
+                    },
+            ) {
                 when {
                     access == MediaAccess.NONE -> PermissionScreen(
                         deniedBefore = askedOnce,
@@ -259,6 +287,7 @@ fun GaleriReelsApp(
                         ReelsScreen(vm = vm, album = openAlbum, onBack = closePlayer)
                     }
                     showSearch -> SearchScreen(vm = vm, onBack = { showSearch = false })
+                    yearRecapYear != null -> YearRecapScreen(vm = vm, year = yearRecapYear!!, onBack = { yearRecapYear = null })
                     showRecap -> RecapScreen(vm = vm, onBack = { showRecap = false })
                     showAchievements -> AchievementsScreen(vm = vm, onBack = { showAchievements = false })
                     showSettings -> SettingsScreen(
@@ -270,6 +299,7 @@ fun GaleriReelsApp(
                     tab == HomeTab.YOU -> YouScreen(
                         vm = vm,
                         onOpenRecap = { showRecap = true },
+                        onOpenYearRecap = { yearRecapYear = it },
                         onOpenAchievements = { showAchievements = true },
                         onOpenSettings = { showSettings = true },
                         contentBottomPadding = bottomSpace,
@@ -284,6 +314,8 @@ fun GaleriReelsApp(
                         contentBottomPadding = bottomSpace,
                     )
                 }
+                // Ana ekrandan videoya geçerken kar dokunulan yerden savrulup kaybolur (0,4 sn)
+                if (openAlbum != null) SnowLeave()
                 // Video izlerken ve ilk kurulum ekranlarında araya girmesin; ana ekrana gelince gösterilir
                 val update = vm.updates.available
                 val onHome = vm.loaded && openAlbum == null && vm.stats.mediaModeAsked &&
@@ -297,7 +329,7 @@ fun GaleriReelsApp(
 
                 // Yüzen alt menü yalnızca ana ekran sekmelerinde; oynatıcı, ayarlar, özet ve başarımlarda gizli
                 val onTabs = onHome && access != MediaAccess.NONE && vm.totalVideoCount > 0 &&
-                    !showSettings && !showRecap && !showAchievements && !showSearch
+                    !showSettings && !showRecap && yearRecapYear == null && !showAchievements && !showSearch
                 if (onTabs) {
                     FloatingBottomBar(
                         current = tab,
@@ -341,6 +373,7 @@ fun GaleriReelsApp(
                             vm.close()
                             showSettings = false
                             showRecap = false
+                            yearRecapYear = null
                             showAchievements = true
                         },
                     )

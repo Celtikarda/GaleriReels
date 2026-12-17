@@ -22,6 +22,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Anı bildirimi: telefon yeniden açılınca akşam alarmını yeniden kurmak için -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Sadece yeni sürüm kontrolü: GitHub'daki son sürüm numarasını okur (UpdateChecker) -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -51,6 +53,87 @@
                 <data android:scheme="file" />
                 <data android:mimeType="video/*" />
             </intent-filter>
+            <!-- "Şununla aç": bazı dosya yöneticileri MKV, TS ve AVI'yi "bilinmeyen dosya"
+                 (application/octet-stream) ya da türsüz gönderir; bunlar dosya uzantısından tanınır -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\.ts" />
+                <data android:pathPattern=".*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\.TS" />
+                <data android:pathPattern=".*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\.avi" />
+                <data android:pathPattern=".*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Avi" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.mkv" />
+                <data android:pathPattern=".*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.MKV" />
+                <data android:pathPattern=".*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Mkv" />
+                <data android:pathPattern=".*\\.ts" />
+                <data android:pathPattern=".*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ts" />
+                <data android:pathPattern=".*\\.TS" />
+                <data android:pathPattern=".*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.TS" />
+                <data android:pathPattern=".*\\.avi" />
+                <data android:pathPattern=".*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.avi" />
+                <data android:pathPattern=".*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.AVI" />
+                <data android:pathPattern=".*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\.Avi" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Avi" />
+            </intent-filter>
         </activity>
 
         <!-- Aylık özet kartını (PNG) diğer uygulamalarla paylaşmak için -->
@@ -67,6 +150,19 @@
             android:name=".BackgroundPlayService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- "Geçen yıl bugün" bildirimi: her akşam 19:00 civarı (MemoryAlarm) -->
+        <receiver
+            android:name=".MemoryAlarm$Receiver"
+            android:exported="false" />
+        <receiver
+            android:name=".MemoryAlarm$RescheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

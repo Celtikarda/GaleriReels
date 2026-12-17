@@ -257,6 +257,36 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         return cleaned.entries.filter { it.key.startsWith(prefix) }.sumOf { it.value }
     }
 
+    // --- Yıl özeti sorguları
+
+    /** Verilen yılın günlük izlemeleri (gün → video anahtarı → sayı) */
+    fun yearDayViews(year: Int): Map<String, Map<String, Int>> {
+        historyRevision
+        val prefix = "$year-"
+        return days.filterKeys { it.startsWith(prefix) }.mapValues { HashMap(it.value) }
+    }
+
+    /** Verilen yılda gün gün temizlenen bayt */
+    fun yearCleaned(year: Int): Map<String, Long> {
+        historyRevision
+        val prefix = "$year-"
+        return cleaned.filterKeys { it.startsWith(prefix) }
+    }
+
+    /** Verilen yılda uygulamanın açıldığı günler */
+    fun yearActiveDays(year: Int): Set<String> {
+        historyRevision
+        val prefix = "$year-"
+        return activeDays.filterTo(HashSet()) { it.startsWith(prefix) }
+    }
+
+    /** Verilen yılda beğenilen video sayısı */
+    fun yearLikedCount(year: Int): Int =
+        stats.values.count { s ->
+            s.liked && s.likeChangedAt > 0 &&
+                Instant.ofEpochMilli(s.likeChangedAt).atZone(ZoneId.systemDefault()).year == year
+        }
+
     /** Verilen ayda beğenilen video sayısı */
     fun monthLikedCount(month: YearMonth): Int =
         stats.values.count { s ->
@@ -280,6 +310,15 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         private set
     /** Uygulamadan çıkınca ya da ekran kapanınca videonun sesi arka planda devam etsin mi */
     var backgroundPlay by mutableStateOf(prefs.getBoolean(KEY_BG_PLAY, false))
+        private set
+    /** Geçmiş yıllarda tam bugün çekilmiş video varsa 19:00'da bildirim (MemoryAlarm) */
+    var memoriesNotify by mutableStateOf(prefs.getBoolean(KEY_MEMORIES_NOTIFY, true))
+        private set
+    /** Ana ekrandaki "haber verelim mi?" şeridi bir kez gösterilir */
+    var notifyAsked by mutableStateOf(prefs.getBoolean(KEY_NOTIFY_ASKED, false))
+        private set
+    /** Aralık-Ocak'ta ana ekranda kar, yılbaşında konfeti */
+    var seasonalEffects by mutableStateOf(prefs.getBoolean(KEY_SEASONAL, true))
         private set
     /** Video bitince başa sarmak yerine sıradaki videoya geçilsin mi */
     var autoAdvance by mutableStateOf(prefs.getBoolean(KEY_AUTO_ADVANCE, false))
@@ -454,6 +493,21 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     fun dismissFolderPrompt() {
         folderPromptDismissed = true
         prefs.edit { putBoolean(KEY_DISMISSED, true) }
+    }
+
+    fun updateMemoriesNotify(enabled: Boolean) {
+        memoriesNotify = enabled
+        prefs.edit { putBoolean(KEY_MEMORIES_NOTIFY, enabled) }
+    }
+
+    fun markNotifyAsked() {
+        notifyAsked = true
+        prefs.edit { putBoolean(KEY_NOTIFY_ASKED, true) }
+    }
+
+    fun updateSeasonalEffects(enabled: Boolean) {
+        seasonalEffects = enabled
+        prefs.edit { putBoolean(KEY_SEASONAL, enabled) }
     }
 
     fun updateBackgroundPlay(enabled: Boolean) {
@@ -708,6 +762,10 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         const val KEY_MEDIA_MODE = "media_mode"
         const val KEY_MEDIA_MODE_ASKED = "media_mode_asked"
         const val KEY_TUTORIAL_SEEN = "tutorial_seen"
+        const val PREFS = "data_folder"
+        const val KEY_MEMORIES_NOTIFY = "memories_notify"
+        const val KEY_NOTIFY_ASKED = "notify_asked"
+        const val KEY_SEASONAL = "seasonal_effects"
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_LEFT_HOLD = "left_hold_action"
         const val KEY_RIGHT_HOLD = "right_hold_action"

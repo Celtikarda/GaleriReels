@@ -527,6 +527,27 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         albumNameOf = ::albumNameOf,
     )
 
+    // --- Yıl özeti
+
+    /** Verilen yılın özeti; gizlenen klasörlerin videoları sayılmaz */
+    fun yearRecap(year: Int): YearRecap = buildYearRecap(
+        year = year,
+        videos = visibleVideos,
+        dayViews = stats.yearDayViews(year),
+        cleanedByDay = stats.yearCleaned(year),
+        activeDays = stats.yearActiveDays(year),
+        likedCount = stats.yearLikedCount(year),
+    )
+
+    /** Yıl özetinde en çok izlenenleri dokunulan videodan başlatır */
+    fun openYearTop(recap: YearRecap, first: VideoItem) {
+        val list = recap.top.map { it.video }
+        if (list.isEmpty()) return
+        source = list
+        items = listOf(first) + list.filter { it.id != first.id }
+        openAlbum = Album(Album.YEAR_RECAP, str(R.string.year_recap_title, recap.year), list.size, first)
+    }
+
     /** Aylık özetteki videoları dokunulan videodan başlayarak Reels ekranında açar */
     fun openMonthly(month: YearMonth, first: VideoItem) {
         val viewsByKey = stats.monthViews(month)

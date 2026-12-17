@@ -17,6 +17,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DecoderReuseEvaluation
@@ -34,6 +35,7 @@ import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.extractor.DefaultExtractorsFactory
 import android.os.Handler
 import android.os.SystemClock
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,6 +65,8 @@ class ReelsPlayback(
     private val onViewed: (VideoItem) -> Unit,
     /** Video kaldığı yerden ([ResumeStore]) başladı; konum ms */
     private val onResumed: (VideoItem, Long) -> Unit,
+    /** VLC bu videoyu çözmeye yetişemiyor (kare kaybı yüksek); oturumda video başına bir kez */
+    private val onTooHeavy: (VideoItem) -> Unit = {},
     /** "Bitince sonrakine geç" açıkken ekrandaki video bitti; sıradaki yoksa false döner ve video başa sarar */
     private val onEnded: () -> Boolean,
 ) {
@@ -107,6 +111,8 @@ class ReelsPlayback(
     /** Uygulama arka plana geçti */
     private var hostPaused = false
     private var muted = false
+    /** "Bu video telefon için ağır" uyarısı gösterilen videolar */
+    private val heavyWarned = mutableSetOf<Long>()
     /** Kısık sesli videolar için %200 ses yükseltme */
     private var boost = 0f
     /** Ses dengeleme (bkz. [PlayerSlot.updateNormalize]) */
@@ -172,7 +178,7 @@ class ReelsPlayback(
     fun setMuted(muted: Boolean) {
         this.muted = muted
         slots.forEach {
-            it.player.volume = if (muted) 0f else 1f
+            it.player.volume = if (muted || MainActivity.testMuted) 0f else 1f
             it.updateBoost()
             it.updateNormalize()
         }
@@ -545,6 +551,10 @@ class ReelsPlayback(
             item.uri,
             // Otomatik geçişte VLC kendisi başa sarmasın: bitiş yakalanıp sıradakine geçilir
             stopAtEnd = autoAdvance,
+            onStutter = {
+                Log.i("GaleriAcilis", "ağır video: ${item.id}")
+                if (heavyWarned.add(item.id)) onTooHeavy(item)
+            },
             onFirstFrame = {
                 renderedIds = renderedIds + item.id
                 OpenTimer.firstFrame(item.id, "vlc")
@@ -739,7 +749,7 @@ class ReelsPlayback(
             stepTimeoutJob?.cancel()
             stepTimeoutJob = null
             if (!(active && !paused && !hostPaused)) player.playWhenReady = false
-            player.volume = if (muted) 0f else 1f
+            player.volume = if (muted || MainActivity.testMuted) 0f else 1f
             setAudioDisabled(false)
             updateSpeed()
         }
@@ -978,7 +988,15 @@ class ReelsPlayback(
                 }
                 return
             }
-            switchToVlc(eventTime)
+            switchToVlc(eventTime, "hata ${error.errorCodeName}")
+        }
+
+        // ExoPlayer dosyayı açıp görüntüyü çözemezse (ör. MJPEG'li eski AVI) hata vermez, siyah ekranla
+        // oynar gibi durur. Görüntü kanalı var ama hiçbiri oynatılamıyorsa VLC'ye geçilir.
+        override fun onTracksChanged(eventTime: AnalyticsListener.EventTime, tracks: Tracks) {
+            if (ownId(eventTime) == null) return
+            val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }.map { it.isSupported }
+            if (videoUnplayable(video)) switchToVlc(eventTime, "görüntü çözülemiyor")
         }
 
         override fun onVideoDecoderInitialized(
@@ -987,8 +1005,9 @@ class ReelsPlayback(
             initializedTimestampMs: Long,
             initializationDurationMs: Long,
         ) {
-            if (ownId(eventTime) == null) return
+            val id = ownId(eventTime) ?: return
             this.decoderName = decoderName
+            Log.i("GaleriAcilis", "çözücü: video=$id $decoderName ($initializationDurationMs ms)")
             checkOverload(eventTime)
         }
 
@@ -1006,18 +1025,24 @@ class ReelsPlayback(
         // (2x hızda 60 Hz ekranda fazla karelerin atlanması normaldir, o sırada motor değiştirilmez)
         override fun onDroppedVideoFrames(eventTime: AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
             val name = decoderName ?: return
-            if (speed <= 1f && !rewinding && droppedFrames >= 50 && elapsedMs < 4000 && isSoftwareDecoder(name)) switchToVlc(eventTime)
+            Log.i("GaleriAcilis", "atlanan kare: video=$itemId $droppedFrames kare / $elapsedMs ms, hız=$speed, çözücü=$name")
+            if (speed <= 1f && !rewinding && droppedFrames >= 50 && elapsedMs < 4000 && isSoftwareDecoder(name)) {
+                switchToVlc(eventTime, "yazılım çözücü kare atlıyor")
+            }
         }
 
         // Yazılım çözücü videoyu kapasitesinin üstünde bulduysa en baştan VLC'ye geç
         private fun checkOverload(eventTime: AnalyticsListener.EventTime) {
             val name = decoderName ?: return
             val format = videoFormat ?: return
-            if (isOverloadedSoftwareDecoder(name, format)) switchToVlc(eventTime)
+            if (isOverloadedSoftwareDecoder(name, format)) {
+                switchToVlc(eventTime, "yazılım çözücüye ağır (${format.width}x${format.height})")
+            }
         }
 
-        private fun switchToVlc(eventTime: AnalyticsListener.EventTime) {
+        private fun switchToVlc(eventTime: AnalyticsListener.EventTime, reason: String) {
             val id = ownId(eventTime) ?: return
+            Log.i("GaleriAcilis", "VLC'ye geçiş: video=$id sebep=$reason")
             DecoderCheck.markVlc(id)
             arrange()
         }
@@ -1082,6 +1107,10 @@ private const val VIEW_AFTER_MS = 5_000L
 private const val REWIND_AFTER_LEAVE_MS = 300L
 /** Kaldığın yere bu kadar yakın hazırlanan video ayrıca atlatılmaz */
 private const val RESUME_SEEK_TOLERANCE_MS = 1_500L
+
+/** Görüntü kanalı var ama ExoPlayer hiçbirini çözemiyor */
+internal fun videoUnplayable(videoTracksSupported: List<Boolean>): Boolean =
+    videoTracksSupported.isNotEmpty() && videoTracksSupported.none { it }
 
 private fun isSoftwareDecoder(name: String): Boolean =
     name.startsWith("c2.android.") || name.startsWith("OMX.google.")
@@ -1174,6 +1203,7 @@ private fun createPlayer(context: Context): ExoPlayer {
         .build()
         .apply {
             repeatMode = Player.REPEAT_MODE_ONE
+            if (MainActivity.testMuted) volume = 0f
             // Debug sürümde oynatma olaylarını (atlanan kareler, hatalar) logcat'e yazar
             if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
                 addAnalyticsListener(EventLogger())

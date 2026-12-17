@@ -1,6 +1,7 @@
 package com.celtikarda.galerireels
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +33,7 @@ class UpdateChecker(context: Context) {
     private val currentVersion: String =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "0"
 
-    var enabled by mutableStateOf(prefs.getBoolean(KEY_ENABLED, true))
+    var enabled by mutableStateOf(BuildConfig.UPDATE_CHECK && prefs.getBoolean(KEY_ENABLED, true))
         private set
     /** Bulunan yeni sürüm; güncel sürüm kullanılıyorsa null */
     var available by mutableStateOf<AppUpdate?>(null)
@@ -63,6 +64,8 @@ class UpdateChecker(context: Context) {
      * Sonuç: true = yeni sürüm var, false = güncel, null = bağlanılamadı.
      */
     suspend fun check(force: Boolean = false): Boolean? {
+        // Play sürümü: güncellemeleri Play Store yapar, GitHub'a hiç bakılmaz
+        if (!BuildConfig.UPDATE_CHECK) return false
         if (!force && !enabled) return false
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) {
@@ -115,10 +118,12 @@ class UpdateChecker(context: Context) {
             val tag = json.getString("tag_name")
             val pageUrl = json.optString("html_url", RELEASES_PAGE)
             val assets = json.optJSONArray("assets")
-            val apkUrl = (0 until (assets?.length() ?: 0))
+            val apks = (0 until (assets?.length() ?: 0))
                 .map { assets!!.getJSONObject(it) }
-                .firstOrNull { it.optString("name").endsWith(".apk") }
-                ?.optString("browser_download_url")
+                .filter { it.optString("name").endsWith(".apk") }
+            // 2.4'ten itibaren mimari başına ayrı APK: telefonun desteklediği ilk mimarininki
+            val apkUrl = pickApk(apks.map { it.optString("name") }, Build.SUPPORTED_ABIS.toList())
+                ?.let { apks[it].optString("browser_download_url") }
             return AppUpdate(
                 version = tag.removePrefix("v"),
                 title = json.optString("name").ifBlank { tag },
@@ -156,6 +161,20 @@ class UpdateChecker(context: Context) {
         private const val KEY_LAST_CHECK = "last_check"
         private const val KEY_CACHED = "cached_latest"
         private const val KEY_DISMISSED = "dismissed_version"
+
+        /**
+         * Sürümdeki APK'lardan bu telefona uyanın sırası: [abis] telefonun desteklediği mimariler
+         * (tercih sırasıyla), adında ilk eşleşenin APK'sı. Mimari yazmayan tek APK (2.3 ve öncesi)
+         * ya da hiç eşleşme yoksa ilk APK; hiç APK yoksa null.
+         */
+        fun pickApk(names: List<String>, abis: List<String>): Int? {
+            if (names.isEmpty()) return null
+            for (abi in abis) {
+                val i = names.indexOfFirst { it.contains(abi, ignoreCase = true) }
+                if (i >= 0) return i
+            }
+            return 0
+        }
 
         /** "1.10" > "1.9", "1.2.1" > "1.2"; sayı olmayan parçalar 0 sayılır */
         fun isNewer(candidate: String, current: String): Boolean {

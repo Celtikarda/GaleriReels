@@ -1,4 +1,7 @@
 package com.celtikarda.galerireels.ui
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
@@ -211,6 +214,10 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 chipText = str(R.string.resumed_from, formatDuration(ms))
                 chipTick++
             },
+            onTooHeavy = {
+                chipText = str(R.string.video_too_heavy)
+                chipTick++
+            },
             onEnded = { advanceToNext() },
         )
     }
@@ -370,7 +377,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     LaunchedEffect(chipTick) {
         if (chipTick == 0) return@LaunchedEffect
         chipVisible = true
-        delay(1400)
+        // Uzun yazı (ör. ağır video uyarısı) okunabilsin diye daha uzun kalır
+        delay(if (chipText.length > 30) 2800 else 1400)
         chipVisible = false
     }
 
@@ -1048,20 +1056,28 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            Text(
-                when {
-                    fastForward -> str(R.string.ff_badge)
-                    rewind -> str(R.string.rew_badge)
-                    else -> chipText
-                },
-                color = if (fastForward || rewind) Makara.Amber else Makara.Cream,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier
+            Row(
+                Modifier
                     .clip(RoundedCornerShape(50))
                     .background(Makara.Black.copy(alpha = 0.65f))
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // 2× ileri / geri: çizilmiş çift ok + Big Shoulders yazı (eskiden emojili metindi)
+                if (fastForward || rewind) {
+                    SeekChevrons(forward = fastForward, phase = null, modifier = Modifier.size(width = 22.dp, height = 12.dp), count = 2)
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(
+                    when {
+                        fastForward -> str(R.string.ff_badge)
+                        rewind -> str(R.string.rew_badge)
+                        else -> chipText
+                    },
+                    style = if (fastForward || rewind) MakaraType.Counter.copy(fontSize = 16.sp) else MakaraType.Label,
+                    color = if (fastForward || rewind) Makara.Amber else Makara.Cream,
+                )
+            }
         }
 
         if (askBeforeLeaving) {

@@ -14,7 +14,8 @@ class AchievementInput(
 
 class Achievement(
     val id: String,
-    val emoji: String,
+    /** Rozetteki çizgi ikon (res/drawable/ic_ach_*) */
+    @androidx.annotation.DrawableRes val icon: Int,
     @androidx.annotation.StringRes private val titleRes: Int,
     @androidx.annotation.StringRes private val descriptionRes: Int,
     /** Açılması için gereken değer */
@@ -41,18 +42,18 @@ private fun megabytes(bytes: Long): String =
  * izlenme sayısı ve günlük seri rozetleri 1.4'te çıkarıldı (eski kayıtlarda kalan id'ler sayılmaz).
  */
 val achievements: List<Achievement> = listOf(
-    Achievement("watched_50", "🧭", R.string.ach_watched_50_t, R.string.ach_watched_50_d, 50, { it.watchedVideos }),
-    Achievement("watched_250", "🗺️", R.string.ach_watched_250_t, R.string.ach_watched_250_d, 250, { it.watchedVideos }),
+    Achievement("watched_50", R.drawable.ic_ach_compass, R.string.ach_watched_50_t, R.string.ach_watched_50_d, 50, { it.watchedVideos }),
+    Achievement("watched_250", R.drawable.ic_ach_map, R.string.ach_watched_250_t, R.string.ach_watched_250_d, 250, { it.watchedVideos }),
     Achievement(
-        "folders_all", "🌍", R.string.ach_folders_t, R.string.ach_folders_d, 1,
+        "folders_all", R.drawable.ic_ach_folders, R.string.ach_folders_t, R.string.ach_folders_d, 1,
         { if (it.totalFolders > 0 && it.foldersVisited >= it.totalFolders) 1 else 0 },
         format = { "" },
     ),
-    Achievement("likes_10", "❤️", R.string.ach_likes_t, R.string.ach_likes_d, 10, { it.likes }),
-    Achievement("favorites_10", "⭐", R.string.ach_fav_t, R.string.ach_fav_d, 10, { it.favorites }),
-    Achievement("clean_100mb", "🧹", R.string.ach_100mb_t, R.string.ach_100mb_d, 100 * MB, { it.cleanedBytes }, ::megabytes),
-    Achievement("clean_1gb", "🧽", R.string.ach_1gb_t, R.string.ach_1gb_d, GB, { it.cleanedBytes }, ::megabytes),
-    Achievement("clean_10gb", "🚛", R.string.ach_10gb_t, R.string.ach_10gb_d, 10 * GB, { it.cleanedBytes }, ::megabytes),
+    Achievement("likes_10", R.drawable.ic_ach_heart, R.string.ach_likes_t, R.string.ach_likes_d, 10, { it.likes }),
+    Achievement("favorites_10", R.drawable.ic_ach_star, R.string.ach_fav_t, R.string.ach_fav_d, 10, { it.favorites }),
+    Achievement("clean_100mb", R.drawable.ic_ach_broom, R.string.ach_100mb_t, R.string.ach_100mb_d, 100 * MB, { it.cleanedBytes }, ::megabytes),
+    Achievement("clean_1gb", R.drawable.ic_ach_bucket, R.string.ach_1gb_t, R.string.ach_1gb_d, GB, { it.cleanedBytes }, ::megabytes),
+    Achievement("clean_10gb", R.drawable.ic_ach_plow, R.string.ach_10gb_t, R.string.ach_10gb_d, 10 * GB, { it.cleanedBytes }, ::megabytes),
 )
 
 /** Açılmış başarım sayısı; listeden çıkarılmış eski rozetlerin kayıtta kalan id'leri sayılmaz */

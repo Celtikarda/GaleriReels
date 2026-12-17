@@ -1,4 +1,5 @@
 package com.celtikarda.galerireels.ui
+import androidx.compose.foundation.layout.fillMaxHeight
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -265,7 +266,8 @@ internal fun ReelPage(
                         forward = seekSide > 0,
                         modifier = Modifier
                             .align(if (seekSide > 0) Alignment.CenterEnd else Alignment.CenterStart)
-                            .padding(horizontal = 72.dp),
+                            .fillMaxHeight()
+                            .fillMaxWidth(0.4f),
                     )
                 }
             }

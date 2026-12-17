@@ -6,9 +6,11 @@
 Telefonumda yüzlerce video birikmişti ve çoğuna bir daha hiç bakmıyordum. GaleriReels galerideki
 videoları Reels gibi alt alta kaydırarak izletiyor. Bu sırada istemediklerini silmek de kolaylaşıyor.
 
-Android 8.0 ve üstü, 64-bit telefonlarda çalışır. Temizlik, silme modu ve çöp kutusu Android 11 ve
-üstünde var, çünkü Android çöp kutusunu 11. sürümde getirdi. APK'yı [Releases](../../releases) sayfasından
-indirebilirsin. Önceki sürümün üstüne kurulur, veriler silinmez.
+Android 8.0 ve üstünde çalışır. Temizlik, silme modu ve çöp kutusu Android 11 ve üstünde var, çünkü
+Android çöp kutusunu 11. sürümde getirdi. APK'yı [Releases](../../releases) sayfasından indirebilirsin.
+Önceki sürümün üstüne kurulur, veriler silinmez. 2.4'ten itibaren iki APK var: çoğu telefon için
+`arm64-v8a`, eski ya da 32-bit telefonlar için `armeabi-v7a`. Emin değilsen önce `arm64-v8a`'yı dene,
+kurulmazsa diğerini indir.
 
 <p>
   <img src="docs/ekran/ana-ekran.jpg" width="19%" alt="Ana ekran">
@@ -79,9 +81,11 @@ I had hundreds of videos piling up on my phone and never looked at most of them 
 lets you scroll through your gallery videos one after another, like Reels. It also makes it easy to
 delete the ones you don't want along the way.
 
-It runs on 64-bit phones with Android 8.0 or newer. Cleanup, delete mode and the trash need Android
-11 or newer, because Android added the trash in version 11. You can download the APK from the
-[Releases](../../releases) page. It installs over the previous version and keeps your data.
+It runs on Android 8.0 or newer. Cleanup, delete mode and the trash need Android 11 or newer,
+because Android added the trash in version 11. You can download the APK from the
+[Releases](../../releases) page. It installs over the previous version and keeps your data. Since
+2.4 there are two APKs: `arm64-v8a` for most phones and `armeabi-v7a` for older or 32-bit phones.
+If you're not sure, try `arm64-v8a` first and get the other one if it doesn't install.
 
 <p>
   <img src="docs/ekran/en/home.jpg" width="19%" alt="Home screen">

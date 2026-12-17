@@ -7,9 +7,19 @@ yol haritası [README](README.md)'de.
 ## Derleme
 
 - Android Studio'nun içindeki JDK ile: `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew assembleDebug`
-- Sürüm (imzalı) APK: `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
-- Sadece `arm64-v8a` (libVLC her mimari için ~25 MB). `jniLibs.useLegacyPackaging = true`:
-  VLC kütüphanesi APK içinde sıkıştırılır, APK ~35 MB.
+- İki dağıtım (flavor) var: `github` (güncelleme bildirimi açık, INTERNET izni var) ve `play`
+  (güncelleme bildirimi ve Ayarlar'daki kartı yok, INTERNET izni kaldırılmış; Play, uygulamanın
+  kendini Play dışından güncellemesine izin vermez).
+- GitHub için imzalı APK'lar: `./gradlew assembleGithubRelease` → mimari başına bir APK,
+  `app/build/outputs/apk/github/release/app-github-arm64-v8a-release.apk` ve `…-armeabi-v7a-release.apk`
+- Play Store için AAB: `./gradlew bundlePlayRelease` → `app/build/outputs/bundle/playRelease/app-play-release.aab`
+- Telefona debug kurmak: `./gradlew installGithubDebug`
+- Mimariler (libVLC her biri için ~25 MB): GitHub'da `arm64-v8a` ve `armeabi-v7a` ayrı APK
+  (`splits.abi`, sadece `assembleGithub…` görevlerinde açılır). Play AAB'si `arm64-v8a`,
+  `armeabi-v7a`, `x86_64` (Chromebook) içerir; Play her cihaza yalnız kendi parçasını gönderir.
+  `assembleGithubDebug` / `installGithubDebug` bölünmez, dört mimari de içinde (emülatöre de kurulur).
+- 32-bit'i 64-bit telefonda denemek: `adb install --abi armeabi-v7a <apk>`
+- `jniLibs.useLegacyPackaging = true`: VLC kütüphanesi APK içinde sıkıştırılır, APK ~28 MB.
 
 ## İmza (önemli)
 
@@ -35,8 +45,11 @@ yol haritası [README](README.md)'de.
 1. `app/build.gradle.kts`: `versionCode` +1, `versionName` (yeni özellik → 0.x, düzeltme → 0.x.y)
 2. README'deki yol haritasını güncelle
 3. Commit, `git tag -a v0.x -m "v0.x"`, `git push origin main v0.x`
-4. `./gradlew assembleRelease`, APK'yı `GaleriReels-v0.x.apk` adıyla kopyala
-5. `gh release create v0.x GaleriReels-v0.x.apk --title "…" --notes-file notlar.md --latest`
+4. `./gradlew assembleGithubRelease`, iki APK'yı `GaleriReels-v0.x-arm64-v8a.apk` ve
+   `GaleriReels-v0.x-armeabi-v7a.apk` adıyla kopyala
+5. `gh release create v0.x GaleriReels-v0.x-arm64-v8a.apk GaleriReels-v0.x-armeabi-v7a.apk --title "…" --notes-file notlar.md --latest`
+   (arm64 önce: 2.3 ve öncesinin güncelleme bildirimi listedeki ilk APK'yı indirir; 2.4'ten
+   itibaren uygulama telefonun mimarisine göre seçer, `UpdateChecker.pickApk`)
 
 Commit e-postası: hesap e-postayı gizli tutuyor, repoda `user.email` GitHub'ın
 `…@users.noreply.github.com` adresine ayarlı (gmail'li commit'i GitHub reddediyor).

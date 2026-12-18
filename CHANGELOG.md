@@ -2,6 +2,16 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.4 (18 Aralık 2026)
+
+- 32-bit telefon desteği. Artık iki APK var: çoğu telefon için `arm64-v8a`, eski ya da 32-bit telefonlar için `armeabi-v7a`. Eksikliği Reddit'te u/RLinda56 bildirdi, teşekkürler!
+- Yıl özeti: 20 Aralık - 15 Ocak arası Sen sekmesinde. Kaç video izlediğin, en çok izlediklerin, ayların ve günlerin, ne tür bir izleyici olduğun. Son kartı hikâye olarak paylaşabilir ya da kaydedebilirsin.
+- "Geçmiş yıllarda bugün" bildirimi: o gün geçmiş yıllarda çektiğin bir video varsa akşam 7 civarı tek bildirim gelir, kendi sesiyle. Ayarlardan kapatılabilir.
+- Kış: ana ekranda kar yağıyor, alt menünün üstünde birikiyor, dolunca küçük bir kar küreme aracı geçip temizliyor. Bir videoya dokununca kar dokunduğun yerden savrulup kayboluyor, dönünce yeniden yağıyor. 31 Aralık ve 1 Ocak'ta konfeti. Videoların üstünde hiçbir efekt yok.
+- Çift dokunup ileri-geri sarma göstergesi, 2x yazısı ve kapatma düğmesi yeniden çizildi. Başarım rozetleri de yeni.
+- "Birlikte aç" ile MKV, TS ve AVI dosyaları da açılıyor. Bazı AVI dosyaları siyah ekranda kalıyordu, artık oynuyor.
+- Telefonun kaldıramayacağı kadar büyük videolarda (ör. 2160×2400 AV1) bir kere "Bu video telefonun için çok büyük, takılabilir" uyarısı çıkıyor.
+
 ## 2.3 (13 Aralık 2026)
 
 - Oynatıcının yeni görünümü. Instagram'a benzeyen yuvarlak avatar, "Orijinal ses" satırı ve kalp/göz sayılı sütun kalktı.

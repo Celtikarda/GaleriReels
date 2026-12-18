@@ -109,6 +109,7 @@ internal fun ResumeCard(video: VideoItem, positionMs: Long, onClick: () -> Unit,
         Column(
             Modifier
                 .fillMaxWidth()
+                .snowCap("resume")
                 .clip(MakaraShape.Default)
                 .background(Makara.Surface)
                 .clickable(onClick = onClick)
@@ -260,6 +261,7 @@ internal fun FilmStrip(title: String, items: List<VideoItem>, onPlay: () -> Unit
         Column(
             Modifier
                 .fillMaxWidth()
+                .snowCap("strip:$title")
                 .clip(MakaraShape.Default)
                 .background(Makara.Surface)
         ) {
@@ -321,6 +323,7 @@ internal fun SmallFrame(video: VideoItem, views: Int, onClick: () -> Unit) {
         Modifier
             .width(72.dp)
             .aspectRatio(9f / 16f)
+            .snowCap("recent:${video.id}")
             .clip(MakaraShape.Tile)
             .background(Makara.Surface)
             .clickable(onClick = onClick)
@@ -350,6 +353,7 @@ internal fun MostWatchedMosaic(tiles: List<MosaicTile>, onItem: (VideoItem) -> U
                     Modifier
                         .offset(x = (cell + Gap) * c.col, y = (cell + Gap) * c.row)
                         .size(width = cell * tile.size.cols + Gap * (tile.size.cols - 1), height = cell * tile.size.rows + Gap * (tile.size.rows - 1))
+                        .snowCap("watched:${tile.video.id}")
                         .clip(MakaraShape.Tile)
                         .background(Makara.Surface)
                         .clickable { onItem(tile.video) }

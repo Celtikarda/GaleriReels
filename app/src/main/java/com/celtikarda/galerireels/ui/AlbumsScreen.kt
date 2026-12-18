@@ -343,7 +343,7 @@ fun AlbumsScreen(
             }
 
             items(collections, key = { it.id }) { album ->
-                Canister(album, mode, onClick = { vm.open(album) }, onLongClick = null)
+                Canister(album, mode, onClick = { vm.open(album) }, onLongClick = null, modifier = Modifier.snowCap("folder:${album.id}"))
             }
             items(folders, key = { it.id }) { album ->
                 FolderCanister(album, mode, onClick = { vm.open(album) }, onHide = { pendingHide = album })
@@ -368,8 +368,8 @@ fun AlbumsScreen(
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = 6.dp),
         )
 
-        // Aralık-Ocak: kar alt menünün üstünde birikir (menü 16 + 64 dp, sayfa boşluğu 110 dp)
-        WinterLayer(enabled = vm.stats.seasonalEffects, bottomInset = contentBottomPadding - 30.dp)
+        // Aralık-Ocak: kar yağar, kartların üstünde birikir (Modifier.snowCap)
+        WinterLayer(enabled = vm.stats.seasonalEffects)
     }
 
     if (cleanupOpen) CleanupSheet(vm, onDismiss = { cleanupOpen = false })
@@ -454,7 +454,7 @@ private fun FolderCanister(album: Album, mode: MediaMode, onClick: () -> Unit, o
         Canister(album, mode, onClick = onClick, onLongClick = {
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             menuOpen = true
-        })
+        }, modifier = Modifier.snowCap("folder:${album.id}"))
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
                 text = { Text(str(R.string.hide_folder)) },

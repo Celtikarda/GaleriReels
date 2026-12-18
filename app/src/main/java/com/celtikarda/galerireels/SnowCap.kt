@@ -3,9 +3,8 @@ package com.celtikarda.galerireels
 import java.time.LocalDate
 import java.time.Month
 import java.time.MonthDay
-import kotlin.math.PI
+import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -35,23 +34,41 @@ class SnowCap(seed: Int, val columns: Int, val maxHeight: Float) {
     private val limits = FloatArray(columns)
     private val heights = FloatArray(columns)
 
+    private val drips = FloatArray(columns)
+
     init {
         val rnd = Random(seed)
-        val wide = rnd.nextFloat() * TWO_PI
-        val narrow = rnd.nextFloat() * TWO_PI
-        val wideStep = 0.45f + rnd.nextFloat() * 0.2f
-        val narrowStep = 1.0f + rnd.nextFloat() * 0.4f
+        mounds(rnd, limits, radius = 4f, spread = 5f, low = 0.35f)
+        mounds(rnd, drips, radius = 1.8f, spread = 2f, low = 0.15f)
         for (c in 0 until columns) {
-            val bumps = 0.68f + 0.22f * sin(wide + c * wideStep) + 0.1f * sin(narrow + c * narrowStep)
             val fromEdge = min(c + 0.5f, columns - c - 0.5f)
-            limits[c] = maxHeight * bumps * sqrt(min(1f, fromEdge / EDGE_COLUMNS))
+            val edge = sqrt(min(1f, fromEdge / EDGE_COLUMNS))
+            limits[c] = maxHeight * edge * (0.25f + 0.75f * limits[c])
+            drips[c] = maxHeight * edge * 0.5f * drips[c]
         }
         reset()
+    }
+
+    /** Yan yana, boyu ve genişliği değişen yuvarlak tümsekler (0..1) */
+    private fun mounds(rnd: Random, out: FloatArray, radius: Float, spread: Float, low: Float) {
+        var center = -rnd.nextFloat() * radius
+        while (center < columns + radius) {
+            val r = radius + rnd.nextFloat() * spread
+            val h = low + (1f - low) * rnd.nextFloat()
+            for (c in 0 until columns) {
+                val d = (c + 0.5f - center) / r
+                if (d > -1f && d < 1f) out[c] = max(out[c], h * sqrt(1f - d * d))
+            }
+            center += r * (1.1f + rnd.nextFloat() * 0.6f)
+        }
     }
 
     fun heightAt(col: Int): Float = heights[col]
 
     fun limitAt(col: Int): Float = limits[col]
+
+    /** Karın kartın üstüne sarkan ucu; [maxHeight]'in en çok yarısı */
+    fun dripAt(col: Int): Float = drips[col]
 
     /** Tane [col] sütununa konar, iki yanındaki ikişer sütuna da azalarak yayılır */
     fun land(col: Int, amount: Float) {
@@ -74,9 +91,8 @@ class SnowCap(seed: Int, val columns: Int, val maxHeight: Float) {
     }
 
     companion object {
-        const val START = 0.5f
+        const val START = 0.6f
         /** Karın köşelere doğru inceldiği sütun sayısı */
-        private const val EDGE_COLUMNS = 3f
-        private const val TWO_PI = 2f * PI.toFloat()
+        private const val EDGE_COLUMNS = 3.5f
     }
 }

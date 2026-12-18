@@ -21,13 +21,14 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
@@ -44,6 +45,7 @@ import com.celtikarda.galerireels.StatsStore
 import com.celtikarda.galerireels.seasonOf
 import java.time.LocalDate
 import kotlin.math.PI
+import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -53,8 +55,8 @@ import kotlin.random.Random
 private const val FLAKES = 36
 private const val CONFETTI = 70
 /** Kartın üstündeki karın en kalın yeri ve sütun genişliği (dp) */
-private const val CAP_DP = 7f
-private const val CAP_COLUMN_DP = 6f
+private const val CAP_DP = 10.5f
+private const val CAP_COLUMN_DP = 4f
 /** Bir kartın tepesine değen tanenin konma olasılığı; gerisi alttaki kartlara yağmaya devam eder */
 private const val LAND_CHANCE = 0.45f
 private const val KEY_CONFETTI_DAY = "confetti_day"
@@ -98,6 +100,9 @@ internal object WinterSnow {
     fun current(): WinterSim? = sim
 }
 
+/** Karın alt kenarındaki hafif gölge */
+private val SnowShade = Color(0xFFC3BDBB)
+
 /** Bir kartın üstündeki kar ve kartın ekrandaki yeri */
 internal class SnowSpot(private val key: String) {
     var coords: LayoutCoordinates? = null
@@ -110,6 +115,7 @@ internal class SnowSpot(private val key: String) {
     private var version by mutableIntStateOf(0)
     private var drawnVersion = -1
     private val path = Path()
+    private var shade: Brush = SolidColor(Makara.Cream)
 
     fun locate(): Boolean {
         val c = coords?.takeIf { it.isAttached } ?: return false
@@ -140,21 +146,25 @@ internal class SnowSpot(private val key: String) {
             drawnVersion = version
             build(snow, size.width, dp)
         }
-        // Altta yarım dp taşan koyu kat kara hacim verir
-        translate(top = 1f * dp) { drawPath(path, Makara.CreamSoft) }
-        drawPath(path, Makara.Cream)
+        drawPath(path, shade)
     }
 
     private fun build(snow: SnowCap, w: Float, dp: Float) {
+        shade = Brush.verticalGradient(
+            0.45f to Makara.Cream,
+            1f to SnowShade,
+            startY = -snow.maxHeight,
+            endY = snow.maxHeight * 0.6f,
+        )
         val step = w / snow.columns
-        val skirt = 2.2f * dp
+        // Uçlar kartın yuvarlak köşesine oturur
+        val endX = 2f * dp
+        val endY = 2.2f * dp
         path.reset()
-        path.moveTo(0.5f * dp, skirt + 2.5f * dp)
+        path.moveTo(endX, endY)
         // Tepe: sütunların ortasından geçen yumuşak eğri
-        var px = 0f
-        var py = skirt
-        path.quadraticTo(-0.8f * dp, skirt, px, py - skirt)
-        py -= skirt
+        var px = endX - 1.5f * dp
+        var py = 0.5f * dp
         for (c in 0 until snow.columns) {
             val nx = (c + 0.5f) * step
             val ny = -snow.heightAt(c)
@@ -162,18 +172,20 @@ internal class SnowSpot(private val key: String) {
             px = nx
             py = ny
         }
-        path.quadraticTo(px, py, w, 0f)
-        path.quadraticTo(w + 0.8f * dp, skirt, w - 0.5f * dp, skirt + 2.5f * dp)
-        // Alt kenar: kalın yerlerde kartın üstüne biraz daha sarkar
-        px = w - 0.5f * dp
-        py = skirt + 2.5f * dp
+        path.quadraticTo(px, py, (px + w) / 2f, (py + 0.5f * dp) / 2f)
+        path.quadraticTo(w - endX + 1.5f * dp, 0.5f * dp, w - endX, endY)
+        // Alt kenar: yer yer kartın üstüne yuvarlak uçlar sarkar
+        px = w - endX
+        py = endY
         for (c in snow.columns - 1 downTo 0) {
             val nx = (c + 0.5f) * step
-            val ny = skirt * 0.4f + snow.limitAt(c) * 0.32f
+            if (nx > w - endX || nx < endX) continue
+            val ny = 1.2f * dp + snow.dripAt(c)
             path.quadraticTo(px, py, (px + nx) / 2f, (py + ny) / 2f)
             px = nx
             py = ny
         }
+        path.quadraticTo(px, py, endX, endY)
         path.close()
     }
 }
@@ -408,8 +420,9 @@ internal class WinterSim(private val dp: Float) {
                 val dx = px - from.x
                 val dy = py - from.y
                 val d = sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
-                // Topaklar aynı hızda gitmez, yoksa şerit halinde uçar
-                val push = e * (340f + 70f * ((c * 7 + k * 3) % 5)) * dp
+                // Her topağın hızı farklı (c ve k'ye bağlı, karelerde değişmez), yoksa şerit halinde uçar
+                val wave = sin(c * 12.99f + k * 78.23f) * 437.58f
+                val push = e * (260f + 460f * (wave - floor(wave))) * dp
                 drawCircle(capColor, (h * 0.75f).coerceAtLeast(1.5f * dp), Offset(px + dx / d * push, py + dy / d * push))
             }
         }

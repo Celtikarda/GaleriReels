@@ -2,6 +2,10 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.4.1 (19 Aralık 2026)
+
+- Kar artık klasörlerin ve ana ekrandaki videoların üstünde birikiyor. Alt menünün üstündeki yığın ve küreme aracı kalktı.
+
 ## 2.4 (18 Aralık 2026)
 
 - 32-bit telefon desteği. Artık iki APK var: çoğu telefon için `arm64-v8a`, eski ya da 32-bit telefonlar için `armeabi-v7a`. Eksikliği Reddit'te u/RLinda56 bildirdi, teşekkürler!

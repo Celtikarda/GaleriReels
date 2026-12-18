@@ -30,6 +30,7 @@ class SnowCapTest {
             val cap = cap(seed)
             for (c in 0 until cap.columns) {
                 assertTrue(cap.limitAt(c) > 0f && cap.limitAt(c) <= 7f)
+                assertTrue(cap.dripAt(c) in 0f..3.5f)
                 assertEquals(cap.limitAt(c) * SnowCap.START, cap.heightAt(c), 0.001f)
             }
         }

@@ -1,6 +1,6 @@
 # GaleriReels Privacy Policy
 
-Last updated: December 17, 2026
+Last updated: December 19, 2026
 
 GaleriReels is a free, open source gallery and video player app made by a single developer (Celtikarda). This policy explains what the app does with your data. The short version: your photos, videos and app data stay on your phone. The app has no account, no ads, no analytics and no trackers, and it does not collect or share any personal data.
 
@@ -8,7 +8,7 @@ GaleriReels is a free, open source gallery and video player app made by a single
 
 - **Photos and videos.** The app reads the photos and videos on your device so it can show and play them. They are never uploaded or sent anywhere.
 - **Media management (Android 11 and newer).** If you use Cleanup, the app asks Android to move the videos you selected to the system trash. Android keeps them there for 30 days before deleting them.
-- **Notifications.** Used only to show the player controls while a video plays in the background.
+- **Notifications.** Used to show the player controls while a video plays in the background and for the "On this day" and year recap reminders. Reminders are prepared on your phone and send no data anywhere. You can turn them off in Settings.
 - **Biometrics.** If you lock folders with a PIN, you can unlock them with your fingerprint. The fingerprint check is done by Android; the app never sees your fingerprint.
 
 Your likes, view counts, favourites, hidden folders, PIN and settings are stored only inside the app's private storage on your phone. Uninstalling the app deletes them. Your videos are not touched.
@@ -40,7 +40,7 @@ Questions or requests: open an issue at https://github.com/Celtikarda/GaleriReel
 
 # GaleriReels Gizlilik Politikası
 
-Son güncelleme: 17 Aralık 2026
+Son güncelleme: 19 Aralık 2026
 
 GaleriReels, tek bir geliştiricinin (Celtikarda) yaptığı ücretsiz ve açık kaynak bir galeri ve video oynatıcı uygulamasıdır. Kısaca: fotoğrafların, videoların ve uygulama verilerin telefonunda kalır. Uygulamada hesap, reklam, analiz aracı veya takip yoktur; hiçbir kişisel veri toplanmaz ya da paylaşılmaz.
 
@@ -48,7 +48,7 @@ GaleriReels, tek bir geliştiricinin (Celtikarda) yaptığı ücretsiz ve açık
 
 - **Fotoğraf ve videolar:** Göstermek ve oynatmak için okunur. Hiçbir yere yüklenmez ve gönderilmez.
 - **Medya yönetimi (Android 11 ve sonrası):** Temizlik'i kullanırsan seçtiğin videolar Android'in çöp kutusuna taşınır, Android onları 30 gün sonra siler.
-- **Bildirimler:** Sadece arka planda oynatma sırasında oynatıcı kontrollerini göstermek için.
+- **Bildirimler:** Arka planda oynatma sırasında oynatıcı kontrollerini göstermek için ve "Geçmiş yıllarda bugün" ile yıl özeti hatırlatmaları için. Hatırlatmalar telefonunda hazırlanır, hiçbir yere veri gönderilmez. Ayarlar'dan kapatabilirsin.
 - **Biyometri:** Klasörleri PIN ile kilitlediysen parmak izinle açabilirsin. Parmak izi kontrolünü Android yapar, uygulama parmak izini görmez.
 
 Beğeniler, izlenme sayıları, favoriler, gizli klasörler, PIN ve ayarlar sadece uygulamanın telefondaki özel alanında saklanır. Uygulamayı silince bunlar da silinir, videolarına dokunulmaz.

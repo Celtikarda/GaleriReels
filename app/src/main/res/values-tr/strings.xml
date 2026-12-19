@@ -573,5 +573,5 @@
     <string name="memories_notify_explain">Geçmiş yıllarda tam bugün çektiğin bir video varsa akşam 19:00 civarı tek bildirim gelir. O gün anı yoksa hiçbir şey gelmez.</string>
     <string name="memories_notify_blocked">Bildirimler telefonun ayarlarında kapalı.</string>
     <string name="seasonal_title">Mevsim efektleri</string>
-    <string name="seasonal_explain">Aralık ve Ocak\'ta ana ekranda kar yağar, biriken karı küçük bir araç gelip toplar. Yılbaşında konfeti. Video izlerken hiç görünmez.</string>
+    <string name="seasonal_explain">Aralık ve Ocak\'ta ana ekranda kar yağar. Yılbaşında konfeti. Video izlerken hiç görünmez.</string>
 </resources>

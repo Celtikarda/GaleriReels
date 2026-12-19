@@ -368,8 +368,8 @@ fun AlbumsScreen(
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = 6.dp),
         )
 
-        // Aralık-Ocak: kar alt menünün üstünde birikir (menü 16 + 64 dp, sayfa boşluğu 110 dp)
-        WinterLayer(enabled = vm.stats.seasonalEffects, bottomInset = contentBottomPadding - 30.dp)
+        // Aralık-Ocak: kar yağar
+        WinterLayer(enabled = vm.stats.seasonalEffects)
     }
 
     if (cleanupOpen) CleanupSheet(vm, onDismiss = { cleanupOpen = false })

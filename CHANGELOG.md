@@ -4,7 +4,7 @@ Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtik
 
 ## 2.4.1 (19 Aralık 2026)
 
-- Kar artık klasörlerin ve ana ekrandaki videoların üstünde birikiyor. Alt menünün üstündeki yığın ve küreme aracı kalktı.
+- Kar artık sadece yağıyor. Alt menünün üstünde biriken yığın ve küreme aracı kalktı.
 - Video açılırken karın savrulması kalktı, takılıyordu. Taneler artık hızla sönüyor.
 
 ## 2.4 (18 Aralık 2026)

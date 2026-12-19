@@ -11,25 +11,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
@@ -37,28 +29,21 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.compose.runtime.withFrameNanos
 import com.celtikarda.galerireels.Season
-import com.celtikarda.galerireels.SnowCap
 import com.celtikarda.galerireels.StatsStore
 import com.celtikarda.galerireels.seasonOf
 import java.time.LocalDate
 import kotlin.math.PI
-import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
 private const val FLAKES = 36
 private const val CONFETTI = 70
-/** Kartın üstündeki karın en kalın yeri ve sütun genişliği (dp) */
-private const val CAP_DP = 10.5f
-private const val CAP_COLUMN_DP = 4f
-/** Bir kartın tepesine değen tanenin konma olasılığı; gerisi alttaki kartlara yağmaya devam eder */
-private const val LAND_CHANCE = 0.45f
 private const val KEY_CONFETTI_DAY = "confetti_day"
 /** Videoya geçişte tanelerin sönme süresi */
 private const val LEAVE_MS = 180
 
 /**
- * Kar uygulama boyunca tek: ana ekran kapanıp açılınca kartlardaki kar sıfırlanmasın, videoya geçerken
+ * Kar uygulama boyunca tek: ana ekran kapanıp açılınca taneler baştan dağılmasın, videoya geçerken
  * oynatıcının üstünde ([SnowLeave]) aynı taneler sönebilsin.
  */
 internal object WinterSnow {
@@ -70,123 +55,11 @@ internal object WinterSnow {
      * çiziminde bu hâlâ true'dur; Listeler sekmesinden açılan videoda false.
      */
     var showing = false
-    /** Kartlardaki kar çiziliyor mu (mevsim dışında, ayar ya da ana ekran kapalıyken hayır) */
-    var capsOn by mutableStateOf(false)
-
-    private val spots = HashMap<String, SnowSpot>()
-    /** Şu an ekranda olan (bellekte duran) kartlar */
-    val active = ArrayList<SnowSpot>()
-
-    fun spot(key: String): SnowSpot = spots.getOrPut(key) { SnowSpot(key) }
 
     fun sim(density: Float): WinterSim =
         sim?.takeIf { simDensity == density } ?: WinterSim(density).also { sim = it; simDensity = density }
 
     fun current(): WinterSim? = sim
-}
-
-/** Karın alt kenarındaki hafif gölge */
-private val SnowShade = Color(0xFFC3BDBB)
-
-/** Bir kartın üstündeki kar ve kartın ekrandaki yeri */
-internal class SnowSpot(private val key: String) {
-    var coords: LayoutCoordinates? = null
-    var cap: SnowCap? = null
-        private set
-    /** Kartın son bilinen yeri (ekran koordinatı), her karede [locate] ile tazelenir */
-    var x = 0f
-    var y = 0f
-    var width = 0f
-    private var version by mutableIntStateOf(0)
-    private var drawnVersion = -1
-    private val path = Path()
-    private var shade: Brush = SolidColor(Makara.Cream)
-
-    fun locate(): Boolean {
-        val c = coords?.takeIf { it.isAttached } ?: return false
-        val p = c.positionInRoot()
-        x = p.x
-        y = p.y
-        width = c.size.width.toFloat()
-        return cap != null
-    }
-
-    fun land(col: Int, amount: Float) {
-        cap?.land(col, amount)
-        version++
-    }
-
-    /** Kartın üst kenarına oturan kar; kartın kendi çiziminde, kaydırırken yeniden çizilmez */
-    fun draw(scope: DrawScope) = with(scope) {
-        val dp = density
-        val columns = (size.width / (CAP_COLUMN_DP * dp)).roundToInt().coerceAtLeast(6)
-        val snow = cap?.takeIf { it.columns == columns && it.maxHeight == CAP_DP * dp }
-            ?: SnowCap(key.hashCode(), columns, CAP_DP * dp).also { cap = it; drawnVersion = -1 }
-        if (drawnVersion != version) {
-            drawnVersion = version
-            build(snow, size.width, dp)
-        }
-        drawPath(path, shade)
-    }
-
-    private fun build(snow: SnowCap, w: Float, dp: Float) {
-        shade = Brush.verticalGradient(
-            0.45f to Makara.Cream,
-            1f to SnowShade,
-            startY = -snow.maxHeight,
-            endY = snow.maxHeight * 0.6f,
-        )
-        val step = w / snow.columns
-        // Uçlar kartın yuvarlak köşesine oturur
-        val endX = 2f * dp
-        val endY = 2.2f * dp
-        path.reset()
-        path.moveTo(endX, endY)
-        // Tepe: sütunların ortasından geçen yumuşak eğri
-        var px = endX - 1.5f * dp
-        var py = 0.5f * dp
-        for (c in 0 until snow.columns) {
-            val nx = (c + 0.5f) * step
-            val ny = -snow.heightAt(c)
-            path.quadraticTo(px, py, (px + nx) / 2f, (py + ny) / 2f)
-            px = nx
-            py = ny
-        }
-        path.quadraticTo(px, py, (px + w) / 2f, (py + 0.5f * dp) / 2f)
-        path.quadraticTo(w - endX + 1.5f * dp, 0.5f * dp, w - endX, endY)
-        // Alt kenar: yer yer kartın üstüne yuvarlak uçlar sarkar
-        px = w - endX
-        py = endY
-        for (c in snow.columns - 1 downTo 0) {
-            val nx = (c + 0.5f) * step
-            if (nx > w - endX || nx < endX) continue
-            val ny = 1.2f * dp + snow.dripAt(c)
-            path.quadraticTo(px, py, (px + nx) / 2f, (py + ny) / 2f)
-            px = nx
-            py = ny
-        }
-        path.quadraticTo(px, py, endX, endY)
-        path.close()
-    }
-}
-
-/**
- * Kartın üst kenarında kar ([key] kartı tanır: kar kart ekrandan çıkıp dönünce de aynı kalır).
- * Kırpmadan (`clip`) önce eklenmeli, kar kartın biraz üstüne taşar. Kış değilse bir şey çizmez.
- */
-@Composable
-internal fun Modifier.snowCap(key: String): Modifier {
-    val spot = remember(key) { WinterSnow.spot(key) }
-    DisposableEffect(spot) {
-        WinterSnow.active.add(spot)
-        onDispose { WinterSnow.active.remove(spot) }
-    }
-    return this
-        .onPlaced { spot.coords = it }
-        .drawWithContent {
-            drawContent()
-            if (WinterSnow.capsOn) spot.draw(this)
-        }
 }
 
 private val ConfettiColors = listOf(Makara.Amber, Makara.Cream, Makara.CreamSoft, Color(0xFFE07A3F), Makara.Muted)
@@ -199,8 +72,8 @@ private fun effectsAllowed(context: Context): Boolean {
 }
 
 /**
- * Ana ekranda kış: kar yağar, bir kısmı kartların tepesine konar ([snowCap]). 31 Aralık ve
- * 1 Ocak'ta günde bir kez konfeti. Dokunuşları almaz (pointer girdisi yok), sadece çizer.
+ * Ana ekranda kış: kar yağar, hiçbir yerde birikmez. 31 Aralık ve 1 Ocak'ta
+ * günde bir kez konfeti. Dokunuşları almaz (pointer girdisi yok), sadece çizer.
  */
 @Composable
 fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
@@ -216,11 +89,7 @@ fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
     val sim = remember(density.density) { WinterSnow.sim(density.density) }
     DisposableEffect(Unit) {
         WinterSnow.showing = true
-        WinterSnow.capsOn = true
-        onDispose {
-            WinterSnow.showing = false
-            WinterSnow.capsOn = false
-        }
+        onDispose { WinterSnow.showing = false }
     }
     val confettiToday = remember {
         if (season != Season.NEW_YEAR) false
@@ -337,33 +206,13 @@ internal class WinterSim(private val dp: Float) {
         fp[i] = rnd.nextFloat() * 2f * PI.toFloat()
     }
 
-    /** Tane bu karede bir kartın tepesinden geçtiyse ve konduysa true */
-    private fun landsOnCard(i: Int, fromY: Float): Boolean {
-        val active = WinterSnow.active
-        for (k in active.indices) {
-            val spot = active[k]
-            val cap = spot.cap ?: continue
-            if (fx[i] < spot.x || fx[i] >= spot.x + spot.width) continue
-            val col = ((fx[i] - spot.x) / spot.width * cap.columns).toInt().coerceIn(0, cap.columns - 1)
-            val top = spot.y - cap.heightAt(col)
-            if (fromY < top && fy[i] >= top && rnd.nextFloat() < LAND_CHANCE) {
-                spot.land(col, fr[i] * 0.45f)
-                return true
-            }
-        }
-        return false
-    }
-
     fun step(dt: Float) {
         if (width == 0f || dt == 0f) return
         time += dt
-        val active = WinterSnow.active
-        for (k in active.indices) active[k].locate()
         for (i in 0 until FLAKES) {
-            val fromY = fy[i]
             fy[i] += fv[i] * dt
             fx[i] += sin(time * 1.3f + fp[i]) * 12f * dp * dt
-            if (fy[i] > height + 8f * dp || landsOnCard(i, fromY)) spawn(i, randomY = false)
+            if (fy[i] > height + 8f * dp) spawn(i, randomY = false)
         }
         if (confettiLeft > 0f) {
             confettiLeft -= dt

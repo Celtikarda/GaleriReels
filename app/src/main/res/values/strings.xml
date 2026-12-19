@@ -574,5 +574,5 @@
     <string name="memories_notify_explain">If you shot a video on this exact day in a past year, you get one notification around 7 pm. No memories, no notification.</string>
     <string name="memories_notify_blocked">Notifications are turned off in your phone settings.</string>
     <string name="seasonal_title">Seasonal effects</string>
-    <string name="seasonal_explain">In December and January it snows on the home screen and the snow settles on your folders and videos. Confetti at New Year. Never shown while you watch.</string>
+    <string name="seasonal_explain">In December and January it snows on the home screen. Confetti at New Year. Never shown while you watch.</string>
 </resources>

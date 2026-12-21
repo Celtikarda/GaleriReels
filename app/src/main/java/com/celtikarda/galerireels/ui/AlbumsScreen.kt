@@ -18,6 +18,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.unit.Dp
 import com.celtikarda.galerireels.Strings
+import com.celtikarda.galerireels.recapYearFor
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
@@ -78,7 +80,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -109,6 +110,7 @@ fun AlbumsScreen(
     onSelectMore: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenRecap: () -> Unit,
+    onOpenYearRecap: (Int) -> Unit,
     onOpenSearch: () -> Unit,
     contentBottomPadding: Dp,
 ) {
@@ -125,6 +127,8 @@ fun AlbumsScreen(
     val hiddenCount = vm.hiddenFolders.size
     val revision = vm.stats.historyRevision
     val currentRecap = remember(revision, vm.videoCount) { vm.monthlyRecap() }
+    val recapYear = remember { recapYearFor(LocalDate.now()) }
+    val yearRecap = remember(recapYear, revision, vm.videoCount, mode) { recapYear?.let(vm::yearRecap) }
     val memories = remember(vm.videoCount, mode) { vm.memories() }
     val resume = remember(revision, vm.videoCount, mode) { vm.resumeCandidate() }
     val reels = remember(vm.videoCount, mode) { vm.monthReels() }
@@ -188,13 +192,7 @@ fun AlbumsScreen(
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = str(R.string.settings), tint = Makara.Cream)
                         }
                     }
-                    Text(
-                        "${mode.count(vm.videoCount)} · ${plural(R.plurals.n_folders, vm.folderCount, formatCount(vm.folderCount))}",
-                        style = MakaraType.BodySmall,
-                        color = Makara.Muted,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    MediaModeSelector(current = mode, onSelect = vm::setMediaMode)
+                    MediaModeSelector(current = mode, countOf = vm::countIn, onSelect = vm::setMediaMode)
                     if (partialAccess) {
                         Spacer(Modifier.height(8.dp))
                         WarningStrip(str(R.string.limited_access), onSelectMore)
@@ -203,6 +201,13 @@ fun AlbumsScreen(
                         Spacer(Modifier.height(8.dp))
                         WarningStrip(str(R.string.not_backed_up), onOpenSettings)
                     }
+                }
+            }
+
+            // 20 Aralık–15 Ocak: yıl özeti en üstte, herkes görsün
+            if (yearRecap != null && yearRecap.showable) {
+                item(span = full) {
+                    YearRecapTile(yearRecap, onClick = { onOpenYearRecap(yearRecap.year) })
                 }
             }
 
@@ -466,46 +471,6 @@ private fun FolderCanister(album: Album, mode: MediaMode, onClick: () -> Unit, o
                     onHide()
                 },
             )
-        }
-    }
-}
-
-/** Medya seçici sekmesinin zemin ve yazı rengi */
-internal data class TabColors(val background: Color, val text: Color)
-
-internal fun mediaModeTabColors(selected: Boolean, palette: AppColors): TabColors =
-    if (selected) TabColors(Makara.Amber, Makara.OnAmber) else TabColors(Color.Transparent, palette.textSecondary)
-
-/** Ana ekranda Videolar / Fotoğraflar / Tümü arasında hızlı geçiş sekmesi */
-@Composable
-private fun MediaModeSelector(current: MediaMode, onSelect: (MediaMode) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(appColors.card)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        MediaMode.entries.forEach { entry ->
-            val selected = entry == current
-            val colors = mediaModeTabColors(selected, appColors)
-            Box(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(colors.background)
-                    .clickable { onSelect(entry) }
-                    .padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    entry.title,
-                    color = colors.text,
-                    fontSize = 13.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                )
-            }
         }
     }
 }

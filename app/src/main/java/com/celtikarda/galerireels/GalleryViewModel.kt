@@ -96,6 +96,14 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     val videoCount: Int get() = visibleVideos.size
     val folderCount: Int get() = visibleFolders.size
 
+    /** Seçicideki sayılar: türe göre, gizlenen klasörler hariç */
+    fun countIn(mode: MediaMode): Int {
+        val hidden = stats.hiddenAlbums.toSet()
+        val videos = if (mode == MediaMode.PHOTOS) 0 else allVideos.count { it.albumId !in hidden }
+        val photos = if (mode == MediaMode.VIDEOS) 0 else allPhotos.count { it.albumId !in hidden }
+        return videos + photos
+    }
+
     fun setMediaMode(mode: MediaMode) {
         stats.updateMediaMode(mode)
         folders = buildFolders(all)

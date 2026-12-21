@@ -5,16 +5,10 @@ import org.junit.Test
 
 class MediaModeSelectorColorsTest {
     @Test
-    fun selectedTabTextReadableOnItsBackground() {
-        val c = mediaModeTabColors(selected = true, palette = MakaraAppColors)
-        val ratio = contrast(c.text, c.background)
-        assertTrue("selected = $ratio", ratio >= 4.5)
-    }
-
-    @Test
-    fun unselectedTabTextReadableOnCard() {
-        val c = mediaModeTabColors(selected = false, palette = MakaraAppColors)
-        val ratio = contrast(c.text, MakaraAppColors.card)
-        assertTrue("unselected = $ratio", ratio >= 4.5)
+    fun bothStatesReadableOnBackground() {
+        for (selected in listOf(true, false)) {
+            val ratio = contrast(mediaModeTextColor(selected), Makara.Black)
+            assertTrue("selected=$selected: $ratio", ratio >= 4.5)
+        }
     }
 }

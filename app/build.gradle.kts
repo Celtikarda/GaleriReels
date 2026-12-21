@@ -26,8 +26,8 @@ android {
         applicationId = "com.celtikarda.galerireels"
         minSdk = 26
         targetSdk = 37
-        versionCode = 37
-        versionName = "2.4.1"
+        versionCode = 38
+        versionName = "2.4.2"
     }
 
     splits {

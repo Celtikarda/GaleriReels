@@ -83,6 +83,8 @@ fun YearRecapScreen(vm: GalleryViewModel, year: Int, onBack: () -> Unit) {
                         tryAwaitRelease()
                         paused = false
                     },
+                    // Boş da olsa gerekli: yoksa uzun basıp bırakmak da dokunma sayılıp kartı geçirir
+                    onLongPress = {},
                     onTap = { offset ->
                         if (offset.x < size.width / 3f) {
                             if (index > 0) index-- else index = 0
@@ -96,7 +98,7 @@ fun YearRecapScreen(vm: GalleryViewModel, year: Int, onBack: () -> Unit) {
         when (card) {
             YearCard.OPEN -> OpenCard(recap)
             YearCard.MONTHS -> MonthsCard(recap)
-            YearCard.TOP -> TopCard(recap, paused = paused, onOpen = { vm.openYearTop(recap, it) })
+            YearCard.TOP -> TopCard(recap, paused = paused, onHold = { paused = it }, onOpen = { vm.openYearTop(recap, it) })
             YearCard.DAYS -> DaysCard(recap)
             YearCard.TYPE -> TypeCard(recap)
             YearCard.SHARE -> ShareCard(recap, onReplay = { index = 0 })

@@ -6,7 +6,11 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +35,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -219,7 +226,7 @@ internal fun MonthsCard(recap: YearRecap) {
 // --- 3 · En çok izlenen
 
 @Composable
-internal fun TopCard(recap: YearRecap, paused: Boolean, onOpen: (VideoItem) -> Unit) {
+internal fun TopCard(recap: YearRecap, paused: Boolean, onHold: (Boolean) -> Unit, onOpen: (VideoItem) -> Unit) {
     val first = recap.top.first()
     Box(Modifier.fillMaxSize()) {
         TopBackdrop(first.video, paused)
@@ -256,6 +263,10 @@ internal fun TopCard(recap: YearRecap, paused: Boolean, onOpen: (VideoItem) -> U
                         val ranked = rest.getOrNull(i)
                         Column(Modifier.weight(1f)) {
                             if (ranked != null) {
+                                // Kare dokunmayı kendine alır; basılı tutunca kartı o da durdurur ve video açılmaz
+                                val press = remember { MutableInteractionSource() }
+                                val held by press.collectIsPressedAsState()
+                                LaunchedEffect(held) { onHold(held) }
                                 AsyncImage(
                                     model = VideoThumb(ranked.video.uri, 320),
                                     contentDescription = ranked.video.name,
@@ -265,7 +276,13 @@ internal fun TopCard(recap: YearRecap, paused: Boolean, onOpen: (VideoItem) -> U
                                         .aspectRatio(9f / 14f)
                                         .clip(MakaraShape.Default)
                                         .background(Makara.SurfaceHigh)
-                                        .clickable { onOpen(ranked.video) },
+                                        .combinedClickable(
+                                            interactionSource = press,
+                                            indication = LocalIndication.current,
+                                            hapticFeedbackEnabled = false,
+                                            onLongClick = {},
+                                            onClick = { onOpen(ranked.video) },
+                                        ),
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(str(R.string.yr_times_small, formatCount(ranked.views)), style = MakaraType.Counter.copy(fontSize = 18.sp), color = Makara.Cream)
@@ -286,8 +303,12 @@ private fun TopBackdrop(video: VideoItem, paused: Boolean) {
     val canPlay = !video.isPhoto && DecoderCheck.decision(video.id) != true
     if (canPlay) {
         val context = LocalContext.current
+        var started by remember(video.id) { mutableStateOf(false) }
         val player = remember(video.id) {
             ExoPlayer.Builder(context).build().apply {
+                addListener(object : Player.Listener {
+                    override fun onRenderedFirstFrame() { started = true }
+                })
                 volume = 0f
                 repeatMode = Player.REPEAT_MODE_ONE
                 setMediaItem(MediaItem.fromUri(video.uri))
@@ -298,18 +319,21 @@ private fun TopBackdrop(video: VideoItem, paused: Boolean) {
         LaunchedEffect(paused) { player.playWhenReady = !paused }
         val ratio = video.aspectRatio
         Box(Modifier.fillMaxSize().background(Makara.SurfaceHigh), contentAlignment = Alignment.Center) {
-            // Video ilk kareyi verene kadar küçük resim görünür
-            AsyncImage(
-                model = VideoThumb(video.uri, 1080, allowLarge = true),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            // TextureView her kareyi pencereye yeniden çizdiriyordu, SD685'te karelerin yarısı takılıyordu
             AndroidView(
-                factory = { ctx -> android.view.TextureView(ctx).also { player.setVideoTextureView(it) } },
-                onRelease = { player.clearVideoTextureView(it) },
+                factory = { ctx -> android.view.SurfaceView(ctx).also { player.setVideoSurfaceView(it) } },
+                onRelease = { player.clearVideoSurfaceView(it) },
                 modifier = if (ratio > 0f) Modifier.cover(ratio) else Modifier.fillMaxSize(),
             )
+            // Video ilk kareyi verene kadar küçük resim üstte durur
+            if (!started) {
+                AsyncImage(
+                    model = VideoThumb(video.uri, 1080, allowLarge = true),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
     } else {
         val zoom = remember(video.id) { Animatable(1f) }

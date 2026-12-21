@@ -2,6 +2,13 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.4.2 (21 Aralık 2026)
+
+- Yıl özeti artık ana sayfada da duruyor (20 Aralık - 15 Ocak arası). Önceden sadece Sen sekmesindeydi, çoğu kişi görmüyordu.
+- Yıl özetinde kartı durdurmak için basılı tutup bırakınca sonraki karta atlıyordu, düzeldi.
+- Yıl özetindeki "En çok izlediğin" kartının arkasındaki video takılıyordu, artık akıcı.
+- Ana sayfadaki Videolar / Fotoğraflar / Tümü seçicisi yeniden çizildi. Her birinin yanında kaç tane olduğu yazıyor.
+
 ## 2.4.1 (19 Aralık 2026)
 
 - Kar artık sadece yağıyor. Alt menünün üstünde biriken yığın ve küreme aracı kalktı.

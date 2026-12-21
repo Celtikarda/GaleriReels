@@ -39,10 +39,15 @@ data class VideoItem(
 }
 
 /** Uygulamada hangi medya türünün gösterileceği */
-enum class MediaMode(@StringRes private val titleRes: Int, @PluralsRes private val countRes: Int) {
-    VIDEOS(R.string.mode_videos, R.plurals.n_videos),
-    PHOTOS(R.string.mode_photos, R.plurals.n_photos),
-    ALL(R.string.mode_all, R.plurals.n_items);
+enum class MediaMode(
+    @StringRes private val titleRes: Int,
+    @PluralsRes private val countRes: Int,
+    /** Ana ekrandaki seçicide kısa adı */
+    @StringRes val shortRes: Int,
+) {
+    VIDEOS(R.string.mode_videos, R.plurals.n_videos, R.string.mode_short_video),
+    PHOTOS(R.string.mode_photos, R.plurals.n_photos, R.string.mode_short_photo),
+    ALL(R.string.mode_all, R.plurals.n_items, R.string.mode_short_all);
 
     val title: String get() = str(titleRes)
 

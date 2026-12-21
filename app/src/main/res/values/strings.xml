@@ -73,6 +73,9 @@
     <string name="mode_videos">Videos</string>
     <string name="mode_photos">Photos</string>
     <string name="mode_all">All</string>
+    <string name="mode_short_video">Video</string>
+    <string name="mode_short_photo">Photo</string>
+    <string name="mode_short_all">All</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">System</string>

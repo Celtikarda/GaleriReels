@@ -29,7 +29,6 @@ import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.achievements
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.recapYearFor
-import androidx.compose.foundation.border
 import java.time.LocalDate
 import com.celtikarda.galerireels.str
 import com.celtikarda.galerireels.unlockedCount
@@ -62,7 +61,7 @@ fun YouScreen(
         SectionTitle(str(R.string.tab_you))
         Spacer(Modifier.height(12.dp))
         if (yearRecap != null && yearRecap.showable) {
-            YearRecapTile(yearRecap.year, onClick = { onOpenYearRecap(yearRecap.year) })
+            YearRecapTile(yearRecap, onClick = { onOpenYearRecap(yearRecap.year) })
             Spacer(Modifier.height(10.dp))
         }
         ThisMonthTile(recap.watchTimeMs, recap.uniqueVideos, mode = vm.stats.mediaMode, onClick = onOpenRecap, modifier = Modifier.fillMaxWidth())
@@ -98,23 +97,6 @@ fun YouScreen(
             detail = str(R.string.you_settings_detail),
             onClick = onOpenSettings,
         )
-    }
-}
-
-/** Sen sekmesinde yıl sonu kutusu: koyu zemin, kehribar çerçeve ve başlık */
-@Composable
-private fun YearRecapTile(year: Int, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(MakaraShape.Default)
-            .background(Makara.SurfaceHigh)
-            .border(1.dp, Makara.Amber, MakaraShape.Default)
-            .clickable(onClick = onClick)
-            .padding(14.dp)
-    ) {
-        Text(str(R.string.year_recap_title, year).upper(), style = MakaraType.Display, color = Makara.Amber)
-        Text(str(R.string.yr_tile_detail), style = MakaraType.BodySmall, color = Makara.CreamSoft)
     }
 }
 

@@ -298,6 +298,7 @@ fun GaleriReelsApp(
                         onSelectMore = requestAccess,
                         onOpenSettings = { showSettings = true },
                         onOpenRecap = { showRecap = true },
+                        onOpenYearRecap = { yearRecapYear = it },
                         onOpenSearch = { showSearch = true },
                         contentBottomPadding = bottomSpace,
                     )

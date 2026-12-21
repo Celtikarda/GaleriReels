@@ -210,7 +210,7 @@ Bu bir başka uygulamanın kopyası değildir: Instagram gradyanı, iOS grileri 
 ## Layout
 
 - Kenar boşluğu iki yanda 20 dp; içerik her zaman ortalı. Yıl şeridi içeriğe yer ayırmaz: yalnızca kaydırırken (ve kaydırma bittikten ~1,5 sn sonrasına kadar) içeriğin üstünde belirir, sonra kaybolur.
-- Ana ekran sırası: başlık (logo, ara, ayarlar) → medya seçici (VİDEO · FOTO · HEPSİ) → gerekirse uyarı şeridi → **Kaldığın yer** → son izlediklerin sırası → **Bu ay** kutusu (kehribar zemin; izleme süresi + video sayısı; dokununca Aylık özet) ve yanında temizlik kutusu (yalnızca boşaltılacak yer varsa, yoksa Bu ay tam genişlik) → ay sayacı → **ay / tarihte bugün makarası** → **En çok sarılanlar** → **Kutular** (önce Tüm videolar, Favoriler, Beğendiklerin; sonra klasörler).
+- Ana ekran sırası: başlık (logo, ara, ayarlar) → medya seçici (VİDEO · FOTO · HEPSİ) → gerekirse uyarı şeridi → 20 Aralık–15 Ocak arası **yıl özeti kutusu** → **Kaldığın yer** → son izlediklerin sırası → **Bu ay** kutusu (kehribar zemin; izleme süresi + video sayısı; dokununca Aylık özet) ve yanında temizlik kutusu (yalnızca boşaltılacak yer varsa, yoksa Bu ay tam genişlik) → ay sayacı → **ay / tarihte bugün makarası** → **En çok sarılanlar** → **Kutular** (önce Tüm videolar, Favoriler, Beğendiklerin; sonra klasörler).
 - Alt menü yüzer: Makara · Akış · Sevdiklerim · Sen. Sayfa sonunda 110 dp boşluk bırak ki içerik menünün altında kalmasın.
 - "Sen" sekmesi: aylık özet, başarımlar, izleme süresi.
 - Dokunma alanı en az 44 dp.
@@ -227,6 +227,8 @@ Derinlik gölgeyle değil **katmanla** verilir: zemin → kare zemini → kehrib
 
 ## Components
 
+- **Medya seçici**: kutu yok. Big Shoulders 24 sp yazı + yanında 14 sp sayı; seçili krem, diğerleri sönük. 3 dp kehribar çizgi seçilen yazının altına 180 ms'de kayar. Dokunma yüksekliği 48 dp. Seçici kutulu sekmeye dönmez: ekranda zaten yeterince kehribar blok var.
+- **Yıl özeti kutusu**: ana ekranda ve Sen sekmesinde aynı kutu. Kutu kenarı zemini, 1 dp kehribar çerçeve, üstte kart sayısı kadar 3 dp parça (ilki kehribar), kehribar başlık, sağda yılın en çok izlenen üç karesi yelpaze gibi.
 - **Kaldığın yer kartı**: üst ve alt sırada film delikleri, ortada videonun karesi, altında 4 dp kehribar ilerleme; altında video adı + "Devam et". Sayaç üst etikette: "KALDIĞIN YER · KARE 0214".
 - **Makara şeridi**: yatay kayar, her karenin sol üstünde kehribar numara, sağ altında süre.
 - **En çok sarılanlar**: 3 sütunlu yoğun ızgara; kutu boyutu izlenme sayısına göre (en çok izlenen 2×2, sonra 1×2 / 2×1, gerisi 1×1). 10+ izlenende "×24" büyük ve kehribar.

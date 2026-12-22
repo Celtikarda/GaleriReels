@@ -113,6 +113,9 @@ dependencies {
     implementation(libs.androidx.media3.effect)
     implementation(libs.coil.compose)
     implementation(libs.libvlc)
+    // libVLC kendi içinde androidx.fragment 1.0.0 getiriyor; Play Console bunu "eski SDK" diye uyarıyor.
+    // Güncel sürümü burada belirtince Gradle eskisinin yerine bunu kullanıyor.
+    implementation(libs.androidx.fragment)
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

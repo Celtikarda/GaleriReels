@@ -52,8 +52,48 @@ data class MonthlyRecap(
     val newLikes: Int,
     val topVideos: List<RankedVideo>,
     val topAlbum: RankedAlbum?,
+    /** Özetin sayıldığı mod: fotoğraflarda süre yerine adet gösterilir */
+    val mode: MediaMode = MediaMode.VIDEOS,
 ) {
     val hasActivity: Boolean get() = totalViews > 0 || cleanedBytes > 0 || newLikes > 0
+
+    /** Fotoğrafın süresi olmaz; "Hepsi"nde de yalnızca fotoğrafa bakıldıysa süre gösterilmez */
+    val showsTime: Boolean get() = mode == MediaMode.VIDEOS || (mode == MediaMode.ALL && watchTimeMs > 0)
+
+    fun viewsText(views: Int): String =
+        plural(if (mode == MediaMode.PHOTOS) R.plurals.n_photo_views else R.plurals.n_views, views, formatCount(views))
+
+    fun uniqueText(count: Int): String = plural(
+        when (mode) {
+            MediaMode.VIDEOS -> R.plurals.n_unique_videos
+            MediaMode.PHOTOS -> R.plurals.n_unique_photos
+            MediaMode.ALL -> R.plurals.n_unique_items
+        },
+        count,
+        formatCount(count),
+    )
+
+    val topTitle: String
+        get() = str(if (mode == MediaMode.PHOTOS) R.string.recap_top_photos else R.string.recap_top_videos)
+
+    /** Özet ekranındaki ve paylaşılan karttaki dört kutu: başlık ve değer */
+    fun stats(): List<Pair<String, String>> {
+        val total = str(if (mode == MediaMode.PHOTOS) R.string.recap_total_photo_views else R.string.recap_total_views) to
+            plural(R.plurals.n_times, totalViews, formatCount(totalViews))
+        val unique = when (mode) {
+            MediaMode.VIDEOS -> str(R.string.recap_unique)
+            MediaMode.PHOTOS -> str(R.string.recap_unique_photos)
+            MediaMode.ALL -> str(R.string.recap_unique_items)
+        } to mode.count(uniqueVideos)
+        val days = str(R.string.recap_active_days) to plural(R.plurals.n_days, activeDays, activeDays)
+        val freed = if (cleanedBytes > 0) str(R.string.recap_freed) to formatSize(cleanedBytes) else null
+        return if (showsTime) {
+            listOf(total, str(R.string.recap_watch_time) to formatWatchTime(watchTimeMs), unique, freed ?: days)
+        } else {
+            val likes = str(R.string.recap_new_likes) to plural(R.plurals.n_likes, newLikes, formatCount(newLikes))
+            listOf(total, unique, days, freed ?: likes)
+        }
+    }
 }
 
 /** Verilen ayın verilerinden [MonthlyRecap] hesaplar. */
@@ -67,6 +107,7 @@ internal fun buildMonthlyRecap(
     newLikes: Int,
     lastViewedAtOf: (String) -> Long,
     albumNameOf: (VideoItem) -> String,
+    mode: MediaMode = MediaMode.VIDEOS,
 ): MonthlyRecap {
     val byKey = allVideos.associateBy { it.key }
     val folderById = folders.associateBy { it.id }
@@ -83,7 +124,7 @@ internal fun buildMonthlyRecap(
 
     for ((key, count) in viewsByKey) {
         val video = byKey[key] ?: continue
-        watchTimeMs += video.durationMs.coerceAtLeast(5_000L) * count
+        if (!video.isPhoto) watchTimeMs += video.durationMs.coerceAtLeast(5_000L) * count
         val ranked = RankedVideo(video, count)
         rankedVideos += ranked
 
@@ -121,6 +162,7 @@ internal fun buildMonthlyRecap(
         newLikes = newLikes,
         topVideos = topVideos,
         topAlbum = topAlbum,
+        mode = mode,
     )
 }
 
@@ -185,13 +227,7 @@ object RecapCardShare {
         canvas.drawText(formatMonth(recap.month), 72f, 240f, titlePaint)
 
         // 4'lü istatistik kutuları (2x2)
-        val stats = listOf(
-            str(R.string.recap_total_views) to plural(R.plurals.n_times, recap.totalViews, formatCount(recap.totalViews)),
-            str(R.string.recap_watch_time) to formatWatchTime(recap.watchTimeMs),
-            str(R.string.recap_unique) to plural(R.plurals.n_videos, recap.uniqueVideos, formatCount(recap.uniqueVideos)),
-            if (recap.cleanedBytes > 0) str(R.string.recap_freed) to formatSize(recap.cleanedBytes)
-            else str(R.string.recap_active_days) to plural(R.plurals.n_days, recap.activeDays, recap.activeDays),
-        )
+        val stats = recap.stats()
         val boxW = (W - 72 * 2 - 28) / 2f
         val boxH = 176f
         val cardFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x24FFFFFF }
@@ -237,7 +273,7 @@ object RecapCardShare {
             val name = TextUtils.ellipsize(album.name, namePaint, maxTextW, TextUtils.TruncateAt.END).toString()
             canvas.drawText(name, 248f, y + 78f, namePaint)
             canvas.drawText(
-                plural(R.plurals.n_views, album.views, formatCount(album.views)) + " · " + plural(R.plurals.n_unique_videos, album.watchedVideos, formatCount(album.watchedVideos)),
+                recap.viewsText(album.views) + " · " + recap.uniqueText(album.watchedVideos),
                 248f,
                 y + 124f,
                 subPaint,
@@ -248,7 +284,7 @@ object RecapCardShare {
         // En çok izlenen videolar (ilk 4)
         if (recap.topVideos.isNotEmpty()) {
             val sectionPaint = textPaint(28f, 0xCCFFFFFF.toInt(), bold)
-            canvas.drawText(str(R.string.recap_top_videos), 72f, y, sectionPaint)
+            canvas.drawText(recap.topTitle, 72f, y, sectionPaint)
             y += 24f
 
             val shown = recap.topVideos.take(4)
@@ -287,7 +323,7 @@ object RecapCardShare {
 
         // Alt bilgi
         val footerPaint = textPaint(26f, 0x80FFFFFF.toInt(), medium).apply { textAlign = Paint.Align.CENTER }
-        canvas.drawText(str(R.string.recap_footer), W / 2f, H - 64f, footerPaint)
+        canvas.drawText(str(if (recap.mode == MediaMode.PHOTOS) R.string.recap_footer_photos else R.string.recap_footer), W / 2f, H - 64f, footerPaint)
 
         return bitmap
     }

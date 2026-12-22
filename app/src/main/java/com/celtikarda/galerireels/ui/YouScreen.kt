@@ -43,7 +43,7 @@ fun YouScreen(
     onOpenSettings: () -> Unit,
     contentBottomPadding: Dp,
 ) {
-    val recap = remember(vm.stats.historyRevision, vm.videoCount) { vm.monthlyRecap() }
+    val recap = remember(vm.stats.historyRevision, vm.videoCount, vm.stats.mediaMode) { vm.monthlyRecap() }
     val unlocked = unlockedCount(vm.stats.unlocked)
     // 20 Aralık–15 Ocak: yıl özeti en üstte
     val recapYear = remember { recapYearFor(LocalDate.now()) }
@@ -64,7 +64,7 @@ fun YouScreen(
             YearRecapTile(yearRecap, onClick = { onOpenYearRecap(yearRecap.year) })
             Spacer(Modifier.height(10.dp))
         }
-        ThisMonthTile(recap.watchTimeMs, recap.uniqueVideos, mode = vm.stats.mediaMode, onClick = onOpenRecap, modifier = Modifier.fillMaxWidth())
+        ThisMonthTile(recap, onClick = onOpenRecap, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         Text(
             str(

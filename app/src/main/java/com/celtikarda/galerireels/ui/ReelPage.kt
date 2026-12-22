@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
@@ -76,6 +77,8 @@ internal fun ReelPage(
     maxPreviewDp: Float,
     /** Okuma yeniden çizimle olur, yeniden yerleşim olmaz: parmakları gecikmesiz takip eder */
     zoom: () -> Float,
+    /** Ekrandaki fotoğrafın yakınlaştırması; komşu sayfalarda ve videolarda null */
+    photoZoom: PhotoZoomState?,
     gesturesEnabled: Boolean,
     leftHoldAction: EdgeHoldAction,
     rightHoldAction: EdgeHoldAction,
@@ -173,14 +176,25 @@ internal fun ReelPage(
     val gestures = if (!gesturesEnabled) Modifier else Modifier.fullscreenGestures(
         onAdjust = { side, delta -> adjustBy(side, delta) },
         onAdjustEnd = { adjustEnd() },
-        onPinch = { factor, width, height -> zoomBy(zoomDelta(factor, videoRatio, width, height)) },
-        onPinchEnd = { zoomEnd() },
+        // Fotoğrafı [photoZoomGestures] büyütür; videoların yakınlığı değişmesin
+        onPinch = { factor, width, height -> if (!item.isPhoto) zoomBy(zoomDelta(factor, videoRatio, width, height)) },
+        onPinchEnd = { if (!item.isPhoto) zoomEnd() },
     )
+    val photoGestures = if (photoZoom == null) Modifier else Modifier.photoZoomGestures(photoZoom, pageScope)
+    val currentPhotoZoom by rememberUpdatedState(photoZoom)
 
-    Box(Modifier.fillMaxSize().then(swipe).then(gestures)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            // Ekran dönünce kayma sınırları değişir: fotoğraf tam boyuna döner
+            .onSizeChanged { currentPhotoZoom?.reset() }
+            .then(swipe)
+            .then(gestures)
+            .then(photoGestures),
+    ) {
         if (swipeX.value < 0f) DeleteBackdrop()
         Box(Modifier.fillMaxSize().offset { IntOffset(swipeX.value.roundToInt(), 0) }) {
-            VideoSurface(item, player, vlc, aspectRatio, firstFrameShown, fullscreen, zoom)
+            VideoSurface(item, player, vlc, aspectRatio, firstFrameShown, fullscreen, zoom, photoZoom)
 
             // Tek dokunma: durdur/oynat · Çift dokunma: beğen (yatay tam ekranda sol / sağ kenarda ∓10 sn)
             // Sağ/sol kenara (%25) basılı tutma: Ayarlar'da seçilen işlem · Ortaya basılı tutma: net görünüm (butonları gizle)

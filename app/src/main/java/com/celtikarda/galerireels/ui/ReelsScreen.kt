@@ -153,6 +153,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     var lockHintTick by remember { mutableIntStateOf(0) }
     /** Tam ekranda iki parmakla yakınlaştırma: 0 videonun tamamı, 1 ekranı doldurur (kenarları kırpılır) */
     var videoZoom by rememberSaveable { mutableFloatStateOf(0f) }
+    /** Ekrandaki fotoğrafın yakınlaştırması; sayfa değişince sıfırlanır */
+    val photoZoom = remember { PhotoZoomState() }
     var lastZoomEnd by rememberSaveable { mutableFloatStateOf(0f) }
     /** Uyku zamanlayıcısının dolacağı an (SystemClock.elapsedRealtime); kapalıysa 0 */
     var sleepAt by rememberSaveable { mutableLongStateOf(0L) }
@@ -322,6 +324,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     BackHandler(enabled = fullscreen) { fullscreen = false }
     // Sade tam ekranda geri tuşu önce düğmeleri geri getirir
     BackHandler(enabled = hideUi && !locked) { hideUi = false }
+    // Büyütülmüş fotoğrafta geri tuşu önce fotoğrafı tam boyuna döndürür
+    BackHandler(enabled = photoZoom.zoomed && !locked) { photoZoom.animateReset(scope) }
     // Kilitliyken geri tuşu da çalışmaz; kilit simgesi gösterilir
     BackHandler(enabled = locked) { lockHintTick++ }
     LaunchedEffect(cleanup) {
@@ -358,12 +362,13 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         fastForward = false
         rewind = false
         clearView = false
+        photoZoom.reset()
     }
     // Otomatik geçişte fotoğrafın bir sonu yok, akış ilk fotoğrafta kalıyordu: fotoğraf bir süre
-    // gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm) beklenir.
-    LaunchedEffect(current?.id, vm.stats.autoAdvance, inBackground, clearView) {
+    // gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm) ya da büyütünce beklenir.
+    LaunchedEffect(current?.id, vm.stats.autoAdvance, inBackground, clearView, photoZoom.zoomed) {
         val item = current ?: return@LaunchedEffect
-        if (!item.isPhoto || !vm.stats.autoAdvance || inBackground || clearView) return@LaunchedEffect
+        if (!item.isPhoto || !vm.stats.autoAdvance || inBackground || clearView || photoZoom.zoomed) return@LaunchedEffect
         delay(PHOTO_DWELL_MS)
         if (advancingTo == null && pagerState.settledPage == page) advanceToNext()
     }
@@ -842,7 +847,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             VerticalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
-                userScrollEnabled = !locked && !inPip,
+                userScrollEnabled = !locked && !inPip && !photoZoom.zoomed,
                 beyondViewportPageCount = 1,
                 key = { items[it].id },
             ) { index ->
@@ -860,10 +865,11 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     firstFrameShown = active && item.id in playback.renderedIds,
                     error = playback.error?.takeIf { it.first == item.id }?.second,
                     paused = active && userPaused,
-                    clearView = active && (clearView || inPip || locked || hideUi),
+                    clearView = active && (clearView || inPip || locked || hideUi || photoZoom.zoomed),
                     fullscreen = fullscreen,
                     maxPreviewDp = maxPreviewDp,
                     zoom = { if (fullscreen) videoZoom else 0f },
+                    photoZoom = photoZoom.takeIf { active && item.isPhoto && !locked && !inPip },
                     gesturesEnabled = fullscreen && !locked && !inPip,
                     // Sayfa başına bir kez üretilir: her yeniden çizimde yeni nesne gelirse ReelPage atlanamaz.
                     // actionsFor yalnızca State temsilcileri, kararlı nesneler ve item/active/deleting/deleteMode okur.
@@ -900,7 +906,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         }
 
         AnimatedVisibility(
-            visible = !clearView && !inPip && !locked && !hideUi,
+            visible = !clearView && !inPip && !locked && !hideUi && !photoZoom.zoomed,
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
@@ -1000,7 +1006,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             )
         }
 
-        if (deleteMode && !clearView && !inPip && !hideUi && !locked) {
+        if (deleteMode && !photoZoom.zoomed && !clearView && !inPip && !hideUi && !locked) {
             DeleteModeHeader(
                 filter = vm.deleteFilter,
                 onPickFilter = { filter ->
@@ -1022,7 +1028,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
             )
         }
 
-        if (deleting && vm.cleanupMarked.isNotEmpty() && !clearView && !inPip && !hideUi) {
+        if (deleting && vm.cleanupMarked.isNotEmpty() && !photoZoom.zoomed && !clearView && !inPip && !hideUi) {
             CleanupBar(
                 count = vm.cleanupMarked.size,
                 bytes = vm.cleanupMarked.sumOf { it.sizeBytes },

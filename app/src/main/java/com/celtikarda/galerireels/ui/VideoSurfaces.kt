@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -22,12 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.doOnAttach
 import androidx.media3.exoplayer.ExoPlayer
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.celtikarda.galerireels.VideoItem
 import com.celtikarda.galerireels.VideoThumb
 import com.celtikarda.galerireels.VlcEngine
@@ -47,16 +52,11 @@ internal fun VideoSurface(
     firstFrameShown: Boolean,
     fullscreen: Boolean,
     zoom: () -> Float,
+    /** Ekrandaki fotoğrafın yakınlaştırması; komşu sayfalarda ve videolarda null */
+    photoZoom: PhotoZoomState? = null,
 ) {
     if (item.isPhoto) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            AsyncImage(
-                model = item.uri,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+        PhotoSurface(item, aspectRatio, photoZoom)
         return
     }
     // Galeri boyutu bilmiyorsa ve video VLC'deyse oranı VLC'den öğreniriz
@@ -111,6 +111,60 @@ internal fun VideoSurface(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { alpha = thumbAlpha },
+                )
+            }
+        }
+    }
+}
+
+/** Yakınlaştırılan fotoğrafın en uzun kenarı en çok bu kadar piksel açılır (bellek) */
+private const val PHOTO_SHARP_PX = 4096
+
+@Composable
+private fun PhotoSurface(item: VideoItem, aspectRatio: Float, zoom: PhotoZoomState?) {
+    // Asıl oran açılan resimden gelir: galerideki boyut eksik ya da dönüklüğü yanlış olabilir
+    var loadedRatio by remember(item.id) { mutableFloatStateOf(0f) }
+    val ratio = if (loadedRatio > 0f) loadedRatio else aspectRatio
+    SideEffect { zoom?.ratio = ratio }
+    // Büyüyen fotoğraf komşu sayfanın üstüne taşmasın
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        Box(
+            Modifier.fillMaxSize().graphicsLayer {
+                if (zoom != null) {
+                    scaleX = zoom.scale
+                    scaleY = zoom.scale
+                    translationX = zoom.offset.x
+                    translationY = zoom.offset.y
+                }
+            },
+        ) {
+            AsyncImage(
+                model = item.uri,
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                onSuccess = {
+                    val size = it.painter.intrinsicSize
+                    if (size.width > 0f && size.height > 0f) loadedRatio = size.width / size.height
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+            // Ekran boyutunda açılan resim büyüyünce bulanıklaşır: yalnızca yakınlaştırınca keskini
+            // üstüne açılır. Bellek önbelleğine girmez, yoksa komşu resimleri oradan atar.
+            if (zoom != null && zoom.zoomed) {
+                val context = LocalContext.current
+                val sharp = remember(item.id) {
+                    ImageRequest.Builder(context)
+                        .data(item.uri)
+                        .size(PHOTO_SHARP_PX)
+                        .memoryCachePolicy(CachePolicy.DISABLED)
+                        .crossfade(false)
+                        .build()
+                }
+                AsyncImage(
+                    model = sharp,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }

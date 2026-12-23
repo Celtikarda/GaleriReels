@@ -427,7 +427,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         if (recent.isEmpty()) return
         source = recent
         items = listOf(first) + recent.filter { it.id != first.id }
-        openAlbum = Album(Album.RECENT, str(R.string.recent), recent.size, first)
+        openAlbum = Album(Album.RECENT, str(if (stats.mediaMode == MediaMode.PHOTOS) R.string.recent_photos else R.string.recent), recent.size, first)
     }
 
     // --- Makara ana ekranı
@@ -470,7 +470,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         if (list.isEmpty()) return
         source = list
         items = listOf(first) + list.filter { it.id != first.id }
-        openAlbum = Album(Album.MOST_WATCHED, str(R.string.most_watched), list.size, first)
+        openAlbum = Album(Album.MOST_WATCHED, str(if (stats.mediaMode == MediaMode.PHOTOS) R.string.most_watched_photos else R.string.most_watched), list.size, first)
     }
 
     /** Sevdiklerim: en çok beğenilenler */
@@ -533,6 +533,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         newLikes = stats.monthLikedCount(month),
         lastViewedAtOf = { stats.stat(it).lastViewedAt },
         albumNameOf = ::albumNameOf,
+        mode = stats.mediaMode,
     )
 
     // --- Yıl özeti

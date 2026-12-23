@@ -126,7 +126,7 @@ fun AlbumsScreen(
     val folders = tiles.filterNot { it in collections }
     val hiddenCount = vm.hiddenFolders.size
     val revision = vm.stats.historyRevision
-    val currentRecap = remember(revision, vm.videoCount) { vm.monthlyRecap() }
+    val currentRecap = remember(revision, vm.videoCount, mode) { vm.monthlyRecap() }
     val recapYear = remember { recapYearFor(LocalDate.now()) }
     val yearRecap = remember(recapYear, revision, vm.videoCount, mode) { recapYear?.let(vm::yearRecap) }
     val memories = remember(vm.videoCount, mode) { vm.memories() }
@@ -220,7 +220,7 @@ fun AlbumsScreen(
             if (recent.isNotEmpty()) {
                 item(span = full) {
                     Column {
-                        SectionTitle(str(R.string.recent))
+                        SectionTitle(str(if (mode == MediaMode.PHOTOS) R.string.recent_photos else R.string.recent))
                         Spacer(Modifier.height(8.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(recent, key = { it.id }) { video ->
@@ -238,9 +238,7 @@ fun AlbumsScreen(
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (showMonth) {
                             ThisMonthTile(
-                                watchTimeMs = currentRecap.watchTimeMs,
-                                videoCount = currentRecap.uniqueVideos,
-                                mode = mode,
+                                recap = currentRecap,
                                 onClick = onOpenRecap,
                                 modifier = Modifier.weight(2f).fillMaxHeight(),
                             )
@@ -296,8 +294,8 @@ fun AlbumsScreen(
             if (mosaic.isNotEmpty()) {
                 item(span = full) {
                     Column {
-                        SectionTitle(str(R.string.most_watched))
-                        Text(str(R.string.most_watched_hint), style = MakaraType.BodySmall, color = Makara.Muted)
+                        SectionTitle(str(if (mode == MediaMode.PHOTOS) R.string.most_watched_photos else R.string.most_watched))
+                        Text(str(if (mode == MediaMode.PHOTOS) R.string.most_watched_hint_photos else R.string.most_watched_hint), style = MakaraType.BodySmall, color = Makara.Muted)
                         Spacer(Modifier.height(8.dp))
                         MostWatchedMosaic(mosaic, onItem = vm::openMostWatched)
                     }

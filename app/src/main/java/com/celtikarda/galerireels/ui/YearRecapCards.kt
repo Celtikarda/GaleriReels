@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,7 +51,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
 import coil3.compose.AsyncImage
 import com.celtikarda.galerireels.DecoderCheck
@@ -228,13 +229,20 @@ internal fun MonthsCard(recap: YearRecap) {
 @Composable
 internal fun TopCard(recap: YearRecap, paused: Boolean, onHold: (Boolean) -> Unit, onOpen: (VideoItem) -> Unit) {
     val first = recap.top.first()
-    Box(Modifier.fillMaxSize()) {
-        TopBackdrop(first.video, paused)
+    Column(Modifier.fillMaxSize()) {
+        // Video yazının üstünde kalan alana sığar: arkada tam ekran dönerken ortası yazının altında kalıyordu
+        TopVideo(
+            first.video,
+            paused,
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(top = 58.dp),
+        )
         Column(
             Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .background(Makara.Black.copy(alpha = 0.94f))
                 .navigationBarsPadding()
                 .padding(start = 32.dp, end = 32.dp, top = 26.dp, bottom = 32.dp)
         ) {
@@ -297,66 +305,63 @@ internal fun TopCard(recap: YearRecap, paused: Boolean, onHold: (Boolean) -> Uni
     }
 }
 
-/** En çok izlenen video tam ekran ve sessiz döner; ExoPlayer açamıyorsa küçük resmi yavaşça yakınlaşır */
+/** En çok izlenen video kırpılmadan ve sessiz döner; ExoPlayer açamıyorsa küçük resmi yavaşça büyür */
 @Composable
-private fun TopBackdrop(video: VideoItem, paused: Boolean) {
+private fun TopVideo(video: VideoItem, paused: Boolean, modifier: Modifier = Modifier) {
     val canPlay = !video.isPhoto && DecoderCheck.decision(video.id) != true
-    if (canPlay) {
-        val context = LocalContext.current
-        var started by remember(video.id) { mutableStateOf(false) }
-        val player = remember(video.id) {
-            ExoPlayer.Builder(context).build().apply {
-                addListener(object : Player.Listener {
-                    override fun onRenderedFirstFrame() { started = true }
-                })
-                volume = 0f
-                repeatMode = Player.REPEAT_MODE_ONE
-                setMediaItem(MediaItem.fromUri(video.uri))
-                prepare()
+    Box(modifier, contentAlignment = Alignment.Center) {
+        if (canPlay) {
+            val context = LocalContext.current
+            var started by remember(video.id) { mutableStateOf(false) }
+            // Galerideki boyut eksik ya da dönüklüğü yanlış olabilir: asıl oranı oynatıcı söyler
+            var ratio by remember(video.id) { mutableFloatStateOf(video.aspectRatio) }
+            val player = remember(video.id) {
+                ExoPlayer.Builder(context).build().apply {
+                    addListener(object : Player.Listener {
+                        override fun onVideoSizeChanged(videoSize: VideoSize) {
+                            if (videoSize.width > 0 && videoSize.height > 0) {
+                                ratio = videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height
+                            }
+                        }
+
+                        override fun onRenderedFirstFrame() { started = true }
+                    })
+                    volume = 0f
+                    repeatMode = Player.REPEAT_MODE_ONE
+                    setMediaItem(MediaItem.fromUri(video.uri))
+                    prepare()
+                }
             }
-        }
-        DisposableEffect(player) { onDispose { player.release() } }
-        LaunchedEffect(paused) { player.playWhenReady = !paused }
-        val ratio = video.aspectRatio
-        Box(Modifier.fillMaxSize().background(Makara.SurfaceHigh), contentAlignment = Alignment.Center) {
+            DisposableEffect(player) { onDispose { player.release() } }
+            LaunchedEffect(paused) { player.playWhenReady = !paused }
             // TextureView her kareyi pencereye yeniden çizdiriyordu, SD685'te karelerin yarısı takılıyordu
             AndroidView(
                 factory = { ctx -> android.view.SurfaceView(ctx).also { player.setVideoSurfaceView(it) } },
                 onRelease = { player.clearVideoSurfaceView(it) },
-                modifier = if (ratio > 0f) Modifier.cover(ratio) else Modifier.fillMaxSize(),
+                modifier = if (ratio > 0f) Modifier.aspectRatio(ratio) else Modifier.fillMaxSize(),
             )
             // Video ilk kareyi verene kadar küçük resim üstte durur
             if (!started) {
                 AsyncImage(
                     model = VideoThumb(video.uri, 1080, allowLarge = true),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().background(Makara.Black),
                 )
             }
+        } else {
+            val zoom = remember(video.id) { Animatable(0.9f) }
+            LaunchedEffect(video.id) { zoom.animateTo(1f, tween(6000, easing = LinearEasing)) }
+            AsyncImage(
+                model = VideoThumb(video.uri, 1080, allowLarge = true),
+                contentDescription = video.name,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { scaleX = zoom.value; scaleY = zoom.value },
+            )
         }
-    } else {
-        val zoom = remember(video.id) { Animatable(1f) }
-        LaunchedEffect(video.id) { zoom.animateTo(1.15f, tween(6000, easing = LinearEasing)) }
-        AsyncImage(
-            model = VideoThumb(video.uri, 1080, allowLarge = true),
-            contentDescription = video.name,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Makara.SurfaceHigh)
-                .graphicsLayer { scaleX = zoom.value; scaleY = zoom.value },
-        )
     }
-}
-
-/** Ekranı taşarak kaplar (center crop): en-boy oranı korunur, fazlası kırpılır */
-private fun Modifier.cover(ratio: Float): Modifier = layout { measurable, constraints ->
-    val w = constraints.maxWidth
-    val h = constraints.maxHeight
-    val (cw, ch) = if (w.toFloat() / h > ratio) w to (w / ratio).roundToInt() else (h * ratio).roundToInt() to h
-    val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(cw, ch))
-    layout(w, h) { placeable.place((w - cw) / 2, (h - ch) / 2) }
 }
 
 // --- 4 · Haftanın günleri

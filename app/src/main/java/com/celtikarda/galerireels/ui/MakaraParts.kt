@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.celtikarda.galerireels.Album
 import com.celtikarda.galerireels.MediaMode
+import com.celtikarda.galerireels.MonthlyRecap
 import com.celtikarda.galerireels.MonthReel
 import com.celtikarda.galerireels.MosaicTile
 import com.celtikarda.galerireels.R
@@ -161,9 +162,10 @@ internal fun ResumeCard(video: VideoItem, positionMs: Long, onClick: () -> Unit,
     }
 }
 
-/** Kehribar "Bu ay" kutusu: izleme süresi + video sayısı; dokununca Aylık özet */
+/** Kehribar "Bu ay" kutusu: izleme süresi + video sayısı, fotoğraflarda adet + görüntülenme; dokununca Aylık özet */
 @Composable
-internal fun ThisMonthTile(watchTimeMs: Long, videoCount: Int, mode: MediaMode, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ThisMonthTile(recap: MonthlyRecap, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val count = recap.mode.count(recap.uniqueVideos)
     Column(
         modifier
             .clip(MakaraShape.Default)
@@ -173,8 +175,8 @@ internal fun ThisMonthTile(watchTimeMs: Long, videoCount: Int, mode: MediaMode, 
     ) {
         Text(str(R.string.this_month), style = MakaraType.Overline, color = Makara.OnAmber)
         Spacer(Modifier.height(4.dp))
-        Text(formatWatchTime(watchTimeMs).upper(), style = MakaraType.Display, color = Makara.OnAmber, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(mode.count(videoCount), style = MakaraType.BodySmall, color = Makara.OnAmber)
+        Text((if (recap.showsTime) formatWatchTime(recap.watchTimeMs) else count).upper(), style = MakaraType.Display, color = Makara.OnAmber, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(if (recap.showsTime) count else recap.viewsText(recap.totalViews), style = MakaraType.BodySmall, color = Makara.OnAmber)
     }
 }
 

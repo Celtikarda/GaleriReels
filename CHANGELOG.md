@@ -2,6 +2,13 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.4.3 (23 Aralık 2026)
+
+- Fotoğraflar iki parmakla yakınlaşıyor. Bırakınca öyle kalıyor, parmağınla gezebiliyorsun; geri tuşu fotoğrafı eski boyuna döndürüyor.
+- Fotoğraf modunda "Bu ay" kutusu ve aylık özet artık süre yerine kaç fotoğrafa kaç kez baktığını gösteriyor.
+- "Hepsi" modunda izleme süresine fotoğraf başına 5 saniye ekleniyordu, kalktı. Süren biraz düşmüş görünebilir.
+- Yıl özetindeki "En çok izlediğin" kartında video artık yazının arkasında kalmıyor, üstünde kırpılmadan oynuyor.
+
 ## 2.4.2 (21 Aralık 2026)
 
 - Yıl özeti artık ana sayfada da duruyor (20 Aralık - 15 Ocak arası). Önceden sadece Sen sekmesindeydi, çoğu kişi görmüyordu.

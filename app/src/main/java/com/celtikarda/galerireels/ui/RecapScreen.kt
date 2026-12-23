@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.celtikarda.galerireels.GalleryViewModel
+import com.celtikarda.galerireels.MediaMode
 import com.celtikarda.galerireels.MonthlyRecap
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.RankedAlbum
@@ -68,7 +69,7 @@ fun RecapScreen(vm: GalleryViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val months = remember(vm.stats.historyRevision) { vm.availableMonths() }
     var selectedMonth by remember(months) { mutableStateOf(months.firstOrNull() ?: YearMonth.now()) }
-    val recap = remember(selectedMonth, vm.stats.historyRevision, vm.videoCount, vm.stats.totalLikes) {
+    val recap = remember(selectedMonth, vm.stats.historyRevision, vm.videoCount, vm.stats.totalLikes, vm.stats.mediaMode) {
         vm.monthlyRecap(selectedMonth)
     }
     var sharing by remember { mutableStateOf(false) }
@@ -215,7 +216,7 @@ private fun RecapCard(
         if (!recap.hasActivity) {
             Spacer(Modifier.height(20.dp))
             Text(
-                str(R.string.recap_empty),
+                str(if (recap.mode == MediaMode.PHOTOS) R.string.recap_empty_photos else R.string.recap_empty),
                 color = Color.White.copy(alpha = 0.75f),
                 fontSize = 15.sp,
             )
@@ -226,37 +227,10 @@ private fun RecapCard(
         Spacer(Modifier.height(16.dp))
 
         // 2x2 istatistik kutuları
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            StatBox(
-                label = str(R.string.recap_total_views),
-                value = plural(R.plurals.n_times, recap.totalViews, formatCount(recap.totalViews)),
-                modifier = Modifier.weight(1f),
-            )
-            StatBox(
-                label = str(R.string.recap_watch_time),
-                value = formatWatchTime(recap.watchTimeMs),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            StatBox(
-                label = str(R.string.recap_unique),
-                value = plural(R.plurals.n_videos, recap.uniqueVideos, formatCount(recap.uniqueVideos)),
-                modifier = Modifier.weight(1f),
-            )
-            if (recap.cleanedBytes > 0) {
-                StatBox(
-                    label = str(R.string.recap_freed),
-                    value = formatSize(recap.cleanedBytes),
-                    modifier = Modifier.weight(1f),
-                )
-            } else {
-                StatBox(
-                    label = str(R.string.recap_active_days),
-                    value = plural(R.plurals.n_days, recap.activeDays, recap.activeDays),
-                    modifier = Modifier.weight(1f),
-                )
+        recap.stats().chunked(2).forEachIndexed { row, pair ->
+            if (row > 0) Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                pair.forEach { (label, value) -> StatBox(label = label, value = value, modifier = Modifier.weight(1f)) }
             }
         }
 
@@ -269,13 +243,13 @@ private fun RecapCard(
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(8.dp))
-            TopAlbumRow(album)
+            TopAlbumRow(album, recap)
         }
 
         if (recap.topVideos.isNotEmpty()) {
             Spacer(Modifier.height(20.dp))
             Text(
-                str(R.string.recap_top_videos),
+                recap.topTitle,
                 color = Color.White.copy(alpha = 0.7f),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -326,7 +300,7 @@ private fun StatBox(label: String, value: String, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun TopAlbumRow(album: RankedAlbum) {
+private fun TopAlbumRow(album: RankedAlbum, recap: MonthlyRecap) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -356,7 +330,7 @@ private fun TopAlbumRow(album: RankedAlbum) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                plural(R.plurals.n_views, album.views, formatCount(album.views)) + " · " + plural(R.plurals.n_unique_videos, album.watchedVideos, formatCount(album.watchedVideos)),
+                recap.viewsText(album.views) + " · " + recap.uniqueText(album.watchedVideos),
                 color = Color.White.copy(alpha = 0.7f),
                 fontSize = 13.sp,
             )

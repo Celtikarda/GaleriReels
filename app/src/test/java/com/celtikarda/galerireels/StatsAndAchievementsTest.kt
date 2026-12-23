@@ -213,6 +213,44 @@ class StatsAndAchievementsTest {
         assertEquals(60_000L, recap.watchTimeMs)
     }
 
+    private fun photoRecap(mode: MediaMode, vararg items: VideoItem) = buildMonthlyRecap(
+        month = YearMonth.of(2026, 12),
+        allVideos = items.toList(),
+        folders = emptyList(),
+        viewsByKey = items.associate { it.key to 3 },
+        activeDays = 2,
+        cleanedBytes = 0L,
+        newLikes = 1,
+        lastViewedAtOf = { 1000L },
+        albumNameOf = { "Camera" },
+        mode = mode,
+    )
+
+    @Test
+    fun `fotograf ozetinde sure gosterilmez`() {
+        TestStrings.use("tr")
+        val p1 = sampleVideo(1L, "a.jpg", durationMs = 0L, albumId = "cam", albumName = "Camera").copy(isPhoto = true)
+        val p2 = sampleVideo(2L, "b.jpg", durationMs = 0L, albumId = "cam", albumName = "Camera").copy(isPhoto = true)
+        val recap = photoRecap(MediaMode.PHOTOS, p1, p2)
+        assertEquals(0L, recap.watchTimeMs)
+        assertFalse(recap.showsTime)
+        assertEquals("6 görüntülenme", recap.viewsText(recap.totalViews))
+        assertEquals(
+            listOf("6 kez", "2 fotoğraf", "2 gün", "1 beğeni"),
+            recap.stats().map { it.second },
+        )
+    }
+
+    @Test
+    fun `hepsi modunda sure yalnizca videolardan gelir`() {
+        val photo = sampleVideo(1L, "a.jpg", durationMs = 0L, albumId = "cam", albumName = "Camera").copy(isPhoto = true)
+        val video = sampleVideo(2L, "b.mp4", durationMs = 30_000L, albumId = "cam", albumName = "Camera")
+        val both = photoRecap(MediaMode.ALL, photo, video)
+        assertEquals(90_000L, both.watchTimeMs)
+        assertTrue(both.showsTime)
+        assertFalse(photoRecap(MediaMode.ALL, photo).showsTime)
+    }
+
     @Test
     fun `basarimlar kosullar saglaninca acilir`() {
         val input = AchievementInput(

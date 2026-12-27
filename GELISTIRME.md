@@ -138,6 +138,8 @@ Commit e-postası: hesap e-postayı gizli tutuyor, repoda `user.email` GitHub'ı
   gönderir; bu "kullanıcı durdurdu" sayılırsa dönünce video oynamaz (`ReelsPlayback.onPlayWhenReadyChanged`).
 - **Emülatörde `input swipe`:** hareket ekranın yarısından kısaysa sayfa geri döner (yavaş emülatörde hız
   ölçülemiyor). Sonraki videoya geçmek için en az 1600 piksel kaydırın.
+- **VLC açılırken gelen `pause()` yok sayılır.** Yüzey beklenirken ya da "Opening" durumunda duraklatılan
+  video sonradan kendiliğinden oynar; bu yüzden istenen durum `VlcEngine.wanted` içinde tutulur.
 - **VLC yazı tipi taraması:** VLC altyazı için telefondaki bütün yazı tiplerini tarıyor (vivo'da
   342 dosya); önbellek yokken yarım dakika sürüyor ve video açılmıyordu. `--no-spu
   --text-renderer=none` ile kapalı; açmayın.

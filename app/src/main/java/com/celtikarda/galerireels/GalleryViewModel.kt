@@ -197,18 +197,21 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     /** Klasörü ana ekrandan, Tüm videolar'dan, Tarihte bugün'den ve Temizlik'ten gizler */
     fun hideAlbum(albumId: String) {
         stats.hideAlbum(albumId)
+        refreshDaily()
         scanDuplicates()
     }
 
     /** Gizlenen klasörü tekrar görünür yapar */
     fun unhideAlbum(albumId: String) {
         stats.unhideAlbum(albumId)
+        refreshDaily()
         scanDuplicates()
     }
 
     /** Tüm gizlenen klasörleri tekrar görünür yapar */
     fun unhideAllAlbums() {
         stats.unhideAllAlbums()
+        refreshDaily()
         scanDuplicates()
     }
 
@@ -242,6 +245,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             folders = buildFolders(all)
             favoriteIds = (allVideos + allPhotos).filter { it.favorite }.mapTo(HashSet()) { it.id }
             refreshDaily()
+            startFirstRun() // ilk açılışta galeri boştuysa
             scanDuplicates()
         }
     }
@@ -433,6 +437,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         blurryPhotos = blurryPhotos.filter { it.id !in ids }
         folders = buildFolders(all)
         cleanupMarked = emptyList()
+        refreshDaily()
         checkAchievements()
     }
 
@@ -675,12 +680,11 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Koşulu sağlanıp henüz açılmamış başarımları açar.
-     * Kullanıcı ilk açılıştaki klasör seçme ekranını geçmeden çalışmaz; böylece uygulama sıfırdan
-     * kurulduğunda eski kayıt klasörü seçilmeden önce başarım bildirimi çıkmaz.
+     * Önceki kurulumdan kalma yedek varsa klasör sorusu geçilmeden çalışmaz (bkz. [achievementsReady]).
      * [silent] true ise (ör. klasör geri yüklendiğinde) başarım kaydedilir ama üstte kutlama gösterilmez.
      */
     fun checkAchievements(silent: Boolean = false) {
-        if (!loaded || !setupCompleted) return
+        if (!loaded || !achievementsReady(setupCompleted, oldBackup)) return
         val input = achievementInput()
         val fresh = achievements.filter { it.id !in stats.unlocked && it.isUnlocked(input) }
         if (fresh.isEmpty()) return

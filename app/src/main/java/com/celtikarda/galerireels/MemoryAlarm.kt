@@ -105,7 +105,7 @@ object MemoryAlarm {
             saved != null && buildYearRecap(year, visible, saved.days, saved.cleaned, saved.activeDays, 0).showable
         }
         val away = daysAway(saved?.activeDays.orEmpty(), today)
-        val notice = eveningNotice(recap = recapYear != null, memories = memories.size, gallery = visible.size, daysAway = away)
+        val notice = eveningNotice(recap = recapYear != null, memories = memories.size, gallery = dailyPool(visible).size, daysAway = away)
         Log.i(TAG, "kontrol: ${memories.size} anı, özet=$recapYear, $away gündür girilmedi: $notice")
         if (notice == null) return
 

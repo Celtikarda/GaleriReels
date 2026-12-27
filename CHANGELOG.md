@@ -8,12 +8,12 @@ Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtik
 - Bugünün makarası: ana sayfadaki BUGÜN düğmesi artık her gün dolu. Varsa geçmiş yıllarda bu hafta çektiklerin, yanına da senin için seçilenlerle 10 kare. Ertesi gün değişir.
 - Akşam bildirimi: anı yoksa ve birkaç gündür girmediysen o günün makarasını hatırlatır. O gün uygulamaya girdiysen gelmez, uzun süre girmezsen kendiliğinden susar. Ayarlardan kapatılabilir.
 - İlk kez açanlar artık soru ekranları yerine doğrudan ilk videoyu görüyor. Klasör sorusu ilk beğeniden sonra geliyor, eski yedeği olanlara ise en başta.
-- Büyük videolarda (VLC ile oynayanlar) telefonda çalan müzik susmuyor, videoyla aynı anda çalıyordu. Düzeldi.
+- Büyük videolarda (VLC ile oynayanlar) telefonda çalan müzik susmuyor, videoyla aynı anda çalıyordu; telefon görüşmesi sırasında da oynuyordu. Düzeldi.
 - Başka bir uygulama müzik açınca video duruyordu ama devam ettirmek için iki kez dokunmak gerekiyordu. Düzeldi.
 - Temizlik, dosya boyutu aynı olan iki farklı fotoğrafı kopya sayabiliyordu. Düzeldi.
 - 1-3 Ocak'ta birkaç günlük videolar "1 yıl önce" görünüyordu. Düzeldi.
 - Uygulama açıkken çekilen ya da inen video, uygulama kapatılana kadar görünmüyordu. Düzeldi.
-- Çekim tarihi olmayan WhatsApp videolarının günü artık dosya adından okunuyor.
+- Çekim tarihi olmayan WhatsApp videolarının günü artık dosya adından okunuyor; o gün gelenlerin saati de korunuyor.
 - Aramada, özetlerde, Listeler'de ve Sen'de video açıp dönünce sayfa sıfırlanıyordu. Düzeldi.
 - Ana sayfadaki bir şeritte ortadaki videoya dokunup kaydırınca başa dönüyordu, artık yanındakine geçiyor.
 - Anı bildirimi fotoğraf modunda da videoları sayıyordu. Düzeldi.

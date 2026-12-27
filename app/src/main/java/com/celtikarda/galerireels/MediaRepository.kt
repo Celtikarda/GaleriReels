@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -18,11 +19,13 @@ private val WHATSAPP_NAME = Regex("""^(?:VID|IMG)-(\d{8})-WA(\d+)""")
 /**
  * WhatsApp dosyalarında çekim tarihi olmaz, geldiği gün adında yazar ("VID-20211224-WA0003.mp4").
  * Galerinin "eklenme tarihi" telefon değişince hepsinde taşındıkları gün olur; "Tarihte bugün",
- * aylar ve yıllar yanlış çıkardı. Aynı günün dosyaları sıra numarasıyla dizilir.
+ * aylar ve yıllar yanlış çıkardı. Aynı günün dosyaları sıra numarasıyla dizilir. Adındaki gün [addedMs]
+ * ile aynıysa dosya o gün gelmiştir: gerçek geliş saati korunur.
  */
-internal fun whatsAppDate(name: String, zone: ZoneId = ZoneId.systemDefault()): Long? {
+internal fun whatsAppDate(name: String, addedMs: Long, zone: ZoneId = ZoneId.systemDefault()): Long? {
     val (day, number) = WHATSAPP_NAME.find(name)?.destructured ?: return null
     val date = runCatching { LocalDate.parse(day, DateTimeFormatter.BASIC_ISO_DATE) }.getOrNull() ?: return null
+    if (Instant.ofEpochMilli(addedMs).atZone(zone).toLocalDate() == date) return addedMs
     return date.atTime(12, 0).atZone(zone).toInstant().toEpochMilli() + (number.toLongOrNull() ?: 0L).coerceAtMost(9_999L) * 1000
 }
 
@@ -108,7 +111,7 @@ object MediaRepository {
                     sizeBytes = size,
                     favorite = favoriteCol >= 0 && c.getInt(favoriteCol) == 1,
                     uri = ContentUris.withAppendedId(collection, id),
-                    dateMillis = if (taken > 0) taken else whatsAppDate(name) ?: (c.getLong(addedCol) * 1000),
+                    dateMillis = if (taken > 0) taken else c.getLong(addedCol).let { added -> whatsAppDate(name, added * 1000) ?: (added * 1000) },
                     durationMs = if (durationCol >= 0 && !c.isNull(durationCol)) c.getLong(durationCol) else 0L,
                     albumId = c.getString(bucketIdCol) ?: path,
                     albumName = c.getString(bucketNameCol),

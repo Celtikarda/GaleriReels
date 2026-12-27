@@ -11,7 +11,7 @@ import java.time.ZoneOffset
 class MediaDateTest {
 
     private fun day(name: String): LocalDate? =
-        whatsAppDate(name, ZoneOffset.UTC)?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+        whatsAppDate(name, addedMs = 0L, ZoneOffset.UTC)?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
 
     @Test
     fun readsTheDayFromWhatsAppNames() {
@@ -23,6 +23,19 @@ class MediaDateTest {
     fun leavesOtherNamesAlone() {
         assertNull(day("VID_20211224_101010.mp4"))
         assertNull(day("tatil.mp4"))
+    }
+
+    @Test
+    fun keepsTheRealArrivalTimeOnTheSameDay() {
+        val arrived = Instant.parse("2026-12-27T20:15:00Z").toEpochMilli()
+        assertEquals(arrived, whatsAppDate("VID-20261227-WA0003.mp4", arrived, ZoneOffset.UTC))
+    }
+
+    @Test
+    fun usesTheNameWhenTheFileWasMovedLater() {
+        val moved = Instant.parse("2026-12-27T20:15:00Z").toEpochMilli()
+        val date = Instant.ofEpochMilli(whatsAppDate("VID-20211224-WA0003.mp4", moved, ZoneOffset.UTC)!!)
+        assertEquals(LocalDate.of(2021, 12, 24), date.atZone(ZoneOffset.UTC).toLocalDate())
     }
 
     @Test

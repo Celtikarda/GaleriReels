@@ -72,6 +72,8 @@ internal fun BoxScope.PlayerHints(
     val swiped = item != null && item.id != firstId
     val hint = remember(item?.id) { item?.let { pick(it, swiped) } }
     var showing by remember(item?.id) { mutableStateOf(false) }
+    // Yapılan ya da sönen ipucu bu videoda geri gelmez (menü açılıp kapanınca, basılı tutma bitince)
+    var over by remember(item?.id) { mutableStateOf(false) }
     val finished = hint != null && item != null && done(hint, item)
     LaunchedEffect(item?.id, allowed, finished) {
         if (swiped) onSeen(PlayerHint.SWIPE)
@@ -79,14 +81,16 @@ internal fun BoxScope.PlayerHints(
         if (finished) {
             onSeen(hint)
             showing = false
+            over = true
         }
-        if (finished || !allowed) return@LaunchedEffect
+        if (over || !allowed) return@LaunchedEffect
         delay(HINT_WAIT_MS)
         showing = true
         delay(HINT_READ_MS)
         onSeen(hint)
         delay(HINT_REST_MS)
         showing = false
+        over = true
     }
     // Kapanırken de çizilsin diye son ipucu tutulur
     var last by remember { mutableStateOf(hint) }

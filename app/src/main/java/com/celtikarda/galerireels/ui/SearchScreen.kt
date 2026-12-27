@@ -85,8 +85,14 @@ fun SearchScreen(vm: GalleryViewModel, onBack: () -> Unit) {
 
     // İlk açılışta yazmaya hazır; Reels'ten dönünce (yazı varken) klavye açılmaz
     LaunchedEffect(Unit) { if (query.isEmpty()) focus.requestFocus() }
-    // Sıra ya da arama değişince listenin başına dön
-    LaunchedEffect(query, order) { gridState.scrollToItem(0) }
+    // Sıra ya da arama değişince listenin başına dön; Reels'ten dönünce kalınan yerde dur
+    val shown = "$order|$query"
+    var scrolledFor by rememberSaveable { mutableStateOf(shown) }
+    LaunchedEffect(shown) {
+        if (scrolledFor == shown) return@LaunchedEffect
+        scrolledFor = shown
+        gridState.scrollToItem(0)
+    }
 
     Column(
         Modifier

@@ -47,6 +47,8 @@ class VlcEngine private constructor(
     private var attachedView: SurfaceView? = null
     private var hasMedia = false
     private var pendingStart = false
+    /** Son istek oynatmaktı; yüzey beklenirken duraklatılan video yüzey gelince kendiliğinden başlamasın */
+    @Volatile private var wanted = false
     /** Video açıkken yüzey gitti (uygulamadan çıkıldı); dönünce görüntü [restoreVideo] ile açılır */
     private var viewLost = false
     /**
@@ -61,7 +63,8 @@ class VlcEngine private constructor(
         val volume = targetVolume()
         onControl {
             if (gen == controlGeneration) {
-                player.pause()
+                // Kare çizilirken oynat istendiyse durdurma, yalnızca sesini aç
+                if (!wanted) player.pause()
                 player.volume = volume
             }
         }
@@ -188,6 +191,8 @@ class VlcEngine private constructor(
                 }
                 MediaPlayer.Event.Playing -> {
                     playingSeen = true
+                    // VLC açılırken gelen duraklatmayı yok sayar; oynamaya başlayınca yeniden istenir
+                    if (!wanted && !restoringPaused) pause()
                     applyVolume()
                     applyNormalize()
                     // Ses izinin başladığı yakalanamazsa (bkz. [playbackCallback]) en geç burada açılır
@@ -242,6 +247,7 @@ class VlcEngine private constructor(
         this.onError = onError
         this.onViewLost = onViewLost
         hasMedia = true
+        wanted = true
         viewLost = false
         cancelPausedRestore()
         // Dengeleme açıksa ses izi başlayana kadar sessiz (bkz. [normalizerPending])
@@ -277,7 +283,7 @@ class VlcEngine private constructor(
             controlGeneration = gen
             // Bundan sonra gelen olaylar bu videoya ait
             main.post { if (gen == generation) readyGeneration = gen }
-            if (startNow) player.play()
+            if (startNow && wanted) player.play()
         }
         if (debug) {
             main.removeCallbacks(statsLogger)
@@ -338,7 +344,7 @@ class VlcEngine private constructor(
     private fun start() {
         pendingStart = false
         val gen = generation
-        onControl { if (gen == controlGeneration) player.play() }
+        onControl { if (gen == controlGeneration && wanted) player.play() }
     }
 
     /** [onStopped] VLC görüntü yüzeyini bıraktıktan sonra ana iş parçacığında çağrılır */
@@ -369,6 +375,7 @@ class VlcEngine private constructor(
     }
 
     fun pause() {
+        wanted = false
         val wasRestoring = restoringPaused
         cancelPausedRestore()
         val gen = generation
@@ -382,6 +389,7 @@ class VlcEngine private constructor(
     }
 
     fun resume() {
+        wanted = true
         if (!hasMedia || pendingStart) return
         // Durduğu kare çizilirken oynat'a basıldı: yeniden duraklatma, sesi aç
         if (restoringPaused) {

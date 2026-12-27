@@ -16,5 +16,11 @@ fun nextHint(seen: Set<PlayerHint>, isPhoto: Boolean, speedOnRight: Boolean): Pl
 /** Sorulmadan başlanan içerik türü; ana ekrandaki seçiciden değişir */
 fun startMode(videos: Int, photos: Int): MediaMode = if (videos == 0 && photos > 0) MediaMode.PHOTOS else MediaMode.VIDEOS
 
+/**
+ * Başarımlara bakılabilir mi: eski yedek varsa önce o sorulur, yoksa yeniden kuran kullanıcıya eskiden
+ * kazandıkları baştan kutlanırdı. Yeni kullanıcı klasör sorusunu beklemez.
+ */
+fun achievementsReady(setupCompleted: Boolean, oldBackup: Boolean): Boolean = setupCompleted || !oldBackup
+
 /** Kayıp olsa üzülecek kadar şey birikti mi: yedek klasörü bundan önce sorulmaz */
 fun worthBackingUp(likes: Int, watched: Int): Boolean = likes > 0 || watched >= 10

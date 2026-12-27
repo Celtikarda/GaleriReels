@@ -71,6 +71,29 @@ class DailyReelTest {
     }
 
     @Test
+    fun deletedOrHiddenPicksAreReplacedTheSameDay() {
+        val morning = pick()
+        val gone = morning.keys.take(7).toSet()
+        val later = pick(visible = gallery.filter { it.key !in gone }, previous = morning, seed = 2)
+        assertEquals(morning.keys.drop(7), later.keys.take(3))
+        assertEquals(10, later.keys.toSet().size)
+        assertTrue(later.keys.none { it in gone })
+    }
+
+    @Test
+    fun onlyLongVideosMakeNoReel() {
+        val long = (1L..25L).map { item(it, durationMs = 10 * 60_000L) }
+        assertEquals(0, dailyPool(long).size)
+        assertEquals(30, dailyPool(long + (31L..60L).map { item(it) }).size)
+    }
+
+    @Test
+    fun fewShortVideosAmongLongOnesAreNotRepeatedEveryDay() {
+        val mixed = (1L..25L).map { item(it, durationMs = 10 * 60_000L) } + (31L..33L).map { item(it) }
+        assertEquals(emptyList<VideoItem>(), dailyReel(emptyList(), mixed, pick(visible = mixed)))
+    }
+
+    @Test
     fun memoriesComeFirstAndTheRestIsFilledToTen() {
         val memories = listOf(gallery[30], gallery[31])
         val reel = dailyReel(memories, gallery, pick())

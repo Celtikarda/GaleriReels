@@ -57,4 +57,15 @@ class FirstRunTest {
         assertFalse(initialTutorialSeen(stored = false, mediaModeAsked = true))
         assertTrue(initialTutorialSeen(stored = true, mediaModeAsked = false))
     }
+
+    @Test
+    fun achievementsAreCelebratedBeforeTheFolderQuestion() {
+        assertTrue(achievementsReady(setupCompleted = false, oldBackup = false))
+        assertTrue(achievementsReady(setupCompleted = true, oldBackup = true))
+    }
+
+    @Test
+    fun achievementsWaitForAnOldBackup() {
+        assertFalse(achievementsReady(setupCompleted = false, oldBackup = true))
+    }
 }

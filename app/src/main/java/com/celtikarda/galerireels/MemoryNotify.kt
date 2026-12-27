@@ -50,7 +50,7 @@ fun daysAway(activeDays: Set<String>, today: LocalDate): Int? =
 
 /**
  * Bu akşam atılacak bildirim. Bugün girildiyse yalnızca yılda bir gelen özet bildirimi atılır.
- * [gallery] görünen öğe sayısı: küçük galeride günlük makara doldurulmaz.
+ * [gallery] makaraya girebilecek öğe sayısı ([dailyPool]): küçük galeride günlük makara doldurulmaz.
  */
 fun eveningNotice(recap: Boolean, memories: Int, gallery: Int, daysAway: Int?): Notice? = when {
     recap -> Notice.RECAP

@@ -88,11 +88,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.celtikarda.galerireels.Album
 import com.celtikarda.galerireels.BackgroundPlayService
+import com.celtikarda.galerireels.EdgeHoldAction
 import com.celtikarda.galerireels.GalleryViewModel
 import com.celtikarda.galerireels.MediaActions
+import com.celtikarda.galerireels.PlayerHint
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.ReelsPlayback
 import com.celtikarda.galerireels.VideoItem
+import com.celtikarda.galerireels.nextHint
 import com.celtikarda.galerireels.saveFrameAsPhoto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -139,6 +142,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     /** %100 durağında biriken kaydırma (yükseltmeye geçmek için biraz daha itmek gerekir) */
     var boostDetent by remember { mutableFloatStateOf(0f) }
     val screenHaptic = LocalHapticFeedback.current
+    val teaching = remember { !vm.stats.tutorialSeen }
     /** Menüden seçilen oynatma hızı (uzun basılı tutunca geçici olarak 2x) */
     var speed by rememberSaveable { mutableFloatStateOf(1f) }
     var fastForward by remember { mutableStateOf(false) }
@@ -423,6 +427,13 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 playback.setPaused(true)
             },
         )
+    }
+
+    SideEffect {
+        playback.onInterrupted = {
+            userPaused = true
+            if (inBackground && vm.stats.backgroundPlay) updateBackgroundNotification()
+        }
     }
 
     LaunchedEffect(current?.id, inBackground) {
@@ -1048,6 +1059,24 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     color = if (fastForward || rewind) Makara.Amber else Makara.Cream,
                 )
             }
+        }
+
+        // İlk açılışta hareketleri öğreten ipuçları; bu oturumda biterse de ekrandaki sönerek kaybolur
+        if (teaching) {
+            PlayerHints(
+                item = current,
+                allowed = !deleting && !inPip && !locked && !hideUi && !menuOpen && !clearView && !photoZoom.zoomed && !inBackground,
+                scrolling = { pagerState.isScrollInProgress },
+                pick = { item, swiped -> nextHint(if (swiped) vm.stats.hintsSeen + PlayerHint.SWIPE else vm.stats.hintsSeen, item.isPhoto, vm.stats.rightHoldAction == EdgeHoldAction.FAST_FORWARD) },
+                done = { hint, item ->
+                    when (hint) {
+                        PlayerHint.SWIPE -> false // kaydırınca video değişir, ipucu onunla gider
+                        PlayerHint.LIKE -> vm.isLikedNow(item)
+                        PlayerHint.SPEED -> fastForward
+                    }
+                },
+                onSeen = vm.stats::markHintSeen,
+            )
         }
 
         menuItem?.let { item ->

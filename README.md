@@ -44,7 +44,8 @@ kurulmazsa diğerini indir.
 - Her ay en çok izlediklerinin özeti çıkar, istersen hikâye olarak paylaşırsın.
 - Klasör gizleme (istersen PIN ya da parmak iziyle), kırpma, uyku zamanlayıcısı, küçük pencere.
 - Telefonun açamadığı büyük videolar VLC ile oynatılır.
-- İlk açılışta hareketleri anlatan kısa bir tanıtım çıkar.
+- Her gün yeni bir makara: 10 kısa kare, geçmiş yıllarda bugün çektiklerin başta.
+- İlk açılışta doğrudan ilk video oynar, hareketler ilk üç videoda birer ipucuyla anlatılır.
 - Türkçe ve İngilizce.
 
 Veriler (beğeniler, izlenme sayıları) sadece telefonda ve seçtiğin bir klasörde tutulur. Uygulama

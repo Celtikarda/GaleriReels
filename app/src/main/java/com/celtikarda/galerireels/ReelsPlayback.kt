@@ -71,7 +71,11 @@ class ReelsPlayback(
     private val onEnded: () -> Boolean,
 ) {
 
+    /** Video dışarıdan durduruldu (başka uygulama ses açtı, kulaklık çıktı); ekran da "duruyor" bilmeli */
+    var onInterrupted: () -> Unit = {}
+
     private val appContext = context.applicationContext
+    private val vlcFocus = AudioFocus(appContext, onLost = ::interrupted, onSuspend = ::applyPlaying)
     private val resume = ResumeStore(appContext)
     // önceki, ekrandaki, sonraki
     private val slots = List(3) { PlayerSlot(createPlayer(appContext)) }
@@ -348,6 +352,7 @@ class ReelsPlayback(
         // duraklama). Bu yüzden kapanışta yalnızca susulur; çözücü hareket bitince bırakılır (stop
         // beklemez), oynatıcı da ondan sonra kapatılır.
         slots.forEach { it.silence() }
+        vlcFocus.release()
         val main = Handler(android.os.Looper.getMainLooper())
         main.postDelayed({
             slots.forEach { slot ->
@@ -528,14 +533,27 @@ class ReelsPlayback(
         if (current != null && current.id in renderedIds) OpenTimer.firstFrame(current.id, "hazır")
     }
 
+    private fun interrupted() {
+        paused = true
+        applyPlaying()
+        onInterrupted()
+    }
+
     private fun applyPlaying() {
         val play = !paused && !hostPaused
         val currentId = current?.id
+        // Ses önceliği ExoPlayer istemeden önce bırakılır; yoksa kendi videomuz bizi durdurmuş sayılır
+        if (!play || vlcItemId == null) vlcFocus.release()
         // Önce diğerlerini durdur ki ses odağı ekrandaki videoya geçsin
         slots.filter { it.itemId != currentId || currentId == null }.forEach { it.deactivate() }
         slots.firstOrNull { currentId != null && it.itemId == currentId }?.activate(play)
         if (vlcItemId != null) {
-            if (play) vlc?.resume() else vlc?.pause()
+            val allowed = play && vlcFocus.take()
+            if (allowed && !vlcFocus.suspended) vlc?.resume() else vlc?.pause()
+            if (play && !allowed) {
+                paused = true
+                onInterrupted()
+            }
         }
     }
 
@@ -961,6 +979,14 @@ class ReelsPlayback(
             runCatching { dynamics?.release() }
             dynamics = null
             dynamicsSessionId = C.AUDIO_SESSION_ID_UNSET
+        }
+
+        override fun onPlayWhenReadyChanged(eventTime: AnalyticsListener.EventTime, playWhenReady: Boolean, reason: Int) {
+            val outside = reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS ||
+                reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY
+            // ExoPlayer dururken de önceliği elinde tutar: uygulama arkadayken açılan müzik "durduruldun"
+            // der, ama zaten çalmıyorduk. Dönünce video kaldığı yerden devam etmeli
+            if (active && !playWhenReady && outside && !paused && !hostPaused) interrupted()
         }
 
         override fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, state: Int) {

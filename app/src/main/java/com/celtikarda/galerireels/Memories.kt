@@ -43,8 +43,8 @@ object Memories {
         return ((nearestAnniversary(date, today)?.year ?: today.year) - date.year).coerceAtLeast(1)
     }
 
-    /** Ana ekranda başlığın altında gösterilecek özet yazı: ör. "1 ve 3 yıl önce bu hafta" */
-    fun summaryText(memories: List<VideoItem>, today: LocalDate = LocalDate.now()): String {
+    /** Ana ekranda başlığın altındaki yazı: ör. "1 ve 3 yıl önce bu hafta" */
+    fun whenText(memories: List<VideoItem>, today: LocalDate = LocalDate.now()): String {
         if (memories.isEmpty()) return ""
         val years = memories.map { yearsAgo(it, today) }.distinct().sorted()
         val exactToday = memories.any { anniversaryDistanceDays(localDate(it.dateMillis), today) == 0L }
@@ -52,7 +52,6 @@ object Memories {
             1 -> "${years[0]}"
             else -> str(R.string.list_two, years.dropLast(1).joinToString(", "), years.last())
         }
-        val whenText = plural(if (exactToday && years.size == 1) R.plurals.memories_today else R.plurals.memories_week, years.last(), yearsText)
-        return "$whenText · " + plural(R.plurals.n_videos, memories.size, memories.size)
+        return plural(if (exactToday && years.size == 1) R.plurals.memories_today else R.plurals.memories_week, years.last(), yearsText)
     }
 }

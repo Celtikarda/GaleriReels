@@ -309,10 +309,11 @@ internal class FilmRoll(val key: String, val order: Int, val items: List<VideoIt
 
 /** Delikli film şeridi: başlık + Oynat, kareler (sol üstte numara, sağ altta süre) */
 @Composable
-internal fun FilmStrip(title: String, roll: FilmRoll, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FilmStrip(title: String, roll: FilmRoll, onPlay: () -> Unit, modifier: Modifier = Modifier, hint: String? = null) {
     val light = rememberLightMotion()
     Column(modifier.fillMaxWidth()) {
         SectionTitle(title, action = str(R.string.play), onAction = onPlay)
+        if (hint != null) Text(hint, style = MakaraType.BodySmall, color = Makara.Muted)
         Spacer(Modifier.height(Gap))
         AnimatedContent(
             targetState = roll,

@@ -18,6 +18,8 @@ data class HomeData(
     val recap: MonthlyRecap,
     val yearRecap: YearRecap?,
     val memories: List<VideoItem>,
+    /** "BUGÜN" düğmesinin makarası: [memories] ve bugün için seçilenler */
+    val today: List<VideoItem>,
     val reels: List<MonthReel>,
     val mosaic: List<MosaicTile>,
     val mostLiked: List<VideoItem>,
@@ -37,6 +39,7 @@ data class HomeData(
         recap = recap.orOld(old.recap),
         yearRecap = yearRecap.orOld(old.yearRecap),
         memories = memories.orOld(old.memories),
+        today = today.orOld(old.today),
         reels = reels.orOld(old.reels),
         mosaic = mosaic.orOld(old.mosaic),
         mostLiked = mostLiked.orOld(old.mostLiked),

@@ -92,7 +92,7 @@ fun GaleriReelsApp(
     openCleanupIds: List<Long>? = null,
     /** "Şununla aç" ile gelen video ve türü */
     openExternal: Pair<Uri, String?>? = null,
-    /** Anı bildirimine dokunuldu: "Tarihte bugün" makarası açılır */
+    /** Anı ya da makara bildirimine dokunuldu: bugünün makarası açılır */
     openMemories: Boolean = false,
     /** "Özetin hazır" bildirimine dokunuldu: o yılın özeti açılır */
     openYearRecap: Int? = null,
@@ -157,6 +157,7 @@ fun GaleriReelsApp(
         // Favoriler galeri uygulamasından değişmiş olabilir; gün de değişmiş olabilir
         vm.refreshFavorites()
         vm.refreshGallery()
+        vm.refreshDaily()
         if (vm.stats.loaded) {
             vm.stats.markActiveToday()
             vm.checkAchievements()
@@ -182,7 +183,7 @@ fun GaleriReelsApp(
     LaunchedEffect(vm.loaded) {
         if (!vm.loaded) return@LaunchedEffect
         if (openYearRecap != null) yearRecapYear = openYearRecap
-        else if (openMemories) vm.memories().firstOrNull()?.let(vm::openMemories)
+        else if (openMemories) vm.todayReel().firstOrNull()?.let(vm::openToday)
     }
 
     LaunchedEffect(openExternal) {
@@ -249,11 +250,10 @@ fun GaleriReelsApp(
                     .fillMaxSize()
                     .background(if (openAlbum != null) Color.Black else MakaraAppColors.background),
             ) {
-                // İzin, klasör, mod ve tanıtım ekranları geçilmeden oynatıcı açılmaz
-                val setUp = access != MediaAccess.NONE && vm.loaded &&
-                    (vm.stats.folder != null || vm.stats.folderPromptDismissed) &&
-                    vm.stats.mediaModeAsked && vm.stats.tutorialSeen && vm.totalVideoCount > 0
-                val playing = openAlbum.takeIf { setUp }
+                // İzin yokken ya da galeri okunurken oynatıcı açılmaz
+                val playing = openAlbum.takeIf { access != MediaAccess.NONE && vm.loaded && vm.totalVideoCount > 0 }
+                // Klasör sorusu videonun önüne geçmez, kapanınca çıkar
+                val askFolder = playing == null && vm.askFolder
                 if (playing != null) {
                     key(playing.id) { ReelsScreen(vm = vm, album = playing, onBack = closePlayer) }
                 }
@@ -272,16 +272,10 @@ fun GaleriReelsApp(
                         },
                     )
                     !vm.loaded -> LoadingScreen()
-                    vm.stats.folder == null && !vm.stats.folderPromptDismissed -> FolderSetupScreen(
+                    askFolder -> FolderSetupScreen(
                         onPick = pickFolder,
                         onLater = vm::dismissFolderPrompt,
                     )
-                    !vm.stats.mediaModeAsked -> MediaModeSetupScreen(
-                        videoCount = vm.allVideosCount,
-                        photoCount = vm.allPhotosCount,
-                        onSelect = vm::setMediaMode,
-                    )
-                    !vm.stats.tutorialSeen -> TutorialScreen(onDone = vm.stats::markTutorialSeen)
                     vm.totalVideoCount == 0 -> {
                         val mode = vm.stats.mediaMode
                         val hasOther = vm.totalAnyMediaCount > 0
@@ -359,11 +353,9 @@ fun GaleriReelsApp(
                 // Ana ekrandan videoya geçerken taneler hızla söner
                 val flew = remember(openAlbum == null) { motion.flight != null }
                 if (openAlbum != null && !flew) SnowLeave()
-                // Video izlerken ve ilk kurulum ekranlarında araya girmesin; ana ekrana gelince gösterilir
+                // Video izlerken ve klasör sorulurken araya girmesin; ana ekrana gelince gösterilir
                 val update = vm.updates.available
-                val onHome = vm.loaded && openAlbum == null && vm.stats.mediaModeAsked &&
-                    (vm.stats.folder != null || vm.stats.folderPromptDismissed) &&
-                    vm.stats.tutorialSeen
+                val onHome = vm.loaded && openAlbum == null && !askFolder
                 if (update != null && vm.updates.showPrompt && onHome) {
                     UpdateDialog(update = update, onDismiss = vm.updates::dismissPrompt)
                 }
@@ -467,7 +459,7 @@ private fun PermissionScreen(deniedBefore: Boolean, onRequest: () -> Unit, onOpe
     )
 }
 
-/** İlk açılışta: beğeni ve izlenmelerin uygulama silinse de kalması için klasör seçtirir */
+/** Beğeni ve izlenmelerin uygulama silinse de kalması için bir kez klasör seçtirir ([GalleryViewModel.askFolder]) */
 @Composable
 private fun FolderSetupScreen(onPick: () -> Unit, onLater: () -> Unit) {
     MessageScreen(
@@ -478,39 +470,6 @@ private fun FolderSetupScreen(onPick: () -> Unit, onLater: () -> Unit) {
         secondaryText = str(R.string.not_now),
         onSecondary = onLater,
     )
-}
-
-/** İlk açılışta: kullanıcının videoları mı, fotoğrafları mı yoksa ikisini birden mi gezmek istediğini sorar */
-@Composable
-private fun MediaModeSetupScreen(videoCount: Int, photoCount: Int, onSelect: (MediaMode) -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        AppLogo(size = 72.dp)
-        Spacer(Modifier.height(20.dp))
-        Text(str(R.string.what_browse), color = appColors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
-        Text(
-            str(if (MediaActions.trashSupported) R.string.mode_explain else R.string.mode_explain_no_clean),
-            color = appColors.textSecondary,
-            fontSize = 15.sp,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(28.dp))
-        Button(onClick = { onSelect(MediaMode.VIDEOS) }) {
-            Text(str(R.string.only_videos_n, formatCount(videoCount)))
-        }
-        Spacer(Modifier.height(10.dp))
-        OutlinedButton(onClick = { onSelect(MediaMode.PHOTOS) }) {
-            Text(str(R.string.only_photos_n, formatCount(photoCount)))
-        }
-        Spacer(Modifier.height(10.dp))
-        OutlinedButton(onClick = { onSelect(MediaMode.ALL) }) {
-            Text(str(R.string.all_n, formatCount(videoCount + photoCount)))
-        }
-    }
 }
 
 @Composable

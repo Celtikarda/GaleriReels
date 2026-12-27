@@ -104,6 +104,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun setMediaMode(mode: MediaMode) {
         stats.updateMediaMode(mode)
         folders = buildFolders(all)
+        refreshDaily()
         if (loaded) scanDuplicates()
     }
 
@@ -118,6 +119,8 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             folders = buildFolders(all)
             checkAchievements(silent = true)
             stats.flush()
+            startFirstRun()
+            refreshDaily()
             if (loaded) scanDuplicates()
         }
         return result
@@ -127,6 +130,27 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissFolderPrompt() {
         stats.dismissFolderPrompt()
         checkAchievements(silent = true)
+        startFirstRun()
+    }
+
+    /** Önceki kurulumdan kalma yedek klasörü var (yalnız klasör seçilmemişken bakılır) */
+    private var oldBackup by mutableStateOf(false)
+
+    /**
+     * Klasör ekranı açılsın mı: eski yedek varsa en başta, yoksa korunacak bir şey birikince.
+     * Bir kez sorulur; "Şimdi değil" denirse Ayarlar'dan seçilir.
+     */
+    val askFolder: Boolean
+        get() = !setupCompleted && stats.loaded && (oldBackup || worthBackingUp(stats.totalLikes, stats.watchedVideos))
+
+    /** İlk açılış: bir şey sorulmadan "Senin için" sırasının ilk videosu oynar */
+    private fun startFirstRun() {
+        if (!loaded || askFolder || !stats.neverStarted || totalAnyMediaCount == 0) return
+        stats.startWith(startMode(allVideos.size, allPhotos.size))
+        folders = buildFolders(all)
+        refreshDaily()
+        val asked = pendingVideoId != null || pendingExternal != null
+        if (!stats.tutorialSeen && !asked) albumTiles().firstOrNull { it.id == Album.ALL }?.let(::open)
     }
 
     /** Aynı token ile tekrar çağrılırsa (ör. ekran döndüğünde) yeniden yüklemez. */
@@ -140,7 +164,10 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             favoriteIds = (allVideos + allPhotos).filter { it.favorite }.mapTo(HashSet()) { it.id }
             stats.awaitLoaded()
             migrateOldLikes()
+            if (!setupCompleted) oldBackup = withContext(Dispatchers.IO) { DataFolder.suggestedExists() }
+            refreshDaily()
             loaded = true
+            startFirstRun()
             checkAchievements()
             pendingVideoId?.let { openVideo(it) }
             pendingExternal?.let { (uri, type) -> openExternal(uri, type) }
@@ -214,6 +241,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             allPhotos = MediaRepository.loadPhotos(getApplication())
             folders = buildFolders(all)
             favoriteIds = (allVideos + allPhotos).filter { it.favorite }.mapTo(HashSet()) { it.id }
+            refreshDaily()
             scanDuplicates()
         }
     }
@@ -444,6 +472,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Ana ekranın verisi; arka planda da çağrılabilir (okuduğu her şey Compose durumu ya da kilitli) */
     fun homeData(): HomeData {
+        val memories = memories()
         val tiles = albumTiles()
         val special = setOf(Album.ALL, Album.FAVORITES, Album.LIKED)
         return HomeData(
@@ -454,7 +483,8 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             hiddenCount = hiddenFolders.size,
             recap = monthlyRecap(),
             yearRecap = recapYearFor(LocalDate.now())?.let(::yearRecap),
-            memories = memories(),
+            memories = memories,
+            today = todayReel(memories),
             reels = monthReels(),
             mosaic = mostWatched(),
             mostLiked = mostLiked(),
@@ -540,13 +570,32 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     /** Geçmiş yıllarda bugün / bu hafta çekilmiş videolar (gizli klasörler hariç) */
     fun memories(): List<VideoItem> = Memories.find(visibleVideos)
 
-    /** "Tarihte bugün" videolarını dokunulan videodan başlatır */
-    fun openMemories(first: VideoItem) {
-        val list = memories()
+    /** Bugünün seçimi ve ait olduğu içerik türü */
+    private var daily by mutableStateOf<Pair<MediaMode, DailyPicks>?>(null)
+
+    /** Gün ya da içerik türü değiştiyse bugünün karelerini seçer; bugün için seçilmişse aynı kalır */
+    fun refreshDaily() {
+        val mode = stats.mediaMode
+        val visible = visibleVideos
+        if (visible.isEmpty()) return
+        val saved = stats.dailyPicks(mode)
+        val picks = pickDaily(visible, saved, LocalDate.now(), ::tasteOf, System.currentTimeMillis())
+        if (picks != saved) stats.saveDailyPicks(mode, picks)
+        daily = mode to picks
+    }
+
+    /** "BUGÜN" düğmesinin makarası: önce geçmiş yıllarda bugünler, sonra bugün için seçilenler */
+    fun todayReel(memories: List<VideoItem> = memories()): List<VideoItem> =
+        dailyReel(memories, visibleVideos, daily?.takeIf { it.first == stats.mediaMode }?.second)
+
+    /** Bugünün makarasını dokunulan videodan başlatır */
+    fun openToday(first: VideoItem) {
+        val list = todayReel()
         if (list.isEmpty()) return
         source = list
         items = startingAt(list, first)
-        openAlbum = Album(Album.MEMORIES, str(R.string.memories), list.size, first)
+        val title = if (list.size == memories().size) R.string.memories else R.string.today_reel_title
+        openAlbum = Album(Album.MEMORIES, str(title), list.size, first)
     }
 
     // --- Aylık özet

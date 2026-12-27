@@ -24,8 +24,9 @@ import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /**
- * Her akşam 19:00–19:30 arasında bir kez uyanır: geçmiş yıllarda tam bugün çekilmiş video varsa
- * "Geçen yıl bugün" bildirimi atar (kendi sesimizle). 31 Aralık'ta "özetin hazır" da eklenir.
+ * Her akşam 19:00–19:30 arasında bir kez uyanır ve en çok bir bildirim atar (kendi sesimizle):
+ * geçmiş yıllarda tam bugün çekilmiş video varsa "Geçen yıl bugün", yoksa birkaç gündür girilmediyse
+ * "Bugünün makarası hazır". 31 Aralık'ta "özetin hazır". Hangisi atılacak: [eveningNotice].
  * Tam saat izni gerekmesin diye esnek pencere kullanılır.
  */
 object MemoryAlarm {
@@ -61,7 +62,7 @@ object MemoryAlarm {
 
     private fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        // Kanal varsa yalnızca adı ve açıklaması güncellenir, kullanıcının ayarları kalır
         val sound = Uri.parse("android.resource://${context.packageName}/${R.raw.memories}")
         val channel = NotificationChannel(CHANNEL_ID, str(R.string.notif_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = str(R.string.notif_channel_desc)
@@ -98,12 +99,15 @@ object MemoryAlarm {
             videos = if (mode == MediaMode.PHOTOS) emptyList() else MediaRepository.loadVideos(context),
             photos = if (mode == MediaMode.VIDEOS) emptyList() else MediaRepository.loadPhotos(context),
         )
+        val visible = items.filter { it.albumId !in hidden }
         val memories = exactDayMemories(items, today, hidden)
         val recapYear = recapNoticeYear(today)?.takeIf { year ->
-            saved != null && buildYearRecap(year, items.filter { it.albumId !in hidden }, saved.days, saved.cleaned, saved.activeDays, 0).showable
+            saved != null && buildYearRecap(year, visible, saved.days, saved.cleaned, saved.activeDays, 0).showable
         }
-        Log.i(TAG, "kontrol: ${memories.size} anı, özet=$recapYear")
-        if (memories.isEmpty() && recapYear == null) return
+        val away = daysAway(saved?.activeDays.orEmpty(), today)
+        val notice = eveningNotice(recap = recapYear != null, memories = memories.size, gallery = visible.size, daysAway = away)
+        Log.i(TAG, "kontrol: ${memories.size} anı, özet=$recapYear, $away gündür girilmedi: $notice")
+        if (notice == null) return
 
         ensureChannel(context)
         val memoryLine = if (memories.isEmpty()) null else plural(
@@ -114,18 +118,14 @@ object MemoryAlarm {
             },
             memories.size, memories.size,
         )
-        val title: String
-        val body: String
-        if (recapYear != null) {
-            title = str(R.string.notif_recap_title, recapYear)
-            body = listOfNotNull(str(R.string.notif_recap_body), memoryLine).joinToString("\n")
-        } else {
-            title = memoryTitle(memoryYears(memories, today))
-            body = memoryLine!!
+        val (title, body) = when (notice) {
+            Notice.RECAP -> str(R.string.notif_recap_title, recapYear!!) to listOfNotNull(str(R.string.notif_recap_body), memoryLine).joinToString("\n")
+            Notice.MEMORY -> memoryTitle(memoryYears(memories, today)) to memoryLine!!
+            Notice.DAILY -> str(R.string.notif_daily_title) to str(R.string.notif_daily_body)
         }
         val open = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            if (recapYear != null) putExtra(EXTRA_OPEN_YEAR_RECAP, recapYear) else putExtra(EXTRA_OPEN_MEMORIES, true)
+            if (notice == Notice.RECAP) putExtra(EXTRA_OPEN_YEAR_RECAP, recapYear) else putExtra(EXTRA_OPEN_MEMORIES, true)
         }
         val tap = PendingIntent.getActivity(context, 1, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         // Kilit ekranında video karesi görünmesin diye bildirimde küçük resim yok

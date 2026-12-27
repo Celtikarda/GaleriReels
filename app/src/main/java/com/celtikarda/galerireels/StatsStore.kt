@@ -88,10 +88,10 @@ internal class SavedData(
 )
 
 /**
- * Tanıtım yalnız uygulamayı ilk kez açana gösterilir: kurulumu çoktan bitirmiş (medya türü
- * sorulmuş) kullanıcı güncellemeden sonra görmez.
+ * Hareket ipuçları yalnız uygulamayı ilk kez açana gösterilir. Kayıt yoksa ([stored] null) içerik
+ * türünü seçmiş olan eski kullanıcıdır, güncellemeden sonra görmez.
  */
-internal fun initialTutorialSeen(stored: Boolean, mediaModeAsked: Boolean): Boolean = stored || mediaModeAsked
+internal fun initialTutorialSeen(stored: Boolean?, mediaModeAsked: Boolean): Boolean = stored ?: mediaModeAsked
 
 /**
  * Beğeniler, izlenme sayıları ve günlük izleme geçmişi. Aynı JSON dosyası iki yerde tutulur:
@@ -354,12 +354,21 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         MediaMode.entries.firstOrNull { it.name == prefs.getString(KEY_MEDIA_MODE, null) } ?: MediaMode.VIDEOS,
     )
         private set
-    /** İlk açılışta hangi tür içerik gösterileceği soruldu mu */
+    /** İçerik türünü kullanıcı kendi seçti (ilk açılışta kendiliğinden seçilen yedeğe yazılmaz) */
     var mediaModeAsked by mutableStateOf(prefs.getBoolean(KEY_MEDIA_MODE_ASKED, false))
         private set
-    /** İlk açılış tanıtımı görüldü (ya da geçildi) mü */
-    var tutorialSeen by mutableStateOf(initialTutorialSeen(prefs.getBoolean(KEY_TUTORIAL_SEEN, false), mediaModeAsked))
+    /** İlk videolardaki hareket ipuçları bitti mi */
+    var tutorialSeen by mutableStateOf(
+        initialTutorialSeen(if (prefs.contains(KEY_TUTORIAL_SEEN)) prefs.getBoolean(KEY_TUTORIAL_SEEN, false) else null, mediaModeAsked),
+    )
         private set
+    /** Görülen ipuçları */
+    var hintsSeen by mutableStateOf(
+        prefs.getStringSet(KEY_HINTS_SEEN, null).orEmpty().let { names -> PlayerHint.entries.filterTo(HashSet()) { it.name in names } }.toSet(),
+    )
+        private set
+    /** Uygulama hiç kullanılmadı: içerik türü ne seçildi ne de kendiliğinden belirlendi */
+    val neverStarted: Boolean get() = !mediaModeAsked && !prefs.contains(KEY_MEDIA_MODE)
     /** Uygulama arayüzünün renk teması: Gece, Aydınlık ya da Sistem */
     var themeMode by mutableStateOf(
         ThemeMode.entries.firstOrNull { it.name == prefs.getString(KEY_THEME_MODE, null) } ?: ThemeMode.DARK,
@@ -464,6 +473,13 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         if (trashed.removeAll { it.id in ids }) scheduleSave()
     }
 
+    /** Uygulamaya girilen gün sayısı */
+    val activeDayCount: Int
+        get() {
+            historyRevision
+            return synchronized(historyLock) { activeDays.size }
+        }
+
     /** Uygulamanın bugün açıldığını kaydeder (başarımlarda "üst üste gün" için) */
     fun markActiveToday() {
         if (synchronized(historyLock) { activeDays.add(today()) }) {
@@ -483,7 +499,11 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
             val opened = DataFolder.open(appContext, treeUri)
             opened to opened.readData(appContext)?.let { runCatching { parse(it) }.getOrNull() }
         }
-        existing?.let { absorb(it) }
+        existing?.let {
+            absorb(it)
+            // Uygulamayı daha önce kullanmış: hareket ipuçları gerekmez
+            markTutorialSeen()
+        }
 
         val old = folder
         if (old != null && old.treeUri != treeUri) {
@@ -568,6 +588,28 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         prefs.edit { putBoolean(KEY_TUTORIAL_SEEN, true) }
     }
 
+    /** İpucu görüldü ya da yapıldı, bir daha çıkmaz; sonuncusuyla ipuçları biter */
+    fun markHintSeen(hint: PlayerHint) {
+        if (hint in hintsSeen) return
+        hintsSeen = hintsSeen + hint
+        prefs.edit { putStringSet(KEY_HINTS_SEEN, hintsSeen.mapTo(HashSet()) { it.name }) }
+        if (hintsSeen.size == PlayerHint.entries.size) markTutorialSeen()
+    }
+
+    /** İlk açılış: içerik türü sorulmadan [mode] ile başlar. Seçim sayılmaz; yedekteki seçim geri gelebilir */
+    fun startWith(mode: MediaMode) {
+        mediaMode = mode
+        prefs.edit {
+            putString(KEY_MEDIA_MODE, mode.name)
+            putBoolean(KEY_TUTORIAL_SEEN, tutorialSeen)
+        }
+    }
+
+    /** "Bugünün makarası"nın son seçimi; her içerik türünün kendi makarası var */
+    fun dailyPicks(mode: MediaMode): DailyPicks? = DailyPicks.decode(prefs.getString(KEY_DAILY + mode.name, null))
+
+    fun saveDailyPicks(mode: MediaMode, picks: DailyPicks) = prefs.edit { putString(KEY_DAILY + mode.name, picks.encode()) }
+
     fun updateMediaMode(mode: MediaMode) {
         mediaMode = mode
         mediaModeAsked = true
@@ -640,8 +682,6 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 putString(KEY_MEDIA_MODE, saved.mediaMode.name)
                 putBoolean(KEY_MEDIA_MODE_ASKED, true)
             }
-            // Yedeği geri yüklenen kullanıcı uygulamayı daha önce kullanmış: tanıtım gerekmez
-            markTutorialSeen()
         }
         if (prefs.getString(KEY_THEME_MODE, null) == null && saved.themeMode != null) {
             themeMode = saved.themeMode
@@ -779,6 +819,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         const val KEY_MEDIA_MODE = "media_mode"
         const val KEY_MEDIA_MODE_ASKED = "media_mode_asked"
         const val KEY_TUTORIAL_SEEN = "tutorial_seen"
+        const val KEY_HINTS_SEEN = "hints_seen"
+        const val KEY_DAILY = "daily_"
         const val PREFS = "data_folder"
         const val KEY_MEMORIES_NOTIFY = "memories_notify"
         const val KEY_NOTIFY_ASKED = "notify_asked"

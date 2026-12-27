@@ -110,6 +110,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     val pagerState = rememberPagerState { vm.items.size }
     // Video bitince sıradaki, kaydırma bitmesini beklemeden hemen oynamaya başlar
     var advancingTo by remember { mutableStateOf<Int?>(null) }
+    /** Otomatik geçişin kendi getirdiği (ya da hapından başlatılan) öğe, bkz. [movesOnByItself] */
+    var flowId by remember { mutableStateOf<Long?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -194,6 +196,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         val nextIndex = pagerState.settledPage + 1
         if (nextIndex >= vm.items.size) return false
         advancingTo = nextIndex
+        flowId = vm.items[nextIndex].id
         scope.launch {
             try {
                 // Arka planda kare çizilmediği için kaydırma animasyonu ilerlemez
@@ -367,6 +370,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         playback.show(current, listOfNotNull(next, previous))
     }
     LaunchedEffect(current?.id) { viewCountedId = null }
+    // Elle başka öğeye geçilince akış biter; o fotoğrafa geri dönülünce de kendi geçmez
+    LaunchedEffect(current?.id) { if (current?.id != flowId) flowId = null }
     LaunchedEffect(current?.id) {
         userPaused = false
         fastForward = false
@@ -374,11 +379,12 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         clearView = false
         photoZoom.reset()
     }
-    // Otomatik geçişte fotoğrafın bir sonu yok, akış ilk fotoğrafta kalıyordu: fotoğraf bir süre
-    // gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm) ya da büyütünce beklenir.
-    LaunchedEffect(current?.id, vm.stats.autoAdvance, inBackground, clearView, photoZoom.zoomed) {
+    // Otomatik geçişte fotoğrafın bir sonu yok, akış ilk fotoğrafta kalıyordu: akışın getirdiği fotoğraf bir
+    // süre gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm) ya da büyütünce beklenir.
+    LaunchedEffect(current?.id, flowId, vm.stats.autoAdvance, inBackground, clearView, photoZoom.zoomed) {
         val item = current ?: return@LaunchedEffect
-        if (!item.isPhoto || !vm.stats.autoAdvance || inBackground || clearView || photoZoom.zoomed) return@LaunchedEffect
+        if (!item.isPhoto || !movesOnByItself(true, vm.stats.autoAdvance, item.id == flowId)) return@LaunchedEffect
+        if (inBackground || clearView || photoZoom.zoomed) return@LaunchedEffect
         delay(PHOTO_DWELL_MS)
         if (advancingTo == null && pagerState.settledPage == page) advanceToNext()
     }
@@ -784,8 +790,10 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         },
         onPickSleep = pickSleep,
         onToggleAutoNext = {
-            val newValue = !vm.stats.autoAdvance
-            vm.stats.updateAutoAdvance(newValue)
+            // Hap ne gösteriyorsa onun tersi: elle gelinen fotoğrafta dokununca akış buradan başlar
+            val newValue = !movesOnByItself(item.isPhoto, vm.stats.autoAdvance, item.id == flowId)
+            if (newValue && item.isPhoto) flowId = item.id
+            if (newValue != vm.stats.autoAdvance) vm.stats.updateAutoAdvance(newValue)
             chipText = str(if (newValue) R.string.auto_next_on else R.string.auto_next_off)
             chipTick++
         },
@@ -909,7 +917,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     next = items.getOrNull(index + 1),
                     nextNumber = index + 2,
                     deleting = deleting,
-                    autoNext = vm.stats.autoAdvance,
+                    // Kayarken giden sayfanın hapı da "Otomatik" kalır
+                    autoNext = movesOnByItself(item.isPhoto, vm.stats.autoAdvance, item.id == flowId || advancingTo == index + 1),
                 )
             }
         }

@@ -17,6 +17,7 @@ Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtik
 - Aramada, özetlerde, Listeler'de ve Sen'de video açıp dönünce sayfa sıfırlanıyordu. Düzeldi.
 - Ana sayfadaki bir şeritte ortadaki videoya dokunup kaydırınca başa dönüyordu, artık yanındakine geçiyor.
 - Anı bildirimi fotoğraf modunda da videoları sayıyordu. Düzeldi.
+- Otomatik geçiş açıkken bakılan fotoğraf 5 saniye sonra kendi kayıyordu. Artık elle açtığın ya da kaydırdığın fotoğraf yerinde duruyor. Alttaki "Sıradaki" yazısına dokununca fotoğraflar yine kendi ilerler.
 
 ## 2.5 (27 Aralık 2026)
 

@@ -18,8 +18,6 @@
     <string name="download">Download</string>
     <string name="on">On</string>
     <string name="off">Off</string>
-    <string name="turn_on">Turn on</string>
-    <string name="turn_off">Turn off</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="play">Play</string>
@@ -53,7 +51,6 @@
     <string name="size_cleaned">%1$s cleaned up</string>
     <string name="trim_compress">Trim / compress</string>
     <string name="speed_x">Playback speed: %1$s</string>
-    <string name="report_problem">Report a problem</string>
     <string name="report_this">Report the problem</string>
     <string name="brightness">Brightness</string>
     <string name="volume">Volume</string>
@@ -69,7 +66,6 @@
     <string name="list_two">%1$s and %2$s</string>
     <string name="language">Language / Dil</string>
     <string name="language_system">Phone language</string>
-    <string name="language_explain">With Phone language, the app is in Turkish if your phone is set to Turkish, otherwise in English.</string>
     <string name="mode_videos">Videos</string>
     <string name="mode_photos">Photos</string>
     <string name="mode_all">All</string>
@@ -206,62 +202,42 @@
     <string name="save_failed">Couldn\'t save: %1$s</string>
     <string name="saving_pct">Saving… %1$d%%</string>
     <string name="media_mode">Media mode</string>
-    <string name="media_mode_explain">You can browse only videos, only photos or both by swiping vertically like Reels, and swipe left to clean up.</string>
-    <string name="media_mode_explain_no_clean">You can browse only videos, only photos or both by swiping vertically like Reels.</string>
-    <string name="selected_mode">Mode</string>
-    <string name="in_gallery">In gallery</string>
-    <string name="likes_and_views">Likes and views</string>
     <string name="save_folder">Save folder</string>
     <string name="not_selected">Not selected</string>
-    <string name="last_saved">Last saved</string>
-    <string name="files">Files</string>
-    <string name="saved_label">Saved</string>
-    <string name="streak">Streak</string>
-    <string name="streak_value">%1$s days in a row (longest %2$s days)</string>
     <string name="no_folder_warning">No folder chosen: if you uninstall the app, your likes and views will be lost.</string>
     <string name="change_folder">Change folder</string>
-    <string name="reinstall_hint">If you reinstall the app, just choose the same folder (Documents › GaleriReels) and your likes and views come back.</string>
-    <string name="today">Today</string>
-    <string name="total">Total</string>
-    <string name="trash_empty">There\'s nothing deleted by the app in the trash.</string>
-    <string name="trash_info">%1$s in the trash (%2$s). Your phone deletes them automatically 30 days after deletion; until then you can restore them. Delete them permanently to free up the space right away.</string>
+    <string name="reinstall_hint">If you reinstall the app, choose this folder and everything comes back.</string>
+    <string name="trash_empty">The trash is empty</string>
+    <string name="trash_info">Your phone deletes them after 30 days. Until then you can restore them.</string>
     <string name="restore">Restore</string>
     <string name="delete_permanently">Delete permanently</string>
     <string name="pin_saved">PIN saved</string>
-    <string name="hidden_explain">Long-press a folder on the home screen and choose «Hide folder» to hide it. Hidden folders don\'t appear in All videos, On this day or Cleanup suggestions.</string>
+    <string name="hidden_explain">They don\'t show up in All videos, On this day or Cleanup.</string>
     <string name="pin_locked">Locked with a PIN.</string>
-    <string name="no_hidden">No hidden folders.</string>
+    <string name="no_hidden">No hidden folders. Long-press a folder on the home screen to hide it.</string>
     <string name="hidden_album_line">%1$s · Tap to watch</string>
     <string name="hidden_playing">Playing</string>
     <string name="show_all_n">Show all (%1$s)</string>
-    <string name="pin_on_explain">PIN is on: this list opens with the PIN or your phone lock (fingerprint). It locks again when you leave the app.</string>
-    <string name="pin_off_explain">If you set a PIN, it will be asked to view this list and unhide folders.</string>
+    <string name="pin_on_explain">This list opens with your PIN or fingerprint and locks when you leave the app.</string>
+    <string name="pin_off_explain">This list will open with a PIN or fingerprint.</string>
     <string name="change_pin">Change PIN</string>
     <string name="pin_removed">PIN removed</string>
     <string name="remove_pin">Remove PIN</string>
     <string name="set_pin">Set PIN</string>
     <string name="playback">Playback</string>
-    <string name="bg_play_explain">With background playback on, the video\'s audio keeps playing even if you leave the app or turn off the screen, and a player appears in the notification shade.</string>
-    <string name="status">Status</string>
-    <string name="volume_key_boost" formatted="false">Boost with the volume key</string>
-    <string name="volume_key_boost_explain" formatted="false">When the phone\'s volume is already at max, each press of volume up while watching raises the video by 20%, up to 200%. Volume down lowers the boost first.</string>
+    <string name="bg_play_explain">Audio keeps going with the screen off, with a player in your notifications.</string>
+    <string name="volume_key_boost" formatted="false">Boost to 200% with the volume key</string>
+    <string name="volume_key_boost_explain" formatted="false">When the phone is at full volume, each press adds 20%.</string>
     <string name="own_volume_bar" formatted="false">Liquid volume bar</string>
-    <string name="own_volume_bar_explain" formatted="false">In Reels, the volume keys show the app\'s own water-like bar (and can boost up to 200%). Turn it off to use the phone\'s normal volume bar instead; then the keys only change the phone volume.</string>
-    <string name="edge_hold">Holding the edges</string>
-    <string name="edge_hold_explain" formatted="false">Choose what happens when you hold the left or right edge (25%) of the screen while watching. Holding the center always hides the interface (Clear view).</string>
-    <string name="hold_left">When holding the left edge</string>
-    <string name="hold_right">When holding the right edge</string>
+    <string name="own_volume_bar_explain" formatted="false">When off, your phone\'s own bar shows.</string>
+    <string name="edge_hold">Holding an edge</string>
+    <string name="edge_hold_explain" formatted="false">Pick an edge, then choose what it does below.</string>
     <string name="app_section">App</string>
-    <string name="version_label">Version</string>
     <string name="source_code">Source code</string>
-    <string name="feedback">Feedback</string>
-    <string name="report_or_suggest">Report a problem / Suggest</string>
-    <string name="updates">Updates</string>
-    <string name="updates_explain">When on, the app tells you when a new version is out. It only checks the latest version number on GitHub and sends nothing from your phone.</string>
-    <string name="notification">Notification</string>
-    <string name="new_version_label">New version</string>
-    <string name="version_ready">%1$s is ready, download</string>
-    <string name="up_to_date">You\'re on the latest version (%1$s)</string>
+    <string name="report_or_suggest">Report a problem or suggest</string>
+    <string name="updates_explain">It only checks the version number on GitHub and sends nothing from your phone.</string>
+    <string name="version_ready">%1$s is ready</string>
+    <string name="up_to_date">This is the latest version</string>
     <string name="no_connection">Couldn\'t connect, check your internet connection</string>
     <string name="checking">Checking…</string>
     <string name="check_now">Check now</string>
@@ -302,7 +278,6 @@
     <string name="marked_delete">Added to the delete list</string>
     <string name="no_more_videos">No more videos to show</string>
     <string name="sort_by">Order</string>
-    <string name="sort_by_current">Order: %1$s</string>
     <string name="sort_shuffle">Shuffled</string>
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
@@ -355,18 +330,9 @@
     <string name="mute_action">Mute</string>
     <string name="unmute_action">Unmute</string>
     <string name="more">More</string>
-    <string name="fav_remove">Remove from favorites</string>
-    <string name="fav_add">Add to favorites</string>
-    <string name="normal_volume" formatted="false">Normal volume (100%)</string>
-    <string name="boost_volume" formatted="false">Boost volume (200%)</string>
     <string name="sleep_left_short">%1$d min</string>
-    <string name="sleep_left">Sleep timer: %1$s min left</string>
     <string name="sleep_timer">Sleep timer</string>
     <string name="pip_play">Play in a small window</string>
-    <string name="ab_mark_a">A-B repeat: mark point A</string>
-    <string name="ab_mark_b">A-B repeat: mark point B</string>
-    <string name="ab_turn_off">Turn off A-B repeat</string>
-    <string name="save_frame">Save this frame as a photo</string>
     <string name="photo_info">Photo info</string>
     <string name="video_info">Video info</string>
     <string name="playback_speed">Playback speed</string>
@@ -512,12 +478,11 @@
     <string name="list_empty_short">Empty</string>
     <string name="add_to_list">Add to list</string>
     <string name="when_ends_title">When a video ends</string>
-    <string name="when_ends_explain">In Reels, go to the next video or replay the same one when it finishes.</string>
     <string name="when_ends_next_short">Go to next</string>
     <string name="when_ends_replay_short">Replay</string>
     <string name="normalize_title">Volume leveling</string>
-    <string name="normalize_explain">Brings very quiet and very loud videos closer to the same volume.</string>
-    <string name="bg_play_title">Background playback</string>
+    <string name="normalize_explain">Brings very quiet and very loud videos closer together.</string>
+    <string name="bg_play_title">Play in the background</string>
     <string name="tutorial_skip">Skip</string>
     <string name="tutorial_next">Next</string>
     <string name="tutorial_start">Start</string>
@@ -595,9 +560,44 @@
     <string name="notify_yes">Yes</string>
     <string name="notify_no">No</string>
     <string name="notify_effects_section">Notifications and effects</string>
-    <string name="memories_notify_title">Memory notifications</string>
-    <string name="memories_notify_explain">If you shot a video on this exact day in a past year, you get one notification around 7 pm. No memories, no notification.</string>
+    <string name="memories_notify_title">Memory notification</string>
+    <string name="memories_notify_explain">If you shot a video on this day in a past year, you hear about it around 7 pm.</string>
     <string name="memories_notify_blocked">Notifications are turned off in your phone settings.</string>
     <string name="seasonal_title">Seasonal effects</string>
-    <string name="seasonal_explain">In December and January it snows on the home screen. Confetti at New Year. Never shown while you watch.</string>
+    <string name="seasonal_explain">Snow on the home screen in December and January, confetti at New Year.</string>
+    <string name="close_menu">Close menu</string>
+    <string name="fav_label">Favorite</string>
+    <string name="info_label">Info</string>
+    <string name="boost_label" formatted="false">200%</string>
+    <string name="pip_label">Window</string>
+    <string name="likes_row">Likes</string>
+    <string name="like_remove_one">Remove one</string>
+    <string name="like_remove_all">Remove all</string>
+    <string name="ab_row">A-B repeat</string>
+    <string name="ab_waiting_b">A %1$s, pick B</string>
+    <string name="ab_between">%1$s - %2$s</string>
+    <string name="save_frame_short">Save frame</string>
+    <string name="general">General</string>
+    <string name="trash_section">Trash</string>
+    <string name="last_saved_at">Last saved: %1$s</string>
+    <string name="streak_best">in a row, best %1$s</string>
+    <string name="edge_middle">Middle is always\nclear view</string>
+    <string name="trash_waiting">%1$s waiting, %2$s</string>
+    <string name="trash_freed">You freed %1$s today, %2$s in total.</string>
+    <string name="version_line">Version %1$s</string>
+    <string name="checked_today">Checked today</string>
+    <string name="checked_on">Last checked: %1$s</string>
+    <string name="download_update">Download</string>
+    <string name="update_notify">New version alerts</string>
+    <string name="opens_github">Opens on GitHub</string>
+    <plurals name="likes_word">
+        <item quantity="one">like</item>
+        <item quantity="other">likes</item>
+    </plurals>
+    <plurals name="views_word">
+        <item quantity="one">view</item>
+        <item quantity="other">views</item>
+    </plurals>
+    <string name="hold_left">Holding the left edge</string>
+    <string name="hold_right">Holding the right edge</string>
 </resources>

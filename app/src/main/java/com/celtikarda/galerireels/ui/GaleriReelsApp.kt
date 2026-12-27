@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -195,9 +196,12 @@ fun GaleriReelsApp(
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { vm.hiddenLock.lock() }
 
     val openAlbum = vm.openAlbum
+    val motion = remember { HomeMotion() }
+    val homeSaved = rememberSaveableStateHolder()
     // "Şununla aç" ile gelindiyse oynatıcıdan çıkınca gelinen uygulamaya dönülür
     val closePlayer: () -> Unit = {
         val fromOutside = vm.openedFromOutside
+        if (!fromOutside) motion.closing()
         vm.close()
         if (fromOutside) (context as? Activity)?.finish()
     }
@@ -223,13 +227,22 @@ fun GaleriReelsApp(
 
     val bottomSpace = BottomBarSpace + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     MakaraTheme {
-        CompositionLocalProvider(LocalAppColors provides MakaraAppColors) {
+        CompositionLocalProvider(LocalAppColors provides MakaraAppColors, LocalHomeMotion provides motion) {
             Box(
                 Modifier
                     .fillMaxSize()
                     .background(if (openAlbum != null) Color.Black else MakaraAppColors.background),
             ) {
-                when {
+                // İzin, klasör, mod ve tanıtım ekranları geçilmeden oynatıcı açılmaz
+                val setUp = access != MediaAccess.NONE && vm.loaded &&
+                    (vm.stats.folder != null || vm.stats.folderPromptDismissed) &&
+                    vm.stats.mediaModeAsked && vm.stats.tutorialSeen && vm.totalVideoCount > 0
+                val playing = openAlbum.takeIf { setUp }
+                if (playing != null) {
+                    key(playing.id) { ReelsScreen(vm = vm, album = playing, onBack = closePlayer) }
+                }
+                // Video karesinden büyürken ana ekran bir an daha oynatıcının üstünde durur
+                if (playing == null || motion.holdsHome) when {
                     access == MediaAccess.NONE -> PermissionScreen(
                         deniedBefore = askedOnce,
                         onRequest = requestAccess,
@@ -271,9 +284,6 @@ fun GaleriReelsApp(
                             },
                         )
                     }
-                    openAlbum != null -> key(openAlbum.id) {
-                        ReelsScreen(vm = vm, album = openAlbum, onBack = closePlayer)
-                    }
                     showSearch -> SearchScreen(vm = vm, onBack = { showSearch = false })
                     yearRecapYear != null -> YearRecapScreen(vm = vm, year = yearRecapYear!!, onBack = { yearRecapYear = null })
                     showRecap -> RecapScreen(vm = vm, onBack = { showRecap = false })
@@ -292,7 +302,8 @@ fun GaleriReelsApp(
                         onOpenSettings = { showSettings = true },
                         contentBottomPadding = bottomSpace,
                     )
-                    else -> AlbumsScreen(
+                    // Videodan ya da başka sekmeden dönünce ana ekran kaldığı yerden devam eder
+                    else -> homeSaved.SaveableStateProvider(HomeTab.REEL) { AlbumsScreen(
                         vm = vm,
                         partialAccess = access == MediaAccess.PARTIAL,
                         onSelectMore = requestAccess,
@@ -301,10 +312,11 @@ fun GaleriReelsApp(
                         onOpenYearRecap = { yearRecapYear = it },
                         onOpenSearch = { showSearch = true },
                         contentBottomPadding = bottomSpace,
-                    )
+                    ) }
                 }
                 // Ana ekrandan videoya geçerken taneler hızla söner
-                if (openAlbum != null) SnowLeave()
+                val flew = remember(openAlbum == null) { motion.flight != null }
+                if (openAlbum != null && !flew) SnowLeave()
                 // Video izlerken ve ilk kurulum ekranlarında araya girmesin; ana ekrana gelince gösterilir
                 val update = vm.updates.available
                 val onHome = vm.loaded && openAlbum == null && vm.stats.mediaModeAsked &&
@@ -335,6 +347,8 @@ fun GaleriReelsApp(
                             .padding(bottom = 16.dp),
                     )
                 }
+
+                FlightOverlay(motion)
 
                 // Yeni başarım açılınca üstte birkaç saniye kutlama
                 val unlocked = vm.newlyUnlocked

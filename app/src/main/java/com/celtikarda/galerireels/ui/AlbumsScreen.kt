@@ -163,6 +163,15 @@ fun AlbumsScreen(
 
     val gridState = rememberLazyGridState()
 
+    // Kareye dokununca video oradan büyüyerek açılır
+    val motion = LocalHomeMotion.current
+    val fly = { key: String, video: VideoItem, go: () -> Unit -> motion?.open(key, video, go) ?: go() }
+    // Ay ya da medya modu değişince şeride yeni film sarılır; yön düğmelerin sırasına göre
+    val roll = { key: String, items: List<VideoItem>, open: (VideoItem) -> Unit ->
+        val full = "${mode.name}/$key"
+        FilmRoll(full, mode.ordinal * 1000 + selectedChip, items) { video -> fly("film/$full/${video.id}", video) { open(video) } }
+    }
+
     // Normal ayarda 3 sütun; yazı büyütülünce kutu adları sığsın diye 2 sütuna iner
     val tileMin = (96 * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).dp
     val full: (LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
@@ -213,7 +222,7 @@ fun AlbumsScreen(
 
             resume?.let { (video, position) ->
                 item(span = full) {
-                    ResumeCard(video, position, onClick = vm::openResume, modifier = Modifier.padding(top = 8.dp))
+                    ResumeCard(video, position, onClick = { fly(resumeKey(video), video, vm::openResume) }, modifier = Modifier.padding(top = 8.dp))
                 }
             }
 
@@ -224,7 +233,7 @@ fun AlbumsScreen(
                         Spacer(Modifier.height(8.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(recent, key = { it.id }) { video ->
-                                SmallFrame(video, views = vm.viewsOf(video), onClick = { vm.openRecent(video) })
+                                SmallFrame(video, views = vm.viewsOf(video), onClick = { fly(recentKey(video), video) { vm.openRecent(video) } })
                             }
                         }
                     }
@@ -275,16 +284,14 @@ fun AlbumsScreen(
                             }
                             FilmStrip(
                                 title = str(R.string.memories_reel),
-                                items = memories,
+                                roll = roll("bugun", memories, vm::openMemories),
                                 onPlay = { vm.openMemories(memories.first()) },
-                                onItem = vm::openMemories,
                             )
                         } else if (selectedReel != null) {
                             FilmStrip(
                                 title = str(R.string.month_reel, withYear(fullMonth.format(selectedReel.month), selectedReel.month)),
-                                items = selectedReel.items,
+                                roll = roll("${selectedReel.month}", selectedReel.items) { vm.openMonth(selectedReel, it) },
                                 onPlay = { vm.openMonth(selectedReel, selectedReel.items.first()) },
-                                onItem = { vm.openMonth(selectedReel, it) },
                             )
                         }
                     }
@@ -297,7 +304,7 @@ fun AlbumsScreen(
                         SectionTitle(str(if (mode == MediaMode.PHOTOS) R.string.most_watched_photos else R.string.most_watched))
                         Text(str(if (mode == MediaMode.PHOTOS) R.string.most_watched_hint_photos else R.string.most_watched_hint), style = MakaraType.BodySmall, color = Makara.Muted)
                         Spacer(Modifier.height(8.dp))
-                        MostWatchedMosaic(mosaic, onItem = vm::openMostWatched)
+                        MostWatchedMosaic(mosaic, onItem = { fly(mosaicKey(it), it) { vm.openMostWatched(it) } })
                     }
                 }
             }
@@ -306,9 +313,8 @@ fun AlbumsScreen(
                 item(span = full) {
                     FilmStrip(
                         title = str(R.string.most_liked),
-                        items = mostLiked,
+                        roll = FilmRoll("begenilen", 0, mostLiked, { fly("film/begenilen/${it.id}", it) { vm.openMostLiked(it) } }),
                         onPlay = { vm.openMostLiked(mostLiked.first()) },
-                        onItem = vm::openMostLiked,
                     )
                 }
             }

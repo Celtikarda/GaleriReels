@@ -139,9 +139,11 @@ class DataFolder(
         }
 
         /** "primary:Documents/GaleriReels" → "Telefon hafızası › Documents › GaleriReels" */
-        private fun readablePath(docId: String): String {
+        internal fun readablePath(docId: String): String {
             val volume = docId.substringBefore(':', "")
             val path = docId.substringAfter(':')
+            // Android 8-10: seçicinin "Belgeler" kısayolu telefondaki Documents klasörüdür, SD kart değil
+            if (volume == "home") return readablePath("primary:Documents/$path")
             val root = str(if (volume == "primary") R.string.storage_internal else R.string.storage_sd)
             return (listOf(root) + path.split('/').filter { it.isNotEmpty() }).joinToString(" › ")
         }

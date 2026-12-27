@@ -149,16 +149,38 @@ components:
   canister-rim:
     backgroundColor: "{colors.surface-high}"
   nav-bar:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.surface-high}"
     textColor: "{colors.on-surface-muted}"
-    rounded: "{rounded.bar}"
+    rounded: "{rounded.full}"
+    width: 320px
     height: 64px
   nav-item-active:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.control}"
-    width: 64px
+    typography: "{typography.title}"
+    rounded: "{rounded.full}"
+    width: 130px
     height: 48px
+  bottom-sheet:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body}"
+    rounded: "{rounded.bar}"
+  sheet-tile:
+    backgroundColor: "{colors.surface-high}"
+    textColor: "{colors.on-surface}"
+    rounded: 12px
+    height: 66px
+  sheet-tile-active:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: 12px
+    height: 66px
+  setting-row:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.on-background}"
+    typography: "{typography.title}"
+    height: 64px
   year-rail:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface-muted}"
@@ -211,7 +233,7 @@ Bu bir başka uygulamanın kopyası değildir: Instagram gradyanı, iOS grileri 
 
 - Kenar boşluğu iki yanda 20 dp; içerik her zaman ortalı. Yıl şeridi içeriğe yer ayırmaz: yalnızca kaydırırken (ve kaydırma bittikten ~1,5 sn sonrasına kadar) içeriğin üstünde belirir, sonra kaybolur.
 - Ana ekran sırası: başlık (logo, ara, ayarlar) → medya seçici (VİDEO · FOTO · HEPSİ) → gerekirse uyarı şeridi → 20 Aralık–15 Ocak arası **yıl özeti kutusu** → **Kaldığın yer** → son izlediklerin sırası → **Bu ay** kutusu (kehribar zemin; izleme süresi + video sayısı; dokununca Aylık özet) ve yanında temizlik kutusu (yalnızca boşaltılacak yer varsa, yoksa Bu ay tam genişlik) → ay sayacı → **ay / tarihte bugün makarası** → **En çok sarılanlar** → **Kutular** (önce Tüm videolar, Favoriler, Beğendiklerin; sonra klasörler).
-- Alt menü yüzer: Makara · Akış · Sevdiklerim · Sen. Sayfa sonunda 110 dp boşluk bırak ki içerik menünün altında kalmasın.
+- Alt menü yüzer: Makara · Akış · Listeler · Sen. Seçili sekmenin **adı yazar**, diğerleri yalnız simgedir (Arda, 2026-12-24). Akış sekme değildir, oynatıcıyı açar; adı hiç yazmaz. Sayfa sonunda 110 dp boşluk bırak ki içerik menünün altında kalmasın.
 - "Sen" sekmesi: aylık özet, başarımlar, izleme süresi.
 - Dokunma alanı en az 44 dp.
 
@@ -221,7 +243,7 @@ Derinlik gölgeyle değil **katmanla** verilir: zemin → kare zemini → kehrib
 
 ## Shapes
 
-- Film kareleri neredeyse köşelidir (2 px); kartlar 6 px; mozaik kutuları 8 px; düğme kutuları 18 px; alt menü 24 px; hap düğmeler tam yuvarlak.
+- Film kareleri neredeyse köşelidir (2 px); kartlar 6 px; mozaik kutuları 8 px; menü kutuları 12 px; oynatıcı düğmeleri 18 px; alttan gelen kartın üst köşeleri 24 px; alt menü ve hap düğmeler tam yuvarlak.
 - **Film delikleri** (12×8 dp, 2 px köşe, zemin renginde) yalnızca iki yerde: "Kaldığın yer" kartı ve ay makarası şeridi. Başka hiçbir yerde kullanılmaz; tekrarlanırsa retro/kitsch olur.
 - Film kutusu (klasör): oval kapak + 4 dp kenar.
 
@@ -233,11 +255,24 @@ Derinlik gölgeyle değil **katmanla** verilir: zemin → kare zemini → kehrib
 - **Makara şeridi**: yatay kayar, her karenin sol üstünde kehribar numara, sağ altında süre.
 - **En çok sarılanlar**: 3 sütunlu yoğun ızgara; kutu boyutu izlenme sayısına göre (en çok izlenen 2×2, sonra 1×2 / 2×1, gerisi 1×1). 10+ izlenende "×24" büyük ve kehribar.
 - **Yıl şeridi**: sağ kenarda yüzen dikey hap ('26 '25 …), %92 opak kare zemini + gölge; yalnızca kaydırırken görünür; aktif yıl kehribar; dokununca Tüm videolar o yıldan açılır.
-- **Oynatıcı**: üst çubukta geri · sayaç "0214 / 1284" (geçerli kare kehribar, Big Shoulders; altında klasör adı BÜYÜK HARF) · tam ekran · ⋮. Sağ sütunda Beğen (aktifken kehribar dolu, altında toplam "×N"; 0 ise yok), Paylaş (kutudan çıkan ok), Hız (1×; 1× değilse kehribar), Kilit; düğmeler 46 dp (simge 21 dp), köşe 18 dp, aralık 10 dp, zemin perde. Favori sütunda değil: ⋮ menüsünde ve alt bilgide ★ işaretiyle. Alt bilgi üç satır: tarih + saat (Inter SemiBold); "★ Favori · 12. kez izliyorsun" (ilk izlemede "İlk kez izliyorsun"); yalnız bir durum açıkken Sessiz / %200 / Uyku / A-B (küçük simge + metin, emoji yok). ⋮ menüsü: silme modu, favori, listeye ekle, sırala, beğeniyi geri al, sessize al, %200 ses, uyku, PiP, A-B tekrarı, kırp/sıkıştır, kareyi kaydet, bilgi; sütuna sığmayan düğmeler menünün başına eklenir.
+- **Oynatıcı**: üst çubukta geri · sayaç "0214 / 1284" (geçerli kare kehribar, Big Shoulders; altında klasör adı BÜYÜK HARF) · tam ekran · ⋮. Sağ sütunda Beğen (aktifken kehribar dolu, altında toplam "×N"; 0 ise yok), Paylaş (kutudan çıkan ok), Hız (1×; 1× değilse kehribar), Kilit; düğmeler 46 dp (simge 21 dp), köşe 18 dp, aralık 10 dp, zemin perde. Favori sütunda değil: ⋮ menüsünde ve alt bilgide ★ işaretiyle. Alt bilgi üç satır: tarih + saat (Inter SemiBold); "★ Favori · 12. kez izliyorsun" (ilk izlemede "İlk kez izliyorsun"); yalnız bir durum açıkken Sessiz / %200 / Uyku / A-B (küçük simge + metin, emoji yok). ⋮ menüsü ayrı maddede.
+- **⋮ menüsü**: alttan gelen kart (üst köşe 24 dp, kare zemini, arkada %42 karartma). Sırası: aç/kapa kutuları (Favori · Sessiz · %200 · Pencere; açık olan kehribar, dokununca menü açık kalır) → sütuna sığmayan düğmeler → durumu sağında yazan satırlar (Sıra, Beğeniler, Uyku zamanlayıcısı, A-B tekrar; bir şey açıksa durumu kehribar) → iki sütun iş kutuları (Listeye ekle, Kırp / sıkıştır, Kareyi kaydet, Video bilgisi) → en altta Silme modu. Kırmızı yalnızca silme simgesinin zeminindedir. Alt listeler ikinci bir menü açmaz, aynı kartın içinde yandan gelir. Fotoğrafta yalnızca Favori · Listeye ekle · Bilgi kutuları ile Sıra ve Beğeniler kalır. Kart kendi penceresini açmaz (tam ekranda sistem çubukları geri gelmesin).
+- **Ayarlar**: satırlar doğrudan zemin üstünde; kart yalnızca kayıt klasörü için. Bölüm adı Big Shoulders 24. Aç/kapa: satırın tamamı dokunulur, sağda 48×28 anahtar (açık: koyu kehribar yol, kehribar topuz). Seçim: yan yana yazılar, seçilenin altına kayan kehribar çizgi (medya seçicisiyle aynı). Kenara basılı tutma, videonun üstünde %25'lik bölgelere dokunularak ayarlanır. Açıklamalar tek cümle.
 - **İlerleme çubuğu**: dinlenirken 10 dp yüksekliğinde 12 parçalı ince şerit (izlenen kısım kehribar, kalan %28 krem); 3 dp kehribar oynatma çizgisi. Parmakla sarılırken şerit 24 dp'ye kalınlaşır, üstünde tek önizleme karesi + süre ("02:14 / 05:40") gösterir, bırakınca küçülür. Çok kare çıkarılmaz: eski telefonda takılır.
 - **Sıradaki hapı**: en altta ortada, 30 dp yükseklikte hap (dokunma alanı 44 dp). Kapalıyken "Sıradaki ↑ 0215 · 0:42" sönük kenarlı; açıkken "Otomatik ↑ 0215 · 0:42" kehribar kenar ve oklu. Dokununca otomatik geçiş açılıp kapanır ve kısa bir bilgi baloncuğu çıkar. Sıradaki fotoğrafsa süre yazılmaz; son karede ve silme modunda hap gizlenir.
 - **Oynatıcı ölçü durumları**: düzen ekranın değil pencerenin yüksekliğine bakar. Normal (≥ 560 dp): düğme 46 dp, aralık 10 dp, hap altta ortada. Sıkışık (360–559 dp; yatay, yarım ekran): düğme 44 dp, aralık 8 dp, hap alt bilginin 3. satırı olur, üst çubuk 48 dp. Çok sıkışık (< 360 dp): sıkışık + beğeni sayısı ve 2.–3. bilgi satırı gizli. Sütun sığdırma sırası: Sil (silme modunda) → Beğen → Paylaş → Hız → Kilit; sığmayanlar sondan başlayarak ⋮'ye düşer, Beğen asla düşmez.
 - **Tanıtım**: ilk açılışta 3 kart (0001 kaydır, 0002 kenar hareketleri ve kilit, 0003 çok izlediğin büyür), her zaman "Geç"; son kartta "Başla". Yalnız ilk açılışta bir kez; tekrar gösterilmez (Arda, 2026-12-12).
+
+## Motion
+
+- Yalnızca kaydırma, ölçek ve saydamlık canlandırılır; hepsi çizim aşamasında (`graphicsLayer { }`, `drawBehind`). Boyut, dolgu, ağırlık canlandırılmaz: her karede yeniden yerleşim eski telefonu takar.
+- Tek eğri: `MakaraEase` (hızlı başlar, yumuşak durur). Açılışta kendiliğinden oynayan hareket yok; her hareket bir dokunuşun cevabıdır.
+- **Alt menü**: kehribar kutu yeni sekmeye kayar (320 ms), adı içinde belirir (160 ms).
+- **Film sarma**: ay ya da medya modu değişince yeni film düğmelerin yönünden sarılır (440 ms). Şerit kaydıkça delikler filmle birlikte kayar.
+- **Karesinden açılma**: ana ekranda dokunulan kare büyüyüp oynatıcıdaki yerine oturur (340 ms), aynı videodan çıkınca karesine döner (280 ms). Ana ekran kaldığı yerden devam eder; kare ekranda değilse video yerinde söner. Oynatıcı hareketin son %3'ünde hazırlanır ki ağır kare görünmesin.
+- **Sarılanlar**: izledikçe sırası değişen kutu eski yerinden yenisine kayar (480 ms).
+- **Alttan gelen kart**: 340 ms açılır, 240 ms kapanır, parmakla aşağı çekilir.
+- **Hafif mod** (az bellekli telefon, pil tasarrufu, animasyonlar kapalı; `rememberLightMotion`): büyük kaymaların yerine 120–140 ms saydamlık geçişi, mozaik yerinde değişir.
 
 ## Do's and Don'ts
 

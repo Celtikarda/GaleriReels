@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
@@ -42,6 +43,10 @@ class UpdateChecker(context: Context) {
     var showPrompt by mutableStateOf(false)
         private set
     var checking by mutableStateOf(false)
+        private set
+
+    /** GitHub'a en son başarıyla ne zaman bakıldı (ayarlarda yazar); hiç bakılmadıysa 0 */
+    var lastCheck by mutableLongStateOf(prefs.getLong(KEY_LAST_CHECK, 0L))
         private set
 
     fun updateEnabled(enabled: Boolean) {
@@ -88,6 +93,7 @@ class UpdateChecker(context: Context) {
             putLong(KEY_LAST_CHECK, now)
             putString(KEY_CACHED, latest.toJson())
         }
+        lastCheck = now
         apply(latest, prompt = !force)
         return available != null
     }

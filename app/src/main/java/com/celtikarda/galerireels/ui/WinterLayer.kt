@@ -1,10 +1,8 @@
 package com.celtikarda.galerireels.ui
 
 import android.content.Context
-import android.os.PowerManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -63,13 +61,6 @@ internal object WinterSnow {
 }
 
 private val ConfettiColors = listOf(Makara.Amber, Makara.Cream, Makara.CreamSoft, Color(0xFFE07A3F), Makara.Muted)
-
-/** Animasyonlar kapalıysa ya da pil tasarrufu açıksa efekt çizilmez */
-private fun effectsAllowed(context: Context): Boolean {
-    val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-    val power = context.getSystemService(PowerManager::class.java)
-    return scale > 0f && power?.isPowerSaveMode != true
-}
 
 /**
  * Ana ekranda kış: kar yağar, hiçbir yerde birikmez. 31 Aralık ve 1 Ocak'ta

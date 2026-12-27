@@ -75,7 +75,9 @@ class VideoThumbFetcher(private val data: VideoThumb, private val options: Optio
         val context = options.context
         val bitmap = loadThumbBitmap(context, data.uri, data.maxSize, data.allowLarge)
             ?: throw IOException("Küçük resim alınamadı: ${data.uri}")
-        return ImageFetchResult(image = bitmap.asImage(), isSampled = true, dataSource = DataSource.DISK)
+        // isSampled false: boy zaten önbellek anahtarında (maxSize). true iken Coil kutudan küçük resmi
+        // yetersiz sayıp her görünüşte yeniden okuyordu (ana ekranda 26 resim için 39 okuma).
+        return ImageFetchResult(image = bitmap.asImage(), isSampled = false, dataSource = DataSource.DISK)
     }
 
     class Factory : Fetcher.Factory<VideoThumb> {

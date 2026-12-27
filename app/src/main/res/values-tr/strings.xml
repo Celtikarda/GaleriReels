@@ -17,8 +17,6 @@
     <string name="download">İndir</string>
     <string name="on">Açık</string>
     <string name="off">Kapalı</string>
-    <string name="turn_on">Aç</string>
-    <string name="turn_off">Kapat</string>
     <string name="yes">Evet</string>
     <string name="no">Hayır</string>
     <string name="play">Oynat</string>
@@ -52,7 +50,6 @@
     <string name="size_cleaned">%1$s temizlendi</string>
     <string name="trim_compress">Kırp / sıkıştır</string>
     <string name="speed_x">Oynatma hızı: %1$s</string>
-    <string name="report_problem">Sorun bildir</string>
     <string name="report_this">Sorunu bildir</string>
     <string name="brightness">Parlaklık</string>
     <string name="volume">Ses</string>
@@ -68,7 +65,6 @@
     <string name="list_two">%1$s ve %2$s</string>
     <string name="language">Dil / Language</string>
     <string name="language_system">Telefonun dili</string>
-    <string name="language_explain">Telefonun dili seçiliyken telefonun Türkçe ise uygulama Türkçe, değilse İngilizce görünür.</string>
     <string name="mode_videos">Videolar</string>
     <string name="mode_photos">Fotoğraflar</string>
     <string name="mode_all">Tümü</string>
@@ -205,65 +201,45 @@
     <string name="save_failed">Kaydedilemedi: %1$s</string>
     <string name="saving_pct">Kaydediliyor… %%%1$d</string>
     <string name="media_mode">Medya modu</string>
-    <string name="media_mode_explain">Uygulamada sadece videoları, sadece fotoğrafları ya da ikisini birden Reels gibi dikey kaydırarak gezebilir ve sola kaydırarak temizleyebilirsin.</string>
-    <string name="media_mode_explain_no_clean">Uygulamada sadece videoları, sadece fotoğrafları ya da ikisini birden Reels gibi dikey kaydırarak gezebilirsin.</string>
-    <string name="selected_mode">Seçili mod</string>
-    <string name="in_gallery">Galeride</string>
-    <string name="likes_and_views">Beğeniler ve izlenmeler</string>
     <string name="save_folder">Kayıt klasörü</string>
     <string name="not_selected">Seçilmedi</string>
-    <string name="last_saved">Son kayıt</string>
-    <string name="files">Dosyalar</string>
-    <string name="saved_label">Kayıtlı</string>
-    <string name="streak">Seri</string>
-    <string name="streak_value">%1$s gün üst üste (en uzun %2$s gün)</string>
     <string name="no_folder_warning">Klasör seçilmedi: uygulamayı silersen beğenilerin ve izlenmelerin kaybolur.</string>
     <string name="change_folder">Klasörü değiştir</string>
-    <string name="reinstall_hint">Uygulamayı silip yeniden kurarsan aynı klasörü (Documents › GaleriReels) seçmen yeterli; beğenilerin ve izlenmelerin geri gelir.</string>
-    <string name="today">Bugün</string>
-    <string name="total">Toplam</string>
-    <string name="trash_empty">Çöp kutusunda uygulamanın sildiği içerik yok.</string>
-    <string name="trash_info">Çöp kutusunda %1$s (%2$s). Telefon bunları silindikten 30 gün sonra kendiliğinden siler; o zamana kadar geri getirebilirsin. Yerin hemen açılması için kalıcı olarak silebilirsin.</string>
+    <string name="reinstall_hint">Uygulamayı silip yeniden kurarsan bu klasörü seç, hepsi geri gelir.</string>
+    <string name="trash_empty">Çöp kutusu boş</string>
+    <string name="trash_info">Telefon 30 gün dolunca kendisi siler. O zamana kadar geri getirebilirsin.</string>
     <string name="restore">Geri getir</string>
     <string name="delete_permanently">Kalıcı olarak sil</string>
     <string name="pin_saved">PIN kaydedildi</string>
-    <string name="hidden_explain">Ana ekranda bir klasöre basılı tutup «Klasörü gizle»yi seçerek gizleyebilirsin. Gizlenen klasörler Tüm videolar, Tarihte bugün ve Temizlik önerilerine girmez.</string>
+    <string name="hidden_explain">Tüm videolarda, Tarihte bugünde ve Temizlikte çıkmazlar.</string>
     <string name="pin_locked">PIN ile kilitli.</string>
-    <string name="no_hidden">Gizlenmiş klasör yok.</string>
+    <string name="no_hidden">Gizlenen klasör yok. Ana ekranda bir klasöre basılı tutunca gizlenir.</string>
     <string name="hidden_album_line">%1$s · İzlemek için dokun</string>
     <string name="hidden_playing">Oynatılıyor</string>
     <string name="show_all_n">Tümünü göster (%1$s)</string>
-    <string name="pin_on_explain">PIN açık: bu liste PIN ya da telefonunun kilidiyle (parmak izi) açılır. Uygulamadan çıkınca tekrar kilitlenir.</string>
-    <string name="pin_off_explain">PIN koyarsan bu listeyi görmek ve klasörleri geri açmak için PIN sorulur.</string>
+    <string name="pin_on_explain">Bu liste PIN ya da parmak iziyle açılıyor, uygulamadan çıkınca kilitlenir.</string>
+    <string name="pin_off_explain">Bu liste PIN ya da parmak iziyle açılır.</string>
     <string name="change_pin">PIN\'i değiştir</string>
     <string name="pin_removed">PIN kaldırıldı</string>
     <string name="remove_pin">PIN\'i kaldır</string>
     <string name="set_pin">PIN koy</string>
     <string name="playback">Oynatma</string>
-    <string name="bg_play_explain">Arka planda oynatma açıkken uygulamadan çıksan ya da ekranı kapatsan bile videonun sesi devam eder ve bildirim çubuğunda oynatıcı görünür.</string>
-    <string name="status">Durum</string>
-    <string name="volume_key_boost" formatted="false">Ses tuşuyla %200 yükseltme</string>
-    <string name="volume_key_boost_explain" formatted="false">Telefonun sesi zaten max iken izlerken ses açma tuşuna her basışta video %20 daha yükselir, %200\'e kadar. Ses kısma tuşu önce yükseltmeyi azaltır.</string>
+    <string name="bg_play_explain">Ekran kapansa da ses sürer, bildirimde oynatıcı görünür.</string>
+    <string name="volume_key_boost" formatted="false">Ses tuşuyla %200\'e çık</string>
+    <string name="volume_key_boost_explain" formatted="false">Telefonun sesi sondayken her basış %20 daha açar.</string>
     <string name="own_volume_bar" formatted="false">Su gibi akan ses çubuğu</string>
-    <string name="own_volume_bar_explain" formatted="false">Reels\'te ses tuşlarına basınca uygulamanın su gibi akan çubuğu çıkar (%200\'e kadar yükseltebilir). Kapatırsan telefonun kendi ses çubuğu çıkar; tuşlar sadece telefonun sesini değiştirir.</string>
-    <string name="edge_hold">Kenarlara basılı tutma</string>
-    <string name="edge_hold_explain" formatted="false">Videoları izlerken ekranın sol veya sağ kenarına (%25) basılı tuttuğunda yapılacak işlemi seçebilirsin. Ekranın ortasına basılı tutmak her zaman arayüzü gizler (Net görünüm).</string>
-    <string name="hold_left">Sol kenara basılı tutunca</string>
-    <string name="hold_right">Sağ kenara basılı tutunca</string>
+    <string name="own_volume_bar_explain" formatted="false">Kapalıyken telefonun kendi çubuğu çıkar.</string>
+    <string name="edge_hold">Kenara basılı tutma</string>
+    <string name="edge_hold_explain" formatted="false">Kenarı seç, altından ne yapacağını belirle.</string>
     <string name="app_section">Uygulama</string>
-    <string name="version_label">Sürüm</string>
     <string name="source_code">Kaynak kodu</string>
-    <string name="feedback">Geri bildirim</string>
-    <string name="report_or_suggest">Sorun bildir / Öneri gönder</string>
-    <string name="updates">Güncellemeler</string>
-    <string name="updates_explain">Açıkken uygulama yeni sürüm çıkınca haber verir. Bunun için sadece GitHub\'daki son sürüm numarasına bakar; telefonundan hiçbir bilgi göndermez.</string>
-    <string name="notification">Bildirim</string>
-    <string name="new_version_label">Yeni sürüm</string>
-    <string name="version_ready">%1$s hazır, indir</string>
-    <string name="up_to_date">En son sürümü kullanıyorsun (%1$s)</string>
+    <string name="report_or_suggest">Sorun bildir, öneri gönder</string>
+    <string name="updates_explain">Yalnızca GitHub\'daki sürüm numarasına bakar, telefonundan bilgi göndermez.</string>
+    <string name="version_ready">%1$s hazır</string>
+    <string name="up_to_date">En son sürüm bu</string>
     <string name="no_connection">Bağlanılamadı, internet bağlantını kontrol et</string>
     <string name="checking">Bakılıyor…</string>
-    <string name="check_now">Şimdi kontrol et</string>
+    <string name="check_now">Şimdi bak</string>
     <string name="issue_photo">Fotoğraf görüntüleme sorunu (%1$s)</string>
     <string name="issue_video">Video oynatma sorunu (%1$s)</string>
     <string name="issue_general">Sorun bildirimi / Öneri</string>
@@ -301,7 +277,6 @@
     <string name="marked_delete">Silinecekler listesine eklendi</string>
     <string name="no_more_videos">Gösterilecek video kalmadı</string>
     <string name="sort_by">Sıra</string>
-    <string name="sort_by_current">Sıra: %1$s</string>
     <string name="sort_shuffle">Karışık</string>
     <string name="sort_newest">En yeni</string>
     <string name="sort_oldest">En eski</string>
@@ -354,18 +329,9 @@
     <string name="mute_action">Sessize al</string>
     <string name="unmute_action">Sesi aç</string>
     <string name="more">Diğer</string>
-    <string name="fav_remove">Favorilerden çıkar</string>
-    <string name="fav_add">Favorilere ekle</string>
-    <string name="normal_volume" formatted="false">Normal ses (%100)</string>
-    <string name="boost_volume" formatted="false">Sesi yükselt (%200)</string>
     <string name="sleep_left_short">%1$d dk</string>
-    <string name="sleep_left">Uyku zamanlayıcısı: %1$s dk kaldı</string>
     <string name="sleep_timer">Uyku zamanlayıcısı</string>
     <string name="pip_play">Küçük pencerede oynat</string>
-    <string name="ab_mark_a">A-B tekrar: A noktasını işaretle</string>
-    <string name="ab_mark_b">A-B tekrar: B noktasını işaretle</string>
-    <string name="ab_turn_off">A-B tekrarını kapat</string>
-    <string name="save_frame">Bu kareyi fotoğraf olarak kaydet</string>
     <string name="photo_info">Fotoğraf bilgisi</string>
     <string name="video_info">Video bilgisi</string>
     <string name="playback_speed">Oynatma hızı</string>
@@ -511,12 +477,11 @@
     <string name="list_empty_short">Boş</string>
     <string name="add_to_list">Listeye ekle</string>
     <string name="when_ends_title">Video bitince</string>
-    <string name="when_ends_explain">Reels\'te bir video bitince sıradakine mi geçilsin, yoksa başa mı sarılsın.</string>
     <string name="when_ends_next_short">Sıradakine geç</string>
     <string name="when_ends_replay_short">Başa sar</string>
     <string name="normalize_title">Ses dengeleme</string>
-    <string name="normalize_explain">Çok kısık ve çok yüksek videoların sesini birbirine yaklaştırır.</string>
-    <string name="bg_play_title">Arka planda oynatma</string>
+    <string name="normalize_explain">Çok kısık ve çok yüksek videoları birbirine yaklaştırır.</string>
+    <string name="bg_play_title">Arka planda oynat</string>
     <string name="tutorial_skip">Geç</string>
     <string name="tutorial_next">İleri</string>
     <string name="tutorial_start">Başla</string>
@@ -594,9 +559,44 @@
     <string name="notify_yes">Evet</string>
     <string name="notify_no">Hayır</string>
     <string name="notify_effects_section">Bildirim ve efektler</string>
-    <string name="memories_notify_title">Anı bildirimleri</string>
-    <string name="memories_notify_explain">Geçmiş yıllarda tam bugün çektiğin bir video varsa akşam 19:00 civarı tek bildirim gelir. O gün anı yoksa hiçbir şey gelmez.</string>
+    <string name="memories_notify_title">Anı bildirimi</string>
+    <string name="memories_notify_explain">Geçmiş yıllarda bugün video çektiysen 19.00 gibi haber verir.</string>
     <string name="memories_notify_blocked">Bildirimler telefonun ayarlarında kapalı.</string>
     <string name="seasonal_title">Mevsim efektleri</string>
-    <string name="seasonal_explain">Aralık ve Ocak\'ta ana ekranda kar yağar. Yılbaşında konfeti. Video izlerken hiç görünmez.</string>
+    <string name="seasonal_explain">Aralık ve Ocak\'ta ana ekrana kar yağar, yılbaşında konfeti.</string>
+    <string name="close_menu">Menüyü kapat</string>
+    <string name="fav_label">Favori</string>
+    <string name="info_label">Bilgi</string>
+    <string name="boost_label" formatted="false">%200</string>
+    <string name="pip_label">Pencere</string>
+    <string name="likes_row">Beğeniler</string>
+    <string name="like_remove_one">Birini geri al</string>
+    <string name="like_remove_all">Hepsini kaldır</string>
+    <string name="ab_row">A-B tekrar</string>
+    <string name="ab_waiting_b">A %1$s, B\'yi seç</string>
+    <string name="ab_between">%1$s - %2$s</string>
+    <string name="save_frame_short">Kareyi kaydet</string>
+    <string name="general">Genel</string>
+    <string name="trash_section">Çöp kutusu</string>
+    <string name="last_saved_at">Son kayıt: %1$s</string>
+    <string name="streak_best">üst üste, en uzun %1$s</string>
+    <string name="edge_middle">Ortası hep\nnet görünüm</string>
+    <string name="trash_waiting">%1$s, %2$s bekliyor</string>
+    <string name="trash_freed">Bugün %1$s, toplam %2$s yer açtın.</string>
+    <string name="version_line">Sürüm %1$s</string>
+    <string name="checked_today">Bugün bakıldı</string>
+    <string name="checked_on">Son bakış: %1$s</string>
+    <string name="download_update">İndir</string>
+    <string name="update_notify">Yeni sürüm bildirimi</string>
+    <string name="opens_github">GitHub\'da açılır</string>
+    <plurals name="likes_word">
+        <item quantity="one">beğeni</item>
+        <item quantity="other">beğeni</item>
+    </plurals>
+    <plurals name="views_word">
+        <item quantity="one">izlenme</item>
+        <item quantity="other">izlenme</item>
+    </plurals>
+    <string name="hold_left">Sol kenara basılı tutunca</string>
+    <string name="hold_right">Sağ kenara basılı tutunca</string>
 </resources>

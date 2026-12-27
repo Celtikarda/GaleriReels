@@ -407,13 +407,13 @@ internal fun TopBar(
     albumName: String,
     fullscreen: Boolean,
     metrics: PlayerMetrics,
-    /** ⋮ menüsünün içeriği; ⋮ düğmesine bağlı açılır */
-    menu: @Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit,
+    /** ⋮ menüsü açıkken düğmenin arkası dolar */
+    menuOpen: Boolean,
+    onMenu: () -> Unit,
     onBack: () -> Unit,
     onToggleFullscreen: () -> Unit,
     onHideUi: () -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     // Sayaç tam ortada dursun: iki yanda, düğmesi çok olan tarafın genişliği kadar boşluk
     val sideDp = BarButtonDp * if (fullscreen) 3 else 2
     Box(
@@ -458,10 +458,12 @@ internal fun TopBar(
                 str(if (fullscreen) R.string.exit_fullscreen else R.string.fullscreen),
                 onToggleFullscreen,
             )
-            Box {
-                BarButton(R.drawable.ic_more_vert, str(R.string.more), { menuOpen = true })
-                menu(menuOpen) { menuOpen = false }
-            }
+            BarButton(
+                R.drawable.ic_more_vert,
+                str(R.string.more),
+                onMenu,
+                if (menuOpen) Modifier.background(Makara.Surface, CircleShape) else Modifier,
+            )
         }
     }
 }

@@ -105,9 +105,14 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
 
     /** video anahtarı → bilgiler */
     private val stats = mutableStateMapOf<String, VideoStat>()
-    /** gün → video anahtarı → o gün kaç kez izlendi (sadece ana iş parçacığında) */
+    /**
+     * gün → video anahtarı → o gün kaç kez izlendi. Yalnızca ana iş parçacığında değişir; ana ekranın
+     * verisi arka planda hesaplanırken de okunduğu için değiştiren ve arkada okuyan yerler
+     * [historyLock] ile korunur.
+     */
     private val days = HashMap<String, HashMap<String, Int>>()
     private val activeDays = sortedSetOf<String>()
+    private val historyLock = Any()
     /** gün → o gün temizlenen bayt */
     private val cleaned = mutableStateMapOf<String, Long>()
 
@@ -230,10 +235,12 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         historyRevision
         val prefix = month.toString() // "2026-10"
         val totals = HashMap<String, Int>()
-        for ((date, dayCounts) in days) {
-            if (!date.startsWith(prefix)) continue
-            for ((key, count) in dayCounts) {
-                if (count > 0) totals[key] = (totals[key] ?: 0) + count
+        synchronized(historyLock) {
+            for ((date, dayCounts) in days) {
+                if (!date.startsWith(prefix)) continue
+                for ((key, count) in dayCounts) {
+                    if (count > 0) totals[key] = (totals[key] ?: 0) + count
+                }
             }
         }
         return totals
@@ -244,8 +251,10 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         historyRevision
         val prefix = month.toString()
         val seen = HashSet<String>()
-        activeDays.filterTo(seen) { it.startsWith(prefix) }
-        days.keys.filterTo(seen) { it.startsWith(prefix) }
+        synchronized(historyLock) {
+            activeDays.filterTo(seen) { it.startsWith(prefix) }
+            days.keys.filterTo(seen) { it.startsWith(prefix) }
+        }
         cleaned.entries.filter { it.key.startsWith(prefix) && it.value > 0 }.mapTo(seen) { it.key }
         return seen.size
     }
@@ -263,7 +272,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     fun yearDayViews(year: Int): Map<String, Map<String, Int>> {
         historyRevision
         val prefix = "$year-"
-        return days.filterKeys { it.startsWith(prefix) }.mapValues { HashMap(it.value) }
+        return synchronized(historyLock) { days.filterKeys { it.startsWith(prefix) }.mapValues { HashMap(it.value) } }
     }
 
     /** Verilen yılda gün gün temizlenen bayt */
@@ -277,7 +286,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     fun yearActiveDays(year: Int): Set<String> {
         historyRevision
         val prefix = "$year-"
-        return activeDays.filterTo(HashSet()) { it.startsWith(prefix) }
+        return synchronized(historyLock) { activeDays.filterTo(HashSet()) { it.startsWith(prefix) } }
     }
 
     /** Verilen yılda beğenilen video sayısı */
@@ -420,9 +429,11 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     fun addView(key: String) {
         val current = stat(key)
         stats[key] = current.copy(views = current.views + 1, lastViewedAt = System.currentTimeMillis())
-        val day = days.getOrPut(today()) { HashMap() }
-        day[key] = (day[key] ?: 0) + 1
-        activeDays.add(today())
+        synchronized(historyLock) {
+            val day = days.getOrPut(today()) { HashMap() }
+            day[key] = (day[key] ?: 0) + 1
+            activeDays.add(today())
+        }
         historyRevision++
         scheduleSave()
     }
@@ -432,7 +443,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         val now = System.currentTimeMillis()
         videos.forEach { trashed += TrashedVideo(it.id, it.key, it.name, it.sizeBytes, now, it.isPhoto) }
         cleaned[today()] = cleanedToday + videos.sumOf { it.sizeBytes }
-        activeDays.add(today())
+        synchronized(historyLock) { activeDays.add(today()) }
         historyRevision++
         scheduleSave()
     }
@@ -456,7 +467,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
 
     /** Uygulamanın bugün açıldığını kaydeder (başarımlarda "üst üste gün" için) */
     fun markActiveToday() {
-        if (activeDays.add(today())) {
+        if (synchronized(historyLock) { activeDays.add(today()) }) {
             historyRevision++
             scheduleSave()
         }
@@ -605,11 +616,13 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     /** Okunan veriyi şimdikilerle birleştirir: en çok izlenme, en son değişen beğeni */
     private fun absorb(saved: SavedData) {
         saved.videos.forEach { (key, other) -> stats[key] = merge(stat(key), other) }
-        saved.days.forEach { (date, counts) ->
-            val day = days.getOrPut(date) { HashMap() }
-            counts.forEach { (key, n) -> day[key] = maxOf(day[key] ?: 0, n) }
+        synchronized(historyLock) {
+            saved.days.forEach { (date, counts) ->
+                val day = days.getOrPut(date) { HashMap() }
+                counts.forEach { (key, n) -> day[key] = maxOf(day[key] ?: 0, n) }
+            }
+            activeDays += saved.activeDays
         }
-        activeDays += saved.activeDays
         saved.cleaned.forEach { (date, bytes) -> cleaned[date] = maxOf(cleaned[date] ?: 0L, bytes) }
         saved.trash.forEach { t -> if (trashed.none { it.id == t.id }) trashed += t }
         // Aynı başarım iki kayıtta da açılmışsa ilk açıldığı an geçerli

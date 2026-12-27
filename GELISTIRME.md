@@ -78,6 +78,12 @@ Commit e-postası: hesap e-postayı gizli tutuyor, repoda `user.email` GitHub'ı
 | `ui/ReelsScreen` | Reels ekranı (temizlik modu da burada: `Album.CLEANUP`) |
 | `ui/RecapScreen`, `ui/AchievementsScreen` | Aylık özet ve başarımlar ekranları |
 | `ui/AlbumsScreen`, `ui/SettingsScreen`, `ui/GaleriReelsApp` | Ana ekran, ayarlar, ekran akışı |
+| `HomeData` | Ana ekranda görünen her şeyin hesaplanmış hâli; arka planda hesaplanır, ekran hazır paketi gösterir |
+| `ui/HomeMotion` | Ana ekranın hareketleri: videonun karesinden açılıp karesine dönmesi, mozaikte sıra değişimi; oynatıcı açıkken ana ekranın beklediği `Backstage` |
+| `ui/Motion` | Ortak hareket eğrisi ve hafif mod (`rememberLightMotion`: az bellek, pil tasarrufu, animasyon kapalı) |
+| `ui/BottomSheet`, `ui/ReelsMenu` | Alttan gelen kart ve oynatıcının ⋮ menüsü |
+| `ui/SettingsParts` | Ayarların parçaları: anahtarlı satır, altı çizgili seçim, kenar seçici |
+| `ui/FitWords` | Dar kutuda büyük yazıyı en uzun kelime sığacak kadar küçültür |
 | `AppLanguage` | Uygulama dili (telefonun dili / Türkçe / English) ve `str()` / `plural()` metin yardımcıları |
 
 ## Diller
@@ -118,6 +124,11 @@ Commit e-postası: hesap e-postayı gizli tutuyor, repoda `user.email` GitHub'ı
 
 ## Bilinen tuzaklar
 
+- **Ana ekran oynatıcının arkasında kurulu kalır (`Backstage`).** Bellekten çıkarılırsa video kapanınca
+  tek karede baştan kurulur, vivo'da dönüş hareketi 118-174 ms donuyordu. `AlbumsScreen`'e yeni veri
+  eklerken `vm`'den doğrudan okuma: `HomeData`'ya koy, yoksa video izlenirken ana ekran arkada yeniden
+  çizilir. Ekran artık sıfırdan kurulmadığı için sırası değişen yatay şeritler `rememberStripState`
+  kullanır; yoksa başa geçen kare solda, ekran dışında kalır.
 - **VLC yazı tipi taraması:** VLC altyazı için telefondaki bütün yazı tiplerini tarıyor (vivo'da
   342 dosya); önbellek yokken yarım dakika sürüyor ve video açılmıyordu. `--no-spu
   --text-renderer=none` ile kapalı; açmayın.

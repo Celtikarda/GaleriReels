@@ -1,10 +1,8 @@
 package com.celtikarda.galerireels.ui
 
 import android.content.Context
-import android.os.PowerManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -64,19 +62,13 @@ internal object WinterSnow {
 
 private val ConfettiColors = listOf(Makara.Amber, Makara.Cream, Makara.CreamSoft, Color(0xFFE07A3F), Makara.Muted)
 
-/** Animasyonlar kapalıysa ya da pil tasarrufu açıksa efekt çizilmez */
-private fun effectsAllowed(context: Context): Boolean {
-    val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-    val power = context.getSystemService(PowerManager::class.java)
-    return scale > 0f && power?.isPowerSaveMode != true
-}
-
 /**
  * Ana ekranda kış: kar yağar, hiçbir yerde birikmez. 31 Aralık ve 1 Ocak'ta
  * günde bir kez konfeti. Dokunuşları almaz (pointer girdisi yok), sadece çizer.
+ * [hidden] iken (oynatıcı açık, ana ekran arkasında bekliyor) taneler olduğu yerde durur.
  */
 @Composable
-fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
+fun WinterLayer(enabled: Boolean, hidden: Boolean = false, modifier: Modifier = Modifier) {
     val season = remember { seasonOf(LocalDate.now()) }
     if (!enabled || season == Season.NONE) return
     val context = LocalContext.current
@@ -87,8 +79,8 @@ fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
 
     val density = LocalDensity.current
     val sim = remember(density.density) { WinterSnow.sim(density.density) }
-    DisposableEffect(Unit) {
-        WinterSnow.showing = true
+    DisposableEffect(hidden) {
+        WinterSnow.showing = !hidden
         onDispose { WinterSnow.showing = false }
     }
     val confettiToday = remember {
@@ -104,8 +96,8 @@ fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
     if (confettiToday) remember { sim.startConfetti() }
 
     var frame by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(resumed) {
-        if (!resumed) return@LaunchedEffect
+    LaunchedEffect(resumed, hidden) {
+        if (!resumed || hidden) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now ->

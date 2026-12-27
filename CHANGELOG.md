@@ -2,6 +2,16 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
+## 2.5 (27 Aralık 2026)
+
+- Ana sayfada bir videoya dokununca video kendi karesinden büyüyerek açılıyor, kapatınca karesine geri dönüyor.
+- Ayarlar yeniden düzenlendi. Her ayar için ayrı kutu yerine anahtarlı satırlar var, aradığını bulmak kolaylaştı.
+- Oynatıcıdaki üç nokta menüsü artık alttan açılıyor.
+- Alt menüde açık olan sekmenin adı yazıyor.
+- Video kapatınca ana sayfa kısa bir an donuyordu, büyük ölçüde geçti.
+- Videodan ya da başka sekmeden dönünce ana sayfa kaldığın yerde duruyor, başa atlamıyor.
+- Android 8-10: Documents'taki yedek klasörünün adı ayarlarda "SD kart" görünüyordu, düzeldi.
+
 ## 2.4.3 (23 Aralık 2026)
 
 - Fotoğraflar iki parmakla yakınlaşıyor. Bırakınca öyle kalıyor, parmağınla gezebiliyorsun; geri tuşu fotoğrafı eski boyuna döndürüyor.

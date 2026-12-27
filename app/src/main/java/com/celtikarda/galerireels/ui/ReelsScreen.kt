@@ -61,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -147,9 +148,10 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     var hideUi by rememberSaveable { mutableStateOf(false) }
     /** Ekran kilidi (dikeyde de, yatay tam ekranda da): dokunuşlar videoya gitmez (yatarken / cepteyken izlemek için) */
     var locked by remember { mutableStateOf(false) }
-    // Üst çubuktaki ⋮ menüsünden açılan hız ve uyku listeleri
-    var speedMenuOpen by remember { mutableStateOf(false) }
-    var sleepMenuOpen by remember { mutableStateOf(false) }
+    // Üst çubuktaki ⋮ menüsü: hangi öğe için açıldı, içinde hangi alt liste açık
+    var menuOpen by remember { mutableStateOf(false) }
+    var menuItem by remember { mutableStateOf<VideoItem?>(null) }
+    var menuPage by remember { mutableStateOf<MenuPage?>(null) }
     var lockHintTick by remember { mutableIntStateOf(0) }
     /** Tam ekranda iki parmakla yakınlaştırma: 0 videonun tamamı, 1 ekranı doldurur (kenarları kırpılır) */
     var videoZoom by rememberSaveable { mutableFloatStateOf(0f) }
@@ -158,6 +160,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     var lastZoomEnd by rememberSaveable { mutableFloatStateOf(0f) }
     /** Uyku zamanlayıcısının dolacağı an (SystemClock.elapsedRealtime); kapalıysa 0 */
     var sleepAt by rememberSaveable { mutableLongStateOf(0L) }
+    var sleepMinutes by rememberSaveable { mutableIntStateOf(0) }
     /** Küçük pencerede (resim içinde resim) oynuyor */
     var inPip by remember { mutableStateOf(false) }
     /** Küçük pencereye geçildi, uygulama henüz tekrar açılmadı: pencere kapanınca video durur */
@@ -337,6 +340,9 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
 
     val page = advancingTo ?: pagerState.settledPage
     val current = items.getOrNull(page)
+    // Kapanınca video kendi karesine döner: ana ekran geçişi ekrandakini buradan bilir
+    val homeMotion = LocalHomeMotion.current
+    SideEffect { homeMotion?.onScreen = current }
     val previous = items.getOrNull(page - 1)
     val next = items.getOrNull(page + 1)
 
@@ -597,6 +603,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         chipTick++
     }
     val pickSleep: (Int) -> Unit = { minutes ->
+        sleepMinutes = minutes
         sleepAt = if (minutes == 0) 0L else SystemClock.elapsedRealtime() + minutes * 60_000L
         chipText = if (minutes == 0) str(R.string.sleep_off) else plural(R.plurals.sleep_in, minutes, minutes)
         chipTick++
@@ -917,56 +924,13 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 albumName = current?.let { vm.albumNameOf(it) }?.takeIf { it.isNotBlank() } ?: album.name,
                 fullscreen = fullscreen,
                 metrics = metrics,
-                menu = { expanded, onDismiss ->
+                menuOpen = menuOpen,
+                onMenu = {
                     // ⋮'ye basıldığı andaki öğe tutulur: menü açıkken sayfa arkada değişse de
-                    // (otomatik geçiş) menü ve alt menüleri (sıra, hız, uyku) o öğe için çalışır
-                    val opened = remember { MenuTarget() }
-                    if (expanded && !opened.wasOpen) opened.item = current
-                    opened.wasOpen = expanded
-                    val item = opened.item ?: current
-                    if (item != null) {
-                        val itemActive = item.id == current?.id
-                        val itemActions = actionsFor(item, itemActive)
-                        PlayerMenu(
-                            expanded = expanded,
-                            onDismiss = onDismiss,
-                            state = PlayerMenuState(
-                                isPhoto = item.isPhoto,
-                                favorite = vm.isFavorite(item),
-                                likes = vm.likesOf(item),
-                                muted = muted,
-                                boost = boost,
-                                speed = speed,
-                                sleepAt = sleepAt,
-                                pipSupported = pipSupported,
-                                abLoop = playback.abLoop.takeIf { itemActive },
-                            ),
-                            actions = itemActions,
-                            onOpenSpeed = { speedMenuOpen = true },
-                            onOpenSleep = { sleepMenuOpen = true },
-                            sortOrder = if (deleting) null else vm.sortOrder,
-                            onPickSort = { order ->
-                                val index = vm.setSortOrder(order, item.id)
-                                chipText = order.title
-                                chipTick++
-                                scope.launch { pagerState.scrollToPage(index) }
-                            },
-                            overflow = (if (item.isPhoto) photoFit else videoFit).overflow,
-                        )
-                        // Hız ve uyku listeleri ⋮ menüsünden açılır, aynı yere bağlı
-                        SpeedMenu(
-                            expanded = speedMenuOpen,
-                            onDismiss = { speedMenuOpen = false },
-                            current = speed,
-                            onPick = itemActions.onPickSpeed,
-                        )
-                        SleepMenu(
-                            expanded = sleepMenuOpen,
-                            onDismiss = { sleepMenuOpen = false },
-                            onPick = itemActions.onPickSleep,
-                            sleepAt = sleepAt,
-                        )
-                    }
+                    // (otomatik geçiş) menü ve alt listeleri (sıra, hız, uyku) o öğe için çalışır
+                    menuItem = current
+                    menuPage = null
+                    menuOpen = current != null
                 },
                 onBack = leave,
                 onToggleFullscreen = { fullscreen = !fullscreen },
@@ -1084,6 +1048,37 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     color = if (fastForward || rewind) Makara.Amber else Makara.Cream,
                 )
             }
+        }
+
+        menuItem?.let { item ->
+            val itemActive = item.id == current?.id
+            PlayerMenu(
+                open = menuOpen && !inPip && !locked,
+                page = menuPage,
+                onPage = { menuPage = it },
+                onDismiss = { menuOpen = false },
+                state = PlayerMenuState(
+                    isPhoto = item.isPhoto,
+                    favorite = vm.isFavorite(item),
+                    likes = vm.likesOf(item),
+                    muted = muted,
+                    boost = boost,
+                    speed = speed,
+                    sleepAt = sleepAt,
+                    sleepMinutes = sleepMinutes,
+                    pipSupported = pipSupported,
+                    abLoop = playback.abLoop.takeIf { itemActive },
+                ),
+                actions = actionsFor(item, itemActive),
+                sortOrder = if (deleting) null else vm.sortOrder,
+                onPickSort = { order ->
+                    val index = vm.setSortOrder(order, item.id)
+                    chipText = order.title
+                    chipTick++
+                    scope.launch { pagerState.scrollToPage(index) }
+                },
+                overflow = (if (item.isPhoto) photoFit else videoFit).overflow,
+            )
         }
 
         if (askBeforeLeaving) {
@@ -1217,12 +1212,6 @@ private const val PIP_EXTRA = "pip"
 private const val PIP_PLAY_PAUSE = 1
 
 private const val PIP_NEXT = 2
-
-/** ⋮ menüsünün açıldığı öğe; durum değil, menü açılırken bir kez yazılır */
-private class MenuTarget {
-    var item: VideoItem? = null
-    var wasOpen = false
-}
 
 /** Küçük penceredeki düğme (oynat / durdur, sonraki); basılınca ReelsScreen'deki alıcıya gider */
 @androidx.annotation.RequiresApi(26)

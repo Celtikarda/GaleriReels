@@ -1,5 +1,13 @@
 package com.celtikarda.galerireels.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,15 +30,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -41,8 +60,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.celtikarda.galerireels.Album
 import com.celtikarda.galerireels.MediaMode
-import com.celtikarda.galerireels.MonthlyRecap
 import com.celtikarda.galerireels.MonthReel
+import com.celtikarda.galerireels.MonthlyRecap
 import com.celtikarda.galerireels.MosaicTile
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.Strings
@@ -86,20 +105,48 @@ internal fun SectionTitle(text: String, action: String? = null, onAction: (() ->
     }
 }
 
-/** Film delikleri sırası (12×8 dp, zemin renginde) */
+/** Film delikleri sırası (12×8 dp, zemin renginde); tek çizim, delik başına kutu yok */
 @Composable
 internal fun Perforations(count: Int, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        repeat(count) {
-            Box(Modifier.size(width = 12.dp, height = 8.dp).clip(MakaraShape.Frame).background(Makara.Black))
+    Spacer(
+        modifier.fillMaxWidth().height(18.dp).drawBehind {
+            val edge = 6.dp.toPx()
+            val step = (size.width - 2 * edge - 12.dp.toPx()) / (count - 1)
+            repeat(count) { drawHole(edge + it * step) }
         }
-    }
+    )
 }
+
+private fun DrawScope.drawHole(x: Float) {
+    drawRoundRect(Makara.Black, topLeft = Offset(x, 5.dp.toPx()), size = Size(12.dp.toPx(), 8.dp.toPx()), cornerRadius = CornerRadius(2.dp.toPx()))
+}
+
+/** Makara şeridinin kenarı: her karede üç delik, film kaydıkça delikler de onunla kayar */
+@Composable
+private fun FilmEdge(state: LazyListState) {
+    Spacer(
+        Modifier.fillMaxWidth().height(18.dp).drawBehind {
+            val frame = (STRIP_FRAME_DP + STRIP_GAP_DP).dp.toPx()
+            val step = frame / 3
+            val rolled = state.firstVisibleItemIndex * frame + state.firstVisibleItemScrollOffset
+            var x = 6.dp.toPx() + (step - 12.dp.toPx()) / 2 - rolled % step - step
+            while (x < size.width) {
+                drawHole(x)
+                x += step
+            }
+        }
+    )
+}
+
+internal fun resumeKey(video: VideoItem) = "kaldigin/${video.id}"
+internal fun recentKey(video: VideoItem) = "son/${video.id}"
+internal fun mosaicKey(video: VideoItem) = "sarilan/${video.id}"
 
 /** "Kaldığın yer" kartı: delikli kare, kehribar ilerleme, ad + Devam et */
 @Composable
 internal fun ResumeCard(video: VideoItem, positionMs: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val progress = if (video.durationMs > 0) (positionMs.toFloat() / video.durationMs).coerceIn(0f, 1f) else 0f
+    val motion = LocalHomeMotion.current
     Column(modifier.fillMaxWidth()) {
         Text(
             str(R.string.resume_label, frameNumber((positionMs / 1000).toInt())),
@@ -120,6 +167,7 @@ internal fun ResumeCard(video: VideoItem, positionMs: Long, onClick: () -> Unit,
                     .padding(horizontal = 10.dp)
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
+                    .flightFrame(resumeKey(video))
                     .clip(MakaraShape.Frame)
                     .background(Makara.SurfaceHigh)
             ) {
@@ -127,6 +175,7 @@ internal fun ResumeCard(video: VideoItem, positionMs: Long, onClick: () -> Unit,
                     model = VideoThumb(video.uri, 720, allowLarge = true),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
+                    onSuccess = { motion?.painted(resumeKey(video), it.painter) },
                     modifier = Modifier.fillMaxSize(),
                 )
                 Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Makara.Black.copy(alpha = 0.55f))) {
@@ -253,37 +302,79 @@ internal fun MonthChips(reels: List<MonthReel>, selected: Int, onSelect: (Int) -
     }
 }
 
+/** Şeride takılan film: [key] değişince eskisi yandan çıkar, yenisi arkasından sarılır; yön [order] sırasına göre */
+internal class FilmRoll(val key: String, val order: Int, val items: List<VideoItem>, val onItem: (VideoItem) -> Unit) {
+    fun frameKey(video: VideoItem) = "film/$key/${video.id}"
+}
+
 /** Delikli film şeridi: başlık + Oynat, kareler (sol üstte numara, sağ altta süre) */
 @Composable
-internal fun FilmStrip(title: String, items: List<VideoItem>, onPlay: () -> Unit, onItem: (VideoItem) -> Unit, modifier: Modifier = Modifier) {
+internal fun FilmStrip(title: String, roll: FilmRoll, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+    val light = rememberLightMotion()
     Column(modifier.fillMaxWidth()) {
         SectionTitle(title, action = str(R.string.play), onAction = onPlay)
         Spacer(Modifier.height(Gap))
-        Column(
-            Modifier
+        AnimatedContent(
+            targetState = roll,
+            contentKey = { it.key },
+            transitionSpec = {
+                if (light) {
+                    ContentTransform(fadeIn(tween(140)), fadeOut(tween(140)), sizeTransform = null)
+                } else {
+                    val side = if (targetState.order >= initialState.order) 1 else -1
+                    ContentTransform(
+                        slideInHorizontally(tween(440, easing = MakaraEase)) { it * side },
+                        slideOutHorizontally(tween(440, easing = MakaraEase)) { -it * side },
+                        sizeTransform = null,
+                    )
+                }
+            },
+            label = "film",
+            modifier = Modifier
                 .fillMaxWidth()
                 .clip(MakaraShape.Default)
-                .background(Makara.Surface)
-        ) {
-            Perforations(12)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
-                itemsIndexed(items.take(MAX_STRIP), key = { _, v -> v.id }) { i, video ->
-                    StripFrame(video, i + 1, onClick = { onItem(video) })
+                .background(Makara.Surface),
+        ) { shown ->
+            val state = rememberStripState(shown.items)
+            Column {
+                FilmEdge(state)
+                LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(STRIP_GAP_DP.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
+                    itemsIndexed(shown.items.take(MAX_STRIP), key = { _, v -> v.id }) { i, video ->
+                        StripFrame(video, i + 1, shown.frameKey(video), onClick = { shown.onItem(video) })
+                    }
                 }
+                FilmEdge(state)
             }
-            Perforations(12)
         }
     }
 }
 
+/**
+ * Yatay şeridin kaydırma durumu. [items] değişince şerit kaçıncı karedeyse orada kalır: LazyRow yoksa
+ * ekrandaki ilk kareyi izler ve başa geçen kare (az önce izlenen video) solda, ekranın dışında kalırdı.
+ */
+@Composable
+internal fun rememberStripState(items: List<Any>): LazyListState {
+    val state = rememberLazyListState()
+    DisposableEffect(items) {
+        state.requestScrollToItem(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+        onDispose { }
+    }
+    return state
+}
+
 private const val MAX_STRIP = 30
+private const val STRIP_FRAME_DP = 88
+private const val STRIP_GAP_DP = 6
 
 @Composable
-private fun StripFrame(video: VideoItem, number: Int, onClick: () -> Unit) {
+private fun StripFrame(video: VideoItem, number: Int, frameKey: String, onClick: () -> Unit) {
+    val motion = LocalHomeMotion.current
     Box(
         Modifier
-            .width(88.dp)
+            .width(STRIP_FRAME_DP.dp)
             .aspectRatio(9f / 16f)
+            .flightFrame(frameKey)
             .clip(MakaraShape.Frame)
             .background(Makara.SurfaceHigh)
             .clickable(onClick = onClick)
@@ -292,6 +383,7 @@ private fun StripFrame(video: VideoItem, number: Int, onClick: () -> Unit) {
             model = VideoThumb(video.uri, 320),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            onSuccess = { motion?.painted(frameKey, it.painter) },
             modifier = Modifier.fillMaxSize(),
         )
         FrameLabel(frameNumber(number), Makara.Amber, Modifier.align(Alignment.TopStart))
@@ -319,10 +411,12 @@ private fun FrameLabel(text: String, color: androidx.compose.ui.graphics.Color, 
 /** Son izlediklerin sırası için küçük kare (delik yok) */
 @Composable
 internal fun SmallFrame(video: VideoItem, views: Int, onClick: () -> Unit) {
+    val motion = LocalHomeMotion.current
     Box(
         Modifier
             .width(72.dp)
             .aspectRatio(9f / 16f)
+            .flightFrame(recentKey(video))
             .clip(MakaraShape.Tile)
             .background(Makara.Surface)
             .clickable(onClick = onClick)
@@ -331,6 +425,7 @@ internal fun SmallFrame(video: VideoItem, views: Int, onClick: () -> Unit) {
             model = VideoThumb(video.uri, 240),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            onSuccess = { motion?.painted(recentKey(video), it.painter) },
             modifier = Modifier.fillMaxSize(),
         )
         if (views > 0) FrameLabel("×${formatCount(views)}", Makara.Cream, Modifier.align(Alignment.BottomStart))
@@ -343,15 +438,37 @@ internal fun MostWatchedMosaic(tiles: List<MosaicTile>, onItem: (VideoItem) -> U
     val sizes = tiles.map { it.size }
     val cells = packMosaic(sizes)
     val rows = mosaicRows(sizes, cells)
+    // Sen izledikçe sırası değişen kutu eski yerinden yenisine kayar (oynatıcıdan dönünce görünür)
+    val motion = LocalHomeMotion.current
+    val light = rememberLightMotion()
+    val now = remember(tiles) { tiles.mapIndexed { i, t -> t.video.id to (cells[i] to t.size) }.toMap() }
+    val shifts = remember(now) { if (light || motion == null) emptyMap() else mosaicShifts(motion.mosaicBefore, now) }
+    val settle = remember(now) { Animatable(if (shifts.isEmpty()) 1f else 0f) }
+    LaunchedEffect(now) {
+        motion?.mosaicBefore = now
+        if (settle.value < 1f) settle.animateTo(1f, tween(480, easing = MakaraEase))
+    }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val cell = (maxWidth - Gap * 2) / 3
         Box(Modifier.fillMaxWidth().height(cell * rows + Gap * (rows - 1).coerceAtLeast(0))) {
             tiles.forEachIndexed { i, tile ->
                 val c = cells[i]
+                val shift = shifts[tile.video.id]
                 Box(
                     Modifier
                         .offset(x = (cell + Gap) * c.col, y = (cell + Gap) * c.row)
                         .size(width = cell * tile.size.cols + Gap * (tile.size.cols - 1), height = cell * tile.size.rows + Gap * (tile.size.rows - 1))
+                        .flightFrame(mosaicKey(tile.video))
+                        .then(
+                            if (shift == null) Modifier else Modifier.graphicsLayer {
+                                val left = 1f - settle.value
+                                val step = (cell + Gap).toPx()
+                                translationX = shift.dx * step * left
+                                translationY = shift.dy * step * left
+                                scaleX = 1f + (shift.scale - 1f) * left
+                                scaleY = scaleX
+                            }
+                        )
                         .clip(MakaraShape.Tile)
                         .background(Makara.Surface)
                         .clickable { onItem(tile.video) }
@@ -360,6 +477,7 @@ internal fun MostWatchedMosaic(tiles: List<MosaicTile>, onItem: (VideoItem) -> U
                         model = VideoThumb(tile.video.uri, if (tile.size.cols > 1 || tile.size.rows > 1) 480 else 320),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
+                        onSuccess = { motion?.painted(mosaicKey(tile.video), it.painter) },
                         modifier = Modifier.fillMaxSize(),
                     )
                     Text(

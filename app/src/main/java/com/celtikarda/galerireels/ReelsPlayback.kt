@@ -342,10 +342,20 @@ class ReelsPlayback(
         released = true
         arrangeJob?.cancel()
         rewindJob?.cancel()
-        slots.forEach {
-            it.releaseEnhancer()
-            it.player.release()
-        }
+        // Video karesine dönerken ekran donuyordu: ExoPlayer.release() çözücü kapanana kadar ana iş
+        // parçacığını bekletir (video başına 50-180 ms). Çözücü başka iş parçacığında kapanırken de büyük
+        // tamponlarını geri verir ve o anda ana ekranı kuran iş parçacığı bellek beklerdi (40 ms'lik iki
+        // duraklama). Bu yüzden kapanışta yalnızca susulur; çözücü hareket bitince bırakılır (stop
+        // beklemez), oynatıcı da ondan sonra kapatılır.
+        slots.forEach { it.silence() }
+        val main = Handler(android.os.Looper.getMainLooper())
+        main.postDelayed({
+            slots.forEach { slot ->
+                slot.releaseEnhancer()
+                slot.player.stop()
+            }
+        }, STOP_AFTER_CLOSE_MS)
+        main.postDelayed({ slots.forEach { it.player.release() } }, RELEASE_AFTER_CLOSE_MS)
         vlc?.release()
         vlc = null
     }
@@ -778,6 +788,15 @@ class ReelsPlayback(
             updateNormalize()
         }
 
+        /** Oynatıcı ekranı kapandı: ses hemen kesilir, ağır kapatma sonraya kalır (bkz. [release]) */
+        fun silence() {
+            leaveRewindJob?.cancel()
+            // Kapanırken gelen gecikmiş olaylar yok sayılsın (bkz. ownId)
+            itemId = null
+            active = false
+            player.playWhenReady = false
+        }
+
         fun clear() {
             leaveRewindJob?.cancel()
             if (itemId == null) return
@@ -1105,6 +1124,12 @@ private const val VIEW_AFTER_MS = 5_000L
 
 /** Ekrandan çıkan video, kaydırma bittikten sonra başa sarılır */
 private const val REWIND_AFTER_LEAVE_MS = 300L
+
+/** Oynatıcı ekranı kapandıktan sonra çözücülerin bırakılması; kareye dönüş (280 ms + ana ekranın kurulması) bitmiş olur */
+private const val STOP_AFTER_CLOSE_MS = 600L
+
+/** Oynatıcıların tamamen kapatılması; çözücüler o ana kadar bırakılmış olur, ana iş parçacığı beklemez */
+private const val RELEASE_AFTER_CLOSE_MS = 1_200L
 /** Kaldığın yere bu kadar yakın hazırlanan video ayrıca atlatılmaz */
 private const val RESUME_SEEK_TOLERANCE_MS = 1_500L
 

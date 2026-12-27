@@ -61,4 +61,13 @@ class MemoryNotifyTest {
         assertNull(recapNoticeYear(LocalDate.parse("2026-12-30")))
         assertNull(recapNoticeYear(LocalDate.parse("2027-01-01")))
     }
+
+    @Test
+    fun itemsIn_followsTheChosenMediaMode() {
+        val video = item(1, "2025-12-16")
+        val photo = item(2, "2025-12-17").copy(isPhoto = true)
+        assertEquals(listOf(1L), itemsIn(MediaMode.VIDEOS, listOf(video), listOf(photo)).map { it.id })
+        assertEquals(listOf(2L), itemsIn(MediaMode.PHOTOS, listOf(video), listOf(photo)).map { it.id })
+        assertEquals(listOf(2L, 1L), itemsIn(MediaMode.ALL, listOf(video), listOf(photo)).map { it.id })
+    }
 }

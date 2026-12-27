@@ -278,6 +278,7 @@
     <string name="marked_delete">Added to the delete list</string>
     <string name="no_more_videos">No more videos to show</string>
     <string name="sort_by">Order</string>
+    <string name="sort_for_you">For you</string>
     <string name="sort_shuffle">Shuffled</string>
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
@@ -552,6 +553,14 @@
     <plurals name="notif_mem_body">
         <item quantity="one">You have %1$d video from this day. Tap to watch.</item>
         <item quantity="other">You have %1$d videos from this day. Tap to watch.</item>
+    </plurals>
+    <plurals name="notif_mem_body_photos">
+        <item quantity="one">You have %1$d photo from this day. Tap to look.</item>
+        <item quantity="other">You have %1$d photos from this day. Tap to look.</item>
+    </plurals>
+    <plurals name="notif_mem_body_items">
+        <item quantity="one">You have %1$d video or photo from this day. Tap to look.</item>
+        <item quantity="other">You have %1$d videos and photos from this day. Tap to look.</item>
     </plurals>
     <string name="notif_recap_title">Your %1$d recap is ready</string>
     <string name="notif_recap_body">See what you watched this year, in 6 cards.</string>

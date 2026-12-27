@@ -91,16 +91,29 @@ object MemoryAlarm {
             AtomicFile(File(context.filesDir, DataFolder.DATA_FILE)).readFully().toString(Charsets.UTF_8).let(StatsStore::parse)
         }.getOrNull()
         val hidden = saved?.hiddenAlbums.orEmpty()
-        val videos = runCatching { MediaRepository.loadVideos(context) }.getOrDefault(emptyList())
-        val memories = exactDayMemories(videos, today, hidden)
+        // Dokununca açılan "Tarihte bugün" seçili türü gösterir; bildirim de aynı türü saymalı
+        val mode = MediaMode.entries.firstOrNull { it.name == prefs.getString(StatsStore.KEY_MEDIA_MODE, null) } ?: MediaMode.VIDEOS
+        val items = itemsIn(
+            mode,
+            videos = if (mode == MediaMode.PHOTOS) emptyList() else MediaRepository.loadVideos(context),
+            photos = if (mode == MediaMode.VIDEOS) emptyList() else MediaRepository.loadPhotos(context),
+        )
+        val memories = exactDayMemories(items, today, hidden)
         val recapYear = recapNoticeYear(today)?.takeIf { year ->
-            saved != null && buildYearRecap(year, videos.filter { it.albumId !in hidden }, saved.days, saved.cleaned, saved.activeDays, 0).showable
+            saved != null && buildYearRecap(year, items.filter { it.albumId !in hidden }, saved.days, saved.cleaned, saved.activeDays, 0).showable
         }
         Log.i(TAG, "kontrol: ${memories.size} anı, özet=$recapYear")
         if (memories.isEmpty() && recapYear == null) return
 
         ensureChannel(context)
-        val memoryLine = if (memories.isEmpty()) null else plural(R.plurals.notif_mem_body, memories.size, memories.size)
+        val memoryLine = if (memories.isEmpty()) null else plural(
+            when (mode) {
+                MediaMode.VIDEOS -> R.plurals.notif_mem_body
+                MediaMode.PHOTOS -> R.plurals.notif_mem_body_photos
+                MediaMode.ALL -> R.plurals.notif_mem_body_items
+            },
+            memories.size, memories.size,
+        )
         val title: String
         val body: String
         if (recapYear != null) {

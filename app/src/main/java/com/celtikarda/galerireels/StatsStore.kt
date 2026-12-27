@@ -71,6 +71,8 @@ internal class SavedData(
     val rightHoldAction: EdgeHoldAction? = null,
     /** Reels sırası karışık mı (false: yeniden eskiye) */
     val shuffled: Boolean? = null,
+    /** Kullanıcının seçtiği sıra; hiç seçmediyse null */
+    val sortOrder: SortOrder? = null,
     /** Ayarlar: arka planda oynatma, otomatik geçiş, ses dengeleme */
     val backgroundPlay: Boolean? = null,
     val autoAdvance: Boolean? = null,
@@ -344,11 +346,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     /** Reels sırası: karışık ya da yeniden eskiye (uygulama kapanınca da hatırlanır) */
     var shuffled by mutableStateOf(prefs.getBoolean(KEY_SHUFFLED, true))
         private set
-    /** Reels sırası (karışık, en yeni, en eski, en büyük, en uzun, en çok izlenen); eski kurulumda karışık/yeniden eskiye seçiminden gelir */
-    var sortOrder by mutableStateOf(
-        SortOrder.entries.firstOrNull { it.name == prefs.getString(KEY_SORT_ORDER, null) }
-            ?: if (shuffled) SortOrder.SHUFFLE else SortOrder.NEWEST,
-    )
+    /** Reels sırası ([startSortOrder]) */
+    var sortOrder by mutableStateOf(startSortOrder(prefs.getString(KEY_SORT_ORDER, null), shuffled))
         private set
     /** Gösterilecek içerik türü: Videolar, Fotoğraflar ya da Tümü */
     var mediaMode by mutableStateOf(
@@ -561,7 +560,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     fun updateSortOrder(order: SortOrder) {
         sortOrder = order
         prefs.edit { putString(KEY_SORT_ORDER, order.name) }
-        updateShuffled(order == SortOrder.SHUFFLE)
+        updateShuffled(order.mixed)
     }
 
     fun markTutorialSeen() {
@@ -660,7 +659,10 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         if (!prefs.contains(KEY_SHUFFLED) && saved.shuffled != null) {
             shuffled = saved.shuffled
             prefs.edit { putBoolean(KEY_SHUFFLED, saved.shuffled) }
-            if (!prefs.contains(KEY_SORT_ORDER)) sortOrder = if (saved.shuffled) SortOrder.SHUFFLE else SortOrder.NEWEST
+        }
+        if (!prefs.contains(KEY_SORT_ORDER)) {
+            saved.sortOrder?.let { prefs.edit { putString(KEY_SORT_ORDER, it.name) } }
+            sortOrder = startSortOrder(saved.sortOrder?.name, shuffled)
         }
         if (!prefs.contains(KEY_BG_PLAY) && saved.backgroundPlay != null) {
             backgroundPlay = saved.backgroundPlay
@@ -695,6 +697,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 leftHoldAction = leftHoldAction,
                 rightHoldAction = rightHoldAction,
                 shuffled = shuffled,
+                // Seçilmemişse yazılmaz: varsayılan sıra değişince seçim sanılmasın
+                sortOrder = if (prefs.contains(KEY_SORT_ORDER)) sortOrder else null,
                 backgroundPlay = backgroundPlay,
                 autoAdvance = autoAdvance,
                 normalizeAudio = normalizeAudio,
@@ -851,6 +855,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                     data.leftHoldAction?.let { put("leftHoldAction", it.name) }
                     data.rightHoldAction?.let { put("rightHoldAction", it.name) }
                     data.shuffled?.let { put("shuffled", it) }
+                    data.sortOrder?.let { put("sortOrder", it.name) }
                     data.backgroundPlay?.let { put("backgroundPlay", it) }
                     data.autoAdvance?.let { put("autoAdvance", it) }
                     data.normalizeAudio?.let { put("normalizeAudio", it) }
@@ -954,6 +959,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 videoStats, dayCounts, activeDays, cleaned, trash, achievements, hiddenAlbums,
                 mediaMode, themeMode, leftHoldAction, rightHoldAction,
                 shuffled = flag("shuffled"),
+                sortOrder = root.optString("sortOrder", "").let { name -> SortOrder.entries.firstOrNull { it.name == name } },
                 backgroundPlay = flag("backgroundPlay"),
                 autoAdvance = flag("autoAdvance"),
                 normalizeAudio = flag("normalizeAudio"),

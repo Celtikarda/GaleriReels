@@ -65,7 +65,7 @@ import com.celtikarda.galerireels.sortVideos
 import com.celtikarda.galerireels.str
 
 /** Arama sonuçlarında seçilebilecek sıralar (karışık burada anlamsız) */
-private val searchOrders = SortOrder.entries.filter { it != SortOrder.SHUFFLE }
+private val searchOrders = SortOrder.entries.filter { !it.mixed }
 
 /**
  * Arama: dosya adı, klasör ya da yıl. Sonuçlar seçilen sıraya dizilir; dokunulan video Reels'te

@@ -10,6 +10,8 @@ import java.time.ZoneId
 
 /** Reels ve arama sonuçlarının sırası (Reels'teki seçim kaydedilir) */
 enum class SortOrder(@StringRes private val titleRes: Int) {
+    /** Geçmişine göre karışım ([forYouOrder]); hiç sıra seçmemiş olanın sırası */
+    FOR_YOU(R.string.sort_for_you),
     SHUFFLE(R.string.sort_shuffle),
     NEWEST(R.string.sort_newest),
     OLDEST(R.string.sort_oldest),
@@ -18,10 +20,24 @@ enum class SortOrder(@StringRes private val titleRes: Int) {
     MOST_WATCHED(R.string.sort_most_watched);
 
     val title: String get() = str(titleRes)
+
+    /** Her açılışta değişen sıralar; aramada anlamsız, sıra değişince ekrandaki video başta kalır */
+    val mixed: Boolean get() = this == FOR_YOU || this == SHUFFLE
 }
 
+/** Uygulama açılırken geçerli sıra: seçilmişse o, 2.1 öncesinde "yeniden eskiye" seçilmişse o, yoksa "Senin için" */
+internal fun startSortOrder(saved: String?, shuffled: Boolean): SortOrder =
+    SortOrder.entries.firstOrNull { it.name == saved } ?: if (shuffled) SortOrder.FOR_YOU else SortOrder.NEWEST
+
 /** Listeyi verilen sıraya dizer; eşitlikte yeni olan önce gelir */
-fun sortVideos(list: List<VideoItem>, order: SortOrder, viewsOf: (VideoItem) -> Int): List<VideoItem> = when (order) {
+fun sortVideos(
+    list: List<VideoItem>,
+    order: SortOrder,
+    viewsOf: (VideoItem) -> Int,
+    /** Yalnız [SortOrder.FOR_YOU] bakar */
+    tasteOf: (VideoItem) -> Taste = { Taste(views = viewsOf(it)) },
+): List<VideoItem> = when (order) {
+    SortOrder.FOR_YOU -> forYouOrder(list, tasteOf, System.currentTimeMillis())
     SortOrder.SHUFFLE -> list.shuffled()
     SortOrder.NEWEST -> list.sortedByDescending { it.dateMillis }
     SortOrder.OLDEST -> list.sortedBy { it.dateMillis }

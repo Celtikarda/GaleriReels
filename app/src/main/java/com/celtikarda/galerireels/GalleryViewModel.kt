@@ -29,11 +29,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     private var allVideos by mutableStateOf<List<VideoItem>>(emptyList())
     private var allPhotos by mutableStateOf<List<VideoItem>>(emptyList())
     private val all: List<VideoItem>
-        get() = when (stats.mediaMode) {
-            MediaMode.VIDEOS -> allVideos
-            MediaMode.PHOTOS -> allPhotos
-            MediaMode.ALL -> (allVideos + allPhotos).sortedByDescending { it.dateMillis }
-        }
+        get() = itemsIn(stats.mediaMode, allVideos, allPhotos)
     private var folders by mutableStateOf<List<Album>>(emptyList())
     private var lastToken: Any? = null
     private var pendingVideoId: Long? = null
@@ -219,6 +215,19 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             folders = buildFolders(all)
             favoriteIds = (allVideos + allPhotos).filter { it.favorite }.mapTo(HashSet()) { it.id }
             scanDuplicates()
+        }
+    }
+
+    /**
+     * Uygulamaya dönülünce: arada çekilen, indirilen ya da silinen bir şey varsa galeri yeniden okunur.
+     * Eskiden yeni video, uygulama tamamen kapatılıp açılana kadar görünmüyordu.
+     */
+    fun refreshGallery() {
+        if (!loaded) return
+        viewModelScope.launch {
+            val now = MediaRepository.allIds(getApplication()) ?: return@launch
+            val known = (allVideos + allPhotos).mapTo(HashSet()) { it.id }
+            if (now != known) reloadVideos()
         }
     }
 
@@ -427,7 +436,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val recent = recentVideos(200)
         if (recent.isEmpty()) return
         source = recent
-        items = listOf(first) + recent.filter { it.id != first.id }
+        items = startingAt(recent, first)
         openAlbum = Album(Album.RECENT, str(if (stats.mediaMode == MediaMode.PHOTOS) R.string.recent_photos else R.string.recent), recent.size, first)
     }
 
@@ -483,7 +492,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun openMonth(reel: MonthReel, first: VideoItem) {
         if (reel.items.isEmpty()) return
         source = reel.items
-        items = listOf(first) + reel.items.filter { it.id != first.id }
+        items = startingAt(reel.items, first)
         openAlbum = Album(Album.MONTH_REEL, formatMonth(reel.month), reel.items.size, first)
     }
 
@@ -495,7 +504,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val list = com.celtikarda.galerireels.mostWatched(visibleVideos, ::viewsOf, limit = 200).map { it.video }
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
+        items = startingAt(list, first)
         openAlbum = Album(Album.MOST_WATCHED, str(if (stats.mediaMode == MediaMode.PHOTOS) R.string.most_watched_photos else R.string.most_watched), list.size, first)
     }
 
@@ -507,7 +516,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val list = mostLiked(200)
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
+        items = startingAt(list, first)
         openAlbum = Album(Album.LIKED, str(R.string.most_liked), list.size, first)
     }
 
@@ -536,7 +545,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val list = memories()
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
+        items = startingAt(list, first)
         openAlbum = Album(Album.MEMORIES, str(R.string.memories), list.size, first)
     }
 
@@ -579,7 +588,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val list = recap.top.map { it.video }
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
+        items = startingAt(list, first)
         openAlbum = Album(Album.YEAR_RECAP, str(R.string.year_recap_title, recap.year), list.size, first)
     }
 
@@ -592,7 +601,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             .mapNotNull { byKey[it.key] }
         if (ordered.isEmpty()) return
         source = ordered
-        items = listOf(first) + ordered.filter { it.id != first.id }
+        items = startingAt(ordered, first)
         openAlbum = Album(Album.MONTHLY, formatMonth(month), ordered.size, first)
     }
 
@@ -652,7 +661,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
                 all.filter { it.albumId == album.id }
             }
         }
-        items = sortVideos(source, sortOrder, ::viewsOf)
+        items = sortVideos(source, sortOrder, ::viewsOf, ::tasteOf)
         resetDeleteMode()
         openAlbum = album
     }
@@ -700,7 +709,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             if (match != null) {
                 val visible = visibleVideos
                 source = visible
-                items = listOf(match) + sortVideos(visible.filter { it.id != match.id }, sortOrder, ::viewsOf)
+                items = listOf(match) + sortVideos(visible.filter { it.id != match.id }, sortOrder, ::viewsOf, ::tasteOf)
                 resetDeleteMode()
                 openedFromOutside = true
                 openAlbum = Album(Album.ALL, str(R.string.all_videos), visible.size, match)
@@ -719,10 +728,10 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun setSortOrder(order: SortOrder, currentId: Long?): Int {
         stats.updateSortOrder(order)
         val current = source.firstOrNull { it.id == currentId }
-        items = if (order == SortOrder.SHUFFLE && current != null) {
-            listOf(current) + source.filter { it.id != currentId }.shuffled()
+        items = if (order.mixed && current != null) {
+            listOf(current) + sortVideos(source.filter { it.id != currentId }, order, ::viewsOf, ::tasteOf)
         } else {
-            sortVideos(source, order, ::viewsOf)
+            sortVideos(source, order, ::viewsOf, ::tasteOf)
         }
         return items.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
     }
@@ -734,10 +743,9 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Arama sonuçlarını dokunulandan başlatır; kaydırınca ızgaradaki sırayla devam eder */
     fun openSearch(results: List<VideoItem>, first: VideoItem, query: String) {
-        val start = results.indexOfFirst { it.id == first.id }
-        if (start < 0) return
+        if (results.none { it.id == first.id }) return
         source = results
-        items = results.drop(start) + results.take(start)
+        items = startingAt(results, first)
         resetDeleteMode()
         openAlbum = Album(Album.SEARCH, "“${query.trim()}”", results.size, first)
     }
@@ -756,6 +764,12 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun likesOf(item: VideoItem): Int = stats.stat(item.key).likes
 
     fun viewsOf(item: VideoItem): Int = stats.stat(item.key).views
+
+    /** "Senin için" sırasının baktığı geçmiş */
+    private fun tasteOf(item: VideoItem): Taste {
+        val stat = stats.stat(item.key)
+        return Taste(views = stat.views, loved = stat.liked || isFavorite(item), likes = stat.likes, lastViewedAt = stat.lastViewedAt)
+    }
 
     /** Kalbe basma: bu açılışta beğenilmediyse bir beğeni ekler, beğenildiyse onu geri alır */
     fun toggleLike(item: VideoItem) {

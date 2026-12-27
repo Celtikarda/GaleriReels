@@ -277,6 +277,7 @@
     <string name="marked_delete">Silinecekler listesine eklendi</string>
     <string name="no_more_videos">Gösterilecek video kalmadı</string>
     <string name="sort_by">Sıra</string>
+    <string name="sort_for_you">Senin için</string>
     <string name="sort_shuffle">Karışık</string>
     <string name="sort_newest">En yeni</string>
     <string name="sort_oldest">En eski</string>
@@ -551,6 +552,14 @@
     <plurals name="notif_mem_body">
         <item quantity="one">Bu günden %1$d videon var. İzlemek için dokun.</item>
         <item quantity="other">Bu günden %1$d videon var. İzlemek için dokun.</item>
+    </plurals>
+    <plurals name="notif_mem_body_photos">
+        <item quantity="one">Bu günden %1$d fotoğrafın var. Bakmak için dokun.</item>
+        <item quantity="other">Bu günden %1$d fotoğrafın var. Bakmak için dokun.</item>
+    </plurals>
+    <plurals name="notif_mem_body_items">
+        <item quantity="one">Bu günden %1$d video ve fotoğrafın var. Bakmak için dokun.</item>
+        <item quantity="other">Bu günden %1$d video ve fotoğrafın var. Bakmak için dokun.</item>
     </plurals>
     <string name="notif_recap_title">%1$d özetin hazır</string>
     <string name="notif_recap_body">Bu yıl neler izledin, 6 kartta gör.</string>

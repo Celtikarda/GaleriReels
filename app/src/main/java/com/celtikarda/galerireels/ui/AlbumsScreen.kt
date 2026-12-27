@@ -5,7 +5,10 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.celtikarda.galerireels.MemoryAlarm
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.referentialEqualityPolicy
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.withFrameNanos
 
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,10 +21,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.unit.Dp
 import com.celtikarda.galerireels.Strings
-import com.celtikarda.galerireels.recapYearFor
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 import com.celtikarda.galerireels.plural
 import com.celtikarda.galerireels.str
@@ -93,19 +96,41 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.celtikarda.galerireels.Album
 import com.celtikarda.galerireels.GalleryViewModel
-import com.celtikarda.galerireels.MediaActions
+import com.celtikarda.galerireels.HomeData
 import com.celtikarda.galerireels.MediaMode
-import com.celtikarda.galerireels.Memories
-import com.celtikarda.galerireels.MonthlyRecap
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.SmartCategory
 import com.celtikarda.galerireels.VideoItem
 import com.celtikarda.galerireels.VideoThumb
 
+/**
+ * Ana ekranın verisi. Değişiklikler arka planda hesaplanır. [hidden] iken (oynatıcı açık) yeni veri
+ * ekrana verilmez, video izlenirken arkada bir şey çizilmesin; ana ekran öne gelince hepsi bir kerede geçer.
+ */
+@Composable
+private fun rememberHomeData(vm: GalleryViewModel, hidden: Boolean): HomeData {
+    // İlk açılışta ekran boş gelmesin diye bir kez burada hesaplanır
+    val latest = remember { mutableStateOf(Snapshot.withoutReadObservation { vm.homeData() }, referentialEqualityPolicy()) }
+    LaunchedEffect(vm) {
+        // İlk kare çizilsin, aynı hesap onunla yarışmasın
+        repeat(2) { withFrameNanos { } }
+        snapshotFlow { vm.homeData() }
+            .map { it.reusing(latest.value) }
+            .flowOn(Dispatchers.Default)
+            .collect { latest.value = it }
+    }
+    val shown = remember { arrayOf(latest.value) }
+    // Gizliyken `latest` okunmaz: okunsaydı her değişiklik ana ekranı arkada yeniden çizerdi
+    if (!hidden) shown[0] = latest.value
+    return shown[0]
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlbumsScreen(
     vm: GalleryViewModel,
+    /** Oynatıcı açık, ana ekran arkasında bekliyor ([Backstage]) */
+    hidden: Boolean,
     partialAccess: Boolean,
     onSelectMore: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -114,37 +139,19 @@ fun AlbumsScreen(
     onOpenSearch: () -> Unit,
     contentBottomPadding: Dp,
 ) {
-    val tiles by remember { derivedStateOf { vm.albumTiles() } }
-    val mode = vm.stats.mediaMode
+    val data = rememberHomeData(vm, hidden)
+    val mode = data.mode
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
     var pendingHide by remember { mutableStateOf<Album?>(null) }
     var cleanupOpen by rememberSaveable { mutableStateOf(false) }
 
-    // Tüm videolar / Favoriler / Beğendiklerin önce, sonra klasörler
-    val collections = tiles.filter { it.id in setOf(Album.ALL, Album.FAVORITES, Album.LIKED) }
-    val folders = tiles.filterNot { it in collections }
-    val hiddenCount = vm.hiddenFolders.size
-    val revision = vm.stats.historyRevision
-    val currentRecap = remember(revision, vm.videoCount, mode) { vm.monthlyRecap() }
-    val recapYear = remember { recapYearFor(LocalDate.now()) }
-    val yearRecap = remember(recapYear, revision, vm.videoCount, mode) { recapYear?.let(vm::yearRecap) }
-    val memories = remember(vm.videoCount, mode) { vm.memories() }
-    val resume = remember(revision, vm.videoCount, mode) { vm.resumeCandidate() }
-    val reels = remember(vm.videoCount, mode) { vm.monthReels() }
-    val mosaic = remember(revision, vm.videoCount, mode) { vm.mostWatched() }
-    val mostLiked = remember(revision, vm.videoCount, mode) { vm.mostLiked() }
-    val years = remember(vm.videoCount, mode) { vm.years() }
-    val recent by remember { derivedStateOf { vm.recentVideos(15) } }
-
-    // Temizlik kutusu: boşaltılabilecek yer (bir öğe birden çok listede olabilir, bir kez sayılır)
-    val freeable by remember {
-        derivedStateOf {
-            if (MediaActions.trashSupported) {
-                (vm.unwatched() + vm.duplicateCopies + vm.smartGroups().values.flatten()).distinctBy { it.id }.sumOf { it.sizeBytes }
-            } else 0L
-        }
-    }
+    val currentRecap = data.recap
+    val yearRecap = data.yearRecap
+    val memories = data.memories
+    val reels = data.reels
+    // Kaldığın yer Compose durumu değil, kaydı oynatıcı yazar: ana ekran öne gelince yeniden okunur
+    val resume = remember(data, hidden) { Snapshot.withoutReadObservation { vm.resumeCandidate() } }
 
     // Ay makarası: varsa en başta "BUGÜN" (tarihte bugün), sonra aylar
     val todayCount = memories.size
@@ -167,9 +174,10 @@ fun AlbumsScreen(
     val motion = LocalHomeMotion.current
     val fly = { key: String, video: VideoItem, go: () -> Unit -> motion?.open(key, video, go) ?: go() }
     // Ay ya da medya modu değişince şeride yeni film sarılır; yön düğmelerin sırasına göre
-    val roll = { key: String, items: List<VideoItem>, open: (VideoItem) -> Unit ->
+    val roll = @Composable { key: String, items: List<VideoItem>, open: (VideoItem) -> Unit ->
         val full = "${mode.name}/$key"
-        FilmRoll(full, mode.ordinal * 1000 + selectedChip, items) { video -> fly("film/$full/${video.id}", video) { open(video) } }
+        val order = mode.ordinal * 1000 + selectedChip
+        remember(full, order, items) { FilmRoll(full, order, items) { video -> fly("film/$full/${video.id}", video) { open(video) } } }
     }
 
     // Normal ayarda 3 sütun; yazı büyütülünce kutu adları sığsın diye 2 sütuna iner
@@ -201,7 +209,8 @@ fun AlbumsScreen(
                             Icon(painterResource(R.drawable.ic_settings), contentDescription = str(R.string.settings), tint = Makara.Cream)
                         }
                     }
-                    MediaModeSelector(current = mode, countOf = vm::countIn, onSelect = vm::setMediaMode)
+                    // Seçim hemen görünür, yeni türün içeriği hesaplanınca arkasından gelir
+                    MediaModeSelector(current = vm.stats.mediaMode, countOf = { data.counts.getValue(it) }, onSelect = vm::setMediaMode)
                     if (partialAccess) {
                         Spacer(Modifier.height(8.dp))
                         WarningStrip(str(R.string.limited_access), onSelectMore)
@@ -226,14 +235,14 @@ fun AlbumsScreen(
                 }
             }
 
-            if (recent.isNotEmpty()) {
+            if (data.recent.isNotEmpty()) {
                 item(span = full) {
                     Column {
                         SectionTitle(str(if (mode == MediaMode.PHOTOS) R.string.recent_photos else R.string.recent))
                         Spacer(Modifier.height(8.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(recent, key = { it.id }) { video ->
-                                SmallFrame(video, views = vm.viewsOf(video), onClick = { fly(recentKey(video), video) { vm.openRecent(video) } })
+                        LazyRow(state = rememberStripState(data.recent), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(data.recent, key = { it.video.id }) { (video, views) ->
+                                SmallFrame(video, views, onClick = { fly(recentKey(video), video) { vm.openRecent(video) } })
                             }
                         }
                     }
@@ -241,7 +250,7 @@ fun AlbumsScreen(
             }
 
             val showMonth = currentRecap.hasActivity
-            val showCleanup = freeable > 0
+            val showCleanup = data.freeable > 0
             if (showMonth || showCleanup) {
                 item(span = full) {
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -254,7 +263,7 @@ fun AlbumsScreen(
                         }
                         if (showCleanup) {
                             CleanupTile(
-                                bytes = freeable,
+                                bytes = data.freeable,
                                 onClick = { cleanupOpen = true },
                                 modifier = Modifier.weight(if (showMonth) 1.2f else 1f).fillMaxHeight(),
                             )
@@ -298,23 +307,25 @@ fun AlbumsScreen(
                 }
             }
 
-            if (mosaic.isNotEmpty()) {
+            if (data.mosaic.isNotEmpty()) {
                 item(span = full) {
                     Column {
                         SectionTitle(str(if (mode == MediaMode.PHOTOS) R.string.most_watched_photos else R.string.most_watched))
                         Text(str(if (mode == MediaMode.PHOTOS) R.string.most_watched_hint_photos else R.string.most_watched_hint), style = MakaraType.BodySmall, color = Makara.Muted)
                         Spacer(Modifier.height(8.dp))
-                        MostWatchedMosaic(mosaic, onItem = { fly(mosaicKey(it), it) { vm.openMostWatched(it) } })
+                        MostWatchedMosaic(data.mosaic, onItem = { fly(mosaicKey(it), it) { vm.openMostWatched(it) } })
                     }
                 }
             }
 
-            if (mostLiked.isNotEmpty()) {
+            if (data.mostLiked.isNotEmpty()) {
                 item(span = full) {
                     FilmStrip(
                         title = str(R.string.most_liked),
-                        roll = FilmRoll("begenilen", 0, mostLiked, { fly("film/begenilen/${it.id}", it) { vm.openMostLiked(it) } }),
-                        onPlay = { vm.openMostLiked(mostLiked.first()) },
+                        roll = remember(data.mostLiked) {
+                            FilmRoll("begenilen", 0, data.mostLiked) { fly("film/begenilen/${it.id}", it) { vm.openMostLiked(it) } }
+                        },
+                        onPlay = { vm.openMostLiked(data.mostLiked.first()) },
                     )
                 }
             }
@@ -323,7 +334,7 @@ fun AlbumsScreen(
                 // Gizleme bir klasöre basılı tutunca açılan menüde; gizlenenler varsa başlığın ⋮ menüsünden açılır
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
                     SectionTitle(str(R.string.canisters), modifier = Modifier.weight(1f))
-                    if (hiddenCount > 0) {
+                    if (data.hiddenCount > 0) {
                         var headerMenuOpen by remember { mutableStateOf(false) }
                         Box {
                             IconButton(onClick = { headerMenuOpen = true }, modifier = Modifier.size(44.dp)) {
@@ -336,7 +347,7 @@ fun AlbumsScreen(
                             DropdownMenu(expanded = headerMenuOpen, onDismissRequest = { headerMenuOpen = false }) {
                                 DropdownMenuItem(
                                     // PIN varken kaç klasör gizlendiği de görünmez
-                                    text = { Text(if (vm.hiddenLock.hasPin) str(R.string.hidden_folders) else str(R.string.hidden_folders_count, formatCount(hiddenCount))) },
+                                    text = { Text(if (vm.hiddenLock.hasPin) str(R.string.hidden_folders) else str(R.string.hidden_folders_count, formatCount(data.hiddenCount))) },
                                     leadingIcon = {
                                         Icon(painterResource(R.drawable.ic_visibility_off), contentDescription = null, tint = Makara.Cream)
                                     },
@@ -351,10 +362,10 @@ fun AlbumsScreen(
                 }
             }
 
-            items(collections, key = { it.id }) { album ->
+            items(data.collections, key = { it.id }) { album ->
                 Canister(album, mode, onClick = { vm.open(album) }, onLongClick = null)
             }
-            items(folders, key = { it.id }) { album ->
+            items(data.folders, key = { it.id }) { album ->
                 FolderCanister(album, mode, onClick = { vm.open(album) }, onHide = { pendingHide = album })
             }
 
@@ -370,7 +381,7 @@ fun AlbumsScreen(
         }
 
         YearRail(
-            years = years,
+            years = data.years,
             activeYear = selectedReel?.month?.year,
             scrolling = { gridState.isScrollInProgress },
             onPick = vm::openYear,
@@ -378,9 +389,11 @@ fun AlbumsScreen(
         )
 
         // Aralık-Ocak: kar yağar
-        WinterLayer(enabled = vm.stats.seasonalEffects)
+        WinterLayer(enabled = vm.stats.seasonalEffects, hidden = hidden)
     }
 
+    // Pencereler oynatıcının üstüne çıkmasın (ör. bildirimden video açılınca)
+    if (hidden) return
     if (cleanupOpen) CleanupSheet(vm, onDismiss = { cleanupOpen = false })
 
     pendingHide?.let { folder ->

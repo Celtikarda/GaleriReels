@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
@@ -431,6 +432,31 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // --- Makara ana ekranı
+
+    /** Ana ekranın verisi; arka planda da çağrılabilir (okuduğu her şey Compose durumu ya da kilitli) */
+    fun homeData(): HomeData {
+        val tiles = albumTiles()
+        val special = setOf(Album.ALL, Album.FAVORITES, Album.LIKED)
+        return HomeData(
+            mode = stats.mediaMode,
+            counts = MediaMode.entries.associateWith(::countIn),
+            collections = tiles.filter { it.id in special },
+            folders = tiles.filter { it.id !in special },
+            hiddenCount = hiddenFolders.size,
+            recap = monthlyRecap(),
+            yearRecap = recapYearFor(LocalDate.now())?.let(::yearRecap),
+            memories = memories(),
+            reels = monthReels(),
+            mosaic = mostWatched(),
+            mostLiked = mostLiked(),
+            years = years(),
+            recent = recentVideos(15).map { RecentItem(it, viewsOf(it)) },
+            // Bir öğe birden çok listede olabilir, bir kez sayılır
+            freeable = if (MediaActions.trashSupported) {
+                (unwatched() + duplicateCopies + smartGroups().values.flatten()).distinctBy { it.id }.sumOf { it.sizeBytes }
+            } else 0L,
+        )
+    }
 
     /** Kaldığın yer kayıtları (oynatıcı kendi örneğini kullanır; aynı SharedPreferences) */
     val resume = ResumeStore(app)

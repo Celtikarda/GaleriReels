@@ -65,9 +65,10 @@ private val ConfettiColors = listOf(Makara.Amber, Makara.Cream, Makara.CreamSoft
 /**
  * Ana ekranda kış: kar yağar, hiçbir yerde birikmez. 31 Aralık ve 1 Ocak'ta
  * günde bir kez konfeti. Dokunuşları almaz (pointer girdisi yok), sadece çizer.
+ * [hidden] iken (oynatıcı açık, ana ekran arkasında bekliyor) taneler olduğu yerde durur.
  */
 @Composable
-fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
+fun WinterLayer(enabled: Boolean, hidden: Boolean = false, modifier: Modifier = Modifier) {
     val season = remember { seasonOf(LocalDate.now()) }
     if (!enabled || season == Season.NONE) return
     val context = LocalContext.current
@@ -78,8 +79,8 @@ fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
 
     val density = LocalDensity.current
     val sim = remember(density.density) { WinterSnow.sim(density.density) }
-    DisposableEffect(Unit) {
-        WinterSnow.showing = true
+    DisposableEffect(hidden) {
+        WinterSnow.showing = !hidden
         onDispose { WinterSnow.showing = false }
     }
     val confettiToday = remember {
@@ -95,8 +96,8 @@ fun WinterLayer(enabled: Boolean, modifier: Modifier = Modifier) {
     if (confettiToday) remember { sim.startConfetti() }
 
     var frame by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(resumed) {
-        if (!resumed) return@LaunchedEffect
+    LaunchedEffect(resumed, hidden) {
+        if (!resumed || hidden) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now ->

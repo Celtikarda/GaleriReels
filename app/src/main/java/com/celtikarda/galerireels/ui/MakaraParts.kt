@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -334,7 +335,7 @@ internal fun FilmStrip(title: String, roll: FilmRoll, onPlay: () -> Unit, modifi
                 .clip(MakaraShape.Default)
                 .background(Makara.Surface),
         ) { shown ->
-            val state = rememberLazyListState()
+            val state = rememberStripState(shown.items)
             Column {
                 FilmEdge(state)
                 LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(STRIP_GAP_DP.dp), contentPadding = PaddingValues(horizontal = 6.dp)) {
@@ -346,6 +347,20 @@ internal fun FilmStrip(title: String, roll: FilmRoll, onPlay: () -> Unit, modifi
             }
         }
     }
+}
+
+/**
+ * Yatay şeridin kaydırma durumu. [items] değişince şerit kaçıncı karedeyse orada kalır: LazyRow yoksa
+ * ekrandaki ilk kareyi izler ve başa geçen kare (az önce izlenen video) solda, ekranın dışında kalırdı.
+ */
+@Composable
+internal fun rememberStripState(items: List<Any>): LazyListState {
+    val state = rememberLazyListState()
+    DisposableEffect(items) {
+        state.requestScrollToItem(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset)
+        onDispose { }
+    }
+    return state
 }
 
 private const val MAX_STRIP = 30

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onPlaced
@@ -58,8 +59,8 @@ internal class Flight(val key: String, val video: VideoItem, val opening: Boolea
 }
 
 /**
- * Ana ekranla oynatıcı arasındaki geçişin durumu. Ana ekran oynatıcı açılınca bellekten çıktığı için
- * onun dışında tutulur ([GaleriReelsApp]).
+ * Ana ekranla oynatıcı arasındaki geçişin durumu. Ana ekran bellekten çıkabildiği için (başka sekme,
+ * az bellekli telefon) onun dışında tutulur ([GaleriReelsApp]).
  */
 @Stable
 internal class HomeMotion {
@@ -73,6 +74,9 @@ internal class HomeMotion {
     /** Kare büyürken ana ekran altta kalır, oynatıcı onun da altında hazırlanır */
     var holdsHome by mutableStateOf(false)
         private set
+
+    /** Ana ekran şu an kurulu: oynatıcı açılırsa [Backstage]'de bekletilebilir */
+    var homeBuilt = false
 
     /** Oynatıcıda o an ekrandaki öğe (ReelsScreen yazar) */
     var onScreen: VideoItem? = null
@@ -150,6 +154,19 @@ internal class HomeMotion {
 }
 
 internal val LocalHomeMotion = staticCompositionLocalOf<HomeMotion?> { null }
+
+/**
+ * Oynatıcı açıkken ana ekranın beklediği yer. Ana ekran bellekten çıkıp video kapanınca baştan
+ * kuruluyordu; eski telefonda bu tek kareye 160 ms bindirip dönüş hareketini donduruyordu.
+ * [hidden] iken içerik kurulu kalır ama ölçülmez, çizilmez, dokunuş almaz: oynatıcıya yükü olmaz.
+ */
+@Composable
+internal fun Backstage(hidden: Boolean, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val placeables = if (hidden) emptyList() else measurables.map { it.measure(constraints) }
+        layout(constraints.maxWidth, constraints.maxHeight) { placeables.forEach { it.place(0, 0) } }
+    }
+}
 
 /** Karenin yerini [HomeMotion]'a bildirir; yer yalnızca gerektiğinde hesaplanır, kaydırmaya yük bindirmez */
 @Composable

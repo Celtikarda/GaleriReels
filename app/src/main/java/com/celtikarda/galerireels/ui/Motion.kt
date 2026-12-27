@@ -27,6 +27,10 @@ internal fun effectsAllowed(context: Context): Boolean {
     return scale > 0f && power?.isPowerSaveMode != true
 }
 
+/** Az bellekli telefon (Android'in kendi ölçütü) */
+internal fun isLowRam(context: Context): Boolean =
+    context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true
+
 /**
  * Hafif mod: az bellekli telefon, pil tasarrufu ya da animasyonlar kapalı. Büyük kaymaların yerine
  * kısa bir saydamlık geçişi konur. Uygulamaya her dönüşte yeniden bakılır.
@@ -37,6 +41,6 @@ internal fun rememberLightMotion(): Boolean {
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val resumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
     return remember(resumed) {
-        !effectsAllowed(context) || context.getSystemService(ActivityManager::class.java)?.isLowRamDevice == true
+        !effectsAllowed(context) || isLowRam(context)
     }
 }

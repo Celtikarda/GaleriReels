@@ -2,7 +2,7 @@
 
 Yeniden eskiye. Her sürümün APK dosyası [Releases](https://github.com/Celtikarda/GaleriReels/releases) sayfasında.
 
-## 2.6 (yayınlanmadı)
+## 2.6 (28 Aralık 2026)
 
 - Yeni sıra: "Senin için". Sevdiğin ama uzun süredir açmadığın, hiç izlemediğin ve unuttuğun videoları karıştırır, yeni izlediklerini sona atar. Sıra seçmediysen bu gelir; üç nokta menüsündeki Sıra'dan değişir.
 - Bugünün makarası: ana sayfadaki BUGÜN düğmesi artık her gün dolu. Varsa geçmiş yıllarda bu hafta çektiklerin, yanına da senin için seçilenlerle 10 kare. Ertesi gün değişir.

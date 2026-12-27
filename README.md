@@ -123,7 +123,9 @@ If you're not sure, try `arm64-v8a` first and get the other one if it doesn't in
 - Every month you get a recap of what you watched most, and you can share it as a story.
 - Hidden folders (optionally behind a PIN or fingerprint), trimming, sleep timer, picture-in-picture.
 - Large videos the phone can't decode are played with VLC.
-- A short intro shows the gestures the first time you open the app.
+- A new reel every day: 10 short clips, starting with what you shot around this day in past years.
+- The first launch goes straight to your first video. The gestures are explained with one hint each on the
+  first three videos.
 - English and Turkish.
 
 Your data (likes, view counts) stays on the phone and in a folder you choose. The app only goes

@@ -29,11 +29,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     private var allVideos by mutableStateOf<List<VideoItem>>(emptyList())
     private var allPhotos by mutableStateOf<List<VideoItem>>(emptyList())
     private val all: List<VideoItem>
-        get() = when (stats.mediaMode) {
-            MediaMode.VIDEOS -> allVideos
-            MediaMode.PHOTOS -> allPhotos
-            MediaMode.ALL -> (allVideos + allPhotos).sortedByDescending { it.dateMillis }
-        }
+        get() = itemsIn(stats.mediaMode, allVideos, allPhotos)
     private var folders by mutableStateOf<List<Album>>(emptyList())
     private var lastToken: Any? = null
     private var pendingVideoId: Long? = null
@@ -108,6 +104,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun setMediaMode(mode: MediaMode) {
         stats.updateMediaMode(mode)
         folders = buildFolders(all)
+        refreshDaily()
         if (loaded) scanDuplicates()
     }
 
@@ -122,6 +119,8 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             folders = buildFolders(all)
             checkAchievements(silent = true)
             stats.flush()
+            startFirstRun()
+            refreshDaily()
             if (loaded) scanDuplicates()
         }
         return result
@@ -131,6 +130,27 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun dismissFolderPrompt() {
         stats.dismissFolderPrompt()
         checkAchievements(silent = true)
+        startFirstRun()
+    }
+
+    /** Önceki kurulumdan kalma yedek klasörü var (yalnız klasör seçilmemişken bakılır) */
+    private var oldBackup by mutableStateOf(false)
+
+    /**
+     * Klasör ekranı açılsın mı: eski yedek varsa en başta, yoksa korunacak bir şey birikince.
+     * Bir kez sorulur; "Şimdi değil" denirse Ayarlar'dan seçilir.
+     */
+    val askFolder: Boolean
+        get() = !setupCompleted && stats.loaded && (oldBackup || worthBackingUp(stats.totalLikes, stats.watchedVideos))
+
+    /** İlk açılış: bir şey sorulmadan "Senin için" sırasının ilk videosu oynar */
+    private fun startFirstRun() {
+        if (!loaded || askFolder || !stats.neverStarted || totalAnyMediaCount == 0) return
+        stats.startWith(startMode(allVideos.size, allPhotos.size))
+        folders = buildFolders(all)
+        refreshDaily()
+        val asked = pendingVideoId != null || pendingExternal != null
+        if (!stats.tutorialSeen && !asked) albumTiles().firstOrNull { it.id == Album.ALL }?.let(::open)
     }
 
     /** Aynı token ile tekrar çağrılırsa (ör. ekran döndüğünde) yeniden yüklemez. */
@@ -144,7 +164,10 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             favoriteIds = (allVideos + allPhotos).filter { it.favorite }.mapTo(HashSet()) { it.id }
             stats.awaitLoaded()
             migrateOldLikes()
+            if (!setupCompleted) oldBackup = withContext(Dispatchers.IO) { DataFolder.suggestedExists() }
+            refreshDaily()
             loaded = true
+            startFirstRun()
             checkAchievements()
             pendingVideoId?.let { openVideo(it) }
             pendingExternal?.let { (uri, type) -> openExternal(uri, type) }
@@ -174,18 +197,21 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     /** Klasörü ana ekrandan, Tüm videolar'dan, Tarihte bugün'den ve Temizlik'ten gizler */
     fun hideAlbum(albumId: String) {
         stats.hideAlbum(albumId)
+        refreshDaily()
         scanDuplicates()
     }
 
     /** Gizlenen klasörü tekrar görünür yapar */
     fun unhideAlbum(albumId: String) {
         stats.unhideAlbum(albumId)
+        refreshDaily()
         scanDuplicates()
     }
 
     /** Tüm gizlenen klasörleri tekrar görünür yapar */
     fun unhideAllAlbums() {
         stats.unhideAllAlbums()
+        refreshDaily()
         scanDuplicates()
     }
 
@@ -218,7 +244,22 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             allPhotos = MediaRepository.loadPhotos(getApplication())
             folders = buildFolders(all)
             favoriteIds = (allVideos + allPhotos).filter { it.favorite }.mapTo(HashSet()) { it.id }
+            refreshDaily()
+            startFirstRun() // ilk açılışta galeri boştuysa
             scanDuplicates()
+        }
+    }
+
+    /**
+     * Uygulamaya dönülünce: arada çekilen, indirilen ya da silinen bir şey varsa galeri yeniden okunur.
+     * Eskiden yeni video, uygulama tamamen kapatılıp açılana kadar görünmüyordu.
+     */
+    fun refreshGallery() {
+        if (!loaded) return
+        viewModelScope.launch {
+            val now = MediaRepository.allIds(getApplication()) ?: return@launch
+            val known = (allVideos + allPhotos).mapTo(HashSet()) { it.id }
+            if (now != known) reloadVideos()
         }
     }
 
@@ -396,6 +437,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         blurryPhotos = blurryPhotos.filter { it.id !in ids }
         folders = buildFolders(all)
         cleanupMarked = emptyList()
+        refreshDaily()
         checkAchievements()
     }
 
@@ -427,7 +469,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val recent = recentVideos(200)
         if (recent.isEmpty()) return
         source = recent
-        items = listOf(first) + recent.filter { it.id != first.id }
+        items = startingAt(recent, first)
         openAlbum = Album(Album.RECENT, str(if (stats.mediaMode == MediaMode.PHOTOS) R.string.recent_photos else R.string.recent), recent.size, first)
     }
 
@@ -435,6 +477,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Ana ekranın verisi; arka planda da çağrılabilir (okuduğu her şey Compose durumu ya da kilitli) */
     fun homeData(): HomeData {
+        val memories = memories()
         val tiles = albumTiles()
         val special = setOf(Album.ALL, Album.FAVORITES, Album.LIKED)
         return HomeData(
@@ -445,7 +488,8 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             hiddenCount = hiddenFolders.size,
             recap = monthlyRecap(),
             yearRecap = recapYearFor(LocalDate.now())?.let(::yearRecap),
-            memories = memories(),
+            memories = memories,
+            today = todayReel(memories),
             reels = monthReels(),
             mosaic = mostWatched(),
             mostLiked = mostLiked(),
@@ -483,7 +527,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun openMonth(reel: MonthReel, first: VideoItem) {
         if (reel.items.isEmpty()) return
         source = reel.items
-        items = listOf(first) + reel.items.filter { it.id != first.id }
+        items = startingAt(reel.items, first)
         openAlbum = Album(Album.MONTH_REEL, formatMonth(reel.month), reel.items.size, first)
     }
 
@@ -495,7 +539,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val list = com.celtikarda.galerireels.mostWatched(visibleVideos, ::viewsOf, limit = 200).map { it.video }
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
+        items = startingAt(list, first)
         openAlbum = Album(Album.MOST_WATCHED, str(if (stats.mediaMode == MediaMode.PHOTOS) R.string.most_watched_photos else R.string.most_watched), list.size, first)
     }
 
@@ -507,7 +551,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val list = mostLiked(200)
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
+        items = startingAt(list, first)
         openAlbum = Album(Album.LIKED, str(R.string.most_liked), list.size, first)
     }
 
@@ -531,13 +575,32 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     /** Geçmiş yıllarda bugün / bu hafta çekilmiş videolar (gizli klasörler hariç) */
     fun memories(): List<VideoItem> = Memories.find(visibleVideos)
 
-    /** "Tarihte bugün" videolarını dokunulan videodan başlatır */
-    fun openMemories(first: VideoItem) {
-        val list = memories()
+    /** Bugünün seçimi ve ait olduğu içerik türü */
+    private var daily by mutableStateOf<Pair<MediaMode, DailyPicks>?>(null)
+
+    /** Gün ya da içerik türü değiştiyse bugünün karelerini seçer; bugün için seçilmişse aynı kalır */
+    fun refreshDaily() {
+        val mode = stats.mediaMode
+        val visible = visibleVideos
+        if (visible.isEmpty()) return
+        val saved = stats.dailyPicks(mode)
+        val picks = pickDaily(visible, saved, LocalDate.now(), ::tasteOf, System.currentTimeMillis())
+        if (picks != saved) stats.saveDailyPicks(mode, picks)
+        daily = mode to picks
+    }
+
+    /** "BUGÜN" düğmesinin makarası: önce geçmiş yıllarda bugünler, sonra bugün için seçilenler */
+    fun todayReel(memories: List<VideoItem> = memories()): List<VideoItem> =
+        dailyReel(memories, visibleVideos, daily?.takeIf { it.first == stats.mediaMode }?.second)
+
+    /** Bugünün makarasını dokunulan videodan başlatır */
+    fun openToday(first: VideoItem) {
+        val list = todayReel()
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
-        openAlbum = Album(Album.MEMORIES, str(R.string.memories), list.size, first)
+        items = startingAt(list, first)
+        val title = if (list.size == memories().size) R.string.memories else R.string.today_reel_title
+        openAlbum = Album(Album.MEMORIES, str(title), list.size, first)
     }
 
     // --- Aylık özet
@@ -579,7 +642,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val list = recap.top.map { it.video }
         if (list.isEmpty()) return
         source = list
-        items = listOf(first) + list.filter { it.id != first.id }
+        items = startingAt(list, first)
         openAlbum = Album(Album.YEAR_RECAP, str(R.string.year_recap_title, recap.year), list.size, first)
     }
 
@@ -592,7 +655,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             .mapNotNull { byKey[it.key] }
         if (ordered.isEmpty()) return
         source = ordered
-        items = listOf(first) + ordered.filter { it.id != first.id }
+        items = startingAt(ordered, first)
         openAlbum = Album(Album.MONTHLY, formatMonth(month), ordered.size, first)
     }
 
@@ -617,12 +680,11 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Koşulu sağlanıp henüz açılmamış başarımları açar.
-     * Kullanıcı ilk açılıştaki klasör seçme ekranını geçmeden çalışmaz; böylece uygulama sıfırdan
-     * kurulduğunda eski kayıt klasörü seçilmeden önce başarım bildirimi çıkmaz.
+     * Önceki kurulumdan kalma yedek varsa klasör sorusu geçilmeden çalışmaz (bkz. [achievementsReady]).
      * [silent] true ise (ör. klasör geri yüklendiğinde) başarım kaydedilir ama üstte kutlama gösterilmez.
      */
     fun checkAchievements(silent: Boolean = false) {
-        if (!loaded || !setupCompleted) return
+        if (!loaded || !achievementsReady(setupCompleted, oldBackup)) return
         val input = achievementInput()
         val fresh = achievements.filter { it.id !in stats.unlocked && it.isUnlocked(input) }
         if (fresh.isEmpty()) return
@@ -652,7 +714,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
                 all.filter { it.albumId == album.id }
             }
         }
-        items = sortVideos(source, sortOrder, ::viewsOf)
+        items = sortVideos(source, sortOrder, ::viewsOf, ::tasteOf)
         resetDeleteMode()
         openAlbum = album
     }
@@ -700,7 +762,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
             if (match != null) {
                 val visible = visibleVideos
                 source = visible
-                items = listOf(match) + sortVideos(visible.filter { it.id != match.id }, sortOrder, ::viewsOf)
+                items = listOf(match) + sortVideos(visible.filter { it.id != match.id }, sortOrder, ::viewsOf, ::tasteOf)
                 resetDeleteMode()
                 openedFromOutside = true
                 openAlbum = Album(Album.ALL, str(R.string.all_videos), visible.size, match)
@@ -719,10 +781,10 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun setSortOrder(order: SortOrder, currentId: Long?): Int {
         stats.updateSortOrder(order)
         val current = source.firstOrNull { it.id == currentId }
-        items = if (order == SortOrder.SHUFFLE && current != null) {
-            listOf(current) + source.filter { it.id != currentId }.shuffled()
+        items = if (order.mixed && current != null) {
+            listOf(current) + sortVideos(source.filter { it.id != currentId }, order, ::viewsOf, ::tasteOf)
         } else {
-            sortVideos(source, order, ::viewsOf)
+            sortVideos(source, order, ::viewsOf, ::tasteOf)
         }
         return items.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
     }
@@ -734,10 +796,9 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Arama sonuçlarını dokunulandan başlatır; kaydırınca ızgaradaki sırayla devam eder */
     fun openSearch(results: List<VideoItem>, first: VideoItem, query: String) {
-        val start = results.indexOfFirst { it.id == first.id }
-        if (start < 0) return
+        if (results.none { it.id == first.id }) return
         source = results
-        items = results.drop(start) + results.take(start)
+        items = startingAt(results, first)
         resetDeleteMode()
         openAlbum = Album(Album.SEARCH, "“${query.trim()}”", results.size, first)
     }
@@ -756,6 +817,12 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun likesOf(item: VideoItem): Int = stats.stat(item.key).likes
 
     fun viewsOf(item: VideoItem): Int = stats.stat(item.key).views
+
+    /** "Senin için" sırasının baktığı geçmiş */
+    private fun tasteOf(item: VideoItem): Taste {
+        val stat = stats.stat(item.key)
+        return Taste(views = stat.views, loved = stat.liked || isFavorite(item), likes = stat.likes, lastViewedAt = stat.lastViewedAt)
+    }
 
     /** Kalbe basma: bu açılışta beğenilmediyse bir beğeni ekler, beğenildiyse onu geri alır */
     fun toggleLike(item: VideoItem) {

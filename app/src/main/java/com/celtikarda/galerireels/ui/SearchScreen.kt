@@ -65,7 +65,7 @@ import com.celtikarda.galerireels.sortVideos
 import com.celtikarda.galerireels.str
 
 /** Arama sonuçlarında seçilebilecek sıralar (karışık burada anlamsız) */
-private val searchOrders = SortOrder.entries.filter { it != SortOrder.SHUFFLE }
+private val searchOrders = SortOrder.entries.filter { !it.mixed }
 
 /**
  * Arama: dosya adı, klasör ya da yıl. Sonuçlar seçilen sıraya dizilir; dokunulan video Reels'te
@@ -85,8 +85,14 @@ fun SearchScreen(vm: GalleryViewModel, onBack: () -> Unit) {
 
     // İlk açılışta yazmaya hazır; Reels'ten dönünce (yazı varken) klavye açılmaz
     LaunchedEffect(Unit) { if (query.isEmpty()) focus.requestFocus() }
-    // Sıra ya da arama değişince listenin başına dön
-    LaunchedEffect(query, order) { gridState.scrollToItem(0) }
+    // Sıra ya da arama değişince listenin başına dön; Reels'ten dönünce kalınan yerde dur
+    val shown = "$order|$query"
+    var scrolledFor by rememberSaveable { mutableStateOf(shown) }
+    LaunchedEffect(shown) {
+        if (scrolledFor == shown) return@LaunchedEffect
+        scrolledFor = shown
+        gridState.scrollToItem(0)
+    }
 
     Column(
         Modifier

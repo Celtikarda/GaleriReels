@@ -223,7 +223,8 @@ object DuplicateFinder {
                 val hashMatch = hashA != null && hashes[b.key]?.let { hashB ->
                     hammingDistance(hashA, hashB) <= MAX_HAMMING_DISTANCE
                 } == true
-                if (sameSize || hashMatch) {
+                // Boyutun aynı olması tek başına yetmez: büyük galeride farklı iki fotoğraf da denk gelir
+                if (hashMatch) {
                     union(i, j)
                 }
             }

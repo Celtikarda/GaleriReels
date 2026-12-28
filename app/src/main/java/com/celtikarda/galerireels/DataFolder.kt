@@ -58,6 +58,12 @@ class DataFolder(
         private const val README_FILE = "BENİ OKU.txt"
         private const val DIR_NAME = "GaleriReels"
 
+        /** Önceki kurulumdan kalma yedek olabilir: önerilen klasör zaten var (biz henüz açmadan önce bakılır) */
+        fun suggestedExists(): Boolean = runCatching {
+            @Suppress("DEPRECATION") // sadece klasörün var olup olmadığına bakmak için
+            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), DIR_NAME).exists()
+        }.getOrDefault(false)
+
         /**
          * Seçme penceresi açılmadan önce Documents/GaleriReels klasörünü hazırlar (yoksa içine
          * BENİ OKU.txt koyarak açar) ve pencerenin o klasörde açılacağı adresi döner. Böylece

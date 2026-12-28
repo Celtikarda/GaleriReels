@@ -61,4 +61,50 @@ class MemoryNotifyTest {
         assertNull(recapNoticeYear(LocalDate.parse("2026-12-30")))
         assertNull(recapNoticeYear(LocalDate.parse("2027-01-01")))
     }
+
+    @Test
+    fun itemsIn_followsTheChosenMediaMode() {
+        val video = item(1, "2025-12-16")
+        val photo = item(2, "2025-12-17").copy(isPhoto = true)
+        assertEquals(listOf(1L), itemsIn(MediaMode.VIDEOS, listOf(video), listOf(photo)).map { it.id })
+        assertEquals(listOf(2L), itemsIn(MediaMode.PHOTOS, listOf(video), listOf(photo)).map { it.id })
+        assertEquals(listOf(2L, 1L), itemsIn(MediaMode.ALL, listOf(video), listOf(photo)).map { it.id })
+    }
+
+    @Test
+    fun daysAway_countsFromTheLastOpenedDay() {
+        assertEquals(0, daysAway(setOf("2026-12-10", "2026-12-16"), today))
+        assertEquals(3, daysAway(setOf("2026-12-13", "2026-12-01"), today))
+        assertNull(daysAway(emptySet(), today))
+        assertNull(daysAway(setOf("bozuk"), today))
+    }
+
+    private fun notice(recap: Boolean = false, memories: Int = 0, gallery: Int = 100, daysAway: Int? = 1) =
+        eveningNotice(recap, memories, gallery, daysAway)
+
+    @Test
+    fun notice_staysSilentOnADayTheAppWasOpened() {
+        assertNull(notice(daysAway = 0))
+        assertNull(notice(memories = 2, daysAway = 0))
+        assertEquals(Notice.RECAP, notice(recap = true, daysAway = 0))
+    }
+
+    @Test
+    fun notice_memoryBeatsTheDailyReel() {
+        assertEquals(Notice.MEMORY, notice(memories = 1, daysAway = 1))
+        assertEquals(Notice.MEMORY, notice(memories = 1, daysAway = 5))
+        assertEquals(Notice.MEMORY, notice(memories = 1, gallery = 3, daysAway = null))
+    }
+
+    @Test
+    fun notice_dailyReelGetsRarerAndThenStops() {
+        assertEquals(listOf(1, 3, 7, 14), (0..60).filter { notice(daysAway = it) == Notice.DAILY })
+        assertNull(notice(daysAway = null))
+    }
+
+    @Test
+    fun notice_noDailyReelInASmallGallery() {
+        assertNull(notice(gallery = DAILY_MIN_GALLERY - 1))
+        assertEquals(Notice.DAILY, notice(gallery = DAILY_MIN_GALLERY))
+    }
 }

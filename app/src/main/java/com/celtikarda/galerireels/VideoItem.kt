@@ -55,6 +55,13 @@ enum class MediaMode(
     fun count(n: Int): String = plural(countRes, n, formatCount(n))
 }
 
+/** Seçili türdeki öğeler, yeniden eskiye (iki liste de zaten öyle sıralı gelir) */
+fun itemsIn(mode: MediaMode, videos: List<VideoItem>, photos: List<VideoItem>): List<VideoItem> = when (mode) {
+    MediaMode.VIDEOS -> videos
+    MediaMode.PHOTOS -> photos
+    MediaMode.ALL -> (videos + photos).sortedByDescending { it.dateMillis }
+}
+
 /** Uygulama arayüzünün renk teması (Reels oynatıcı ekranı her zaman sinema siyahı kalır) */
 enum class ThemeMode(@StringRes private val titleRes: Int) {
     DARK(R.string.theme_dark),

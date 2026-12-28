@@ -176,12 +176,6 @@
     <string name="protect_data_title">Let\'s protect your data</string>
     <string name="protect_data_body">Your likes and view counts will be stored in a folder on your phone, so they aren\'t lost even if you uninstall and reinstall the app.\n\nThe window that opens will show the Documents › GaleriReels folder: tap \"Use this folder\" and then \"Allow\". The app only sees this folder. If you installed it before, do the same and your old data comes back.</string>
     <string name="not_now">Not now</string>
-    <string name="what_browse">What do you want to browse?</string>
-    <string name="mode_explain">You can swipe through your photos vertically just like videos, and swipe left to clean them up. You can change this anytime from the home screen or Settings.</string>
-    <string name="mode_explain_no_clean">You can swipe through your photos vertically just like videos. You can change this anytime from the home screen or Settings.</string>
-    <string name="only_videos_n">Videos only (%1$s)</string>
-    <string name="only_photos_n">Photos only (%1$s)</string>
-    <string name="all_n">All · Photos + videos (%1$s)</string>
     <string name="new_version">New version: %1$s</string>
     <string name="update_install_hint">After downloading, open the APK and install it. It installs over the old version; your likes and views are kept.</string>
     <string name="pin_mismatch">The PINs don\'t match, start over</string>
@@ -278,6 +272,7 @@
     <string name="marked_delete">Added to the delete list</string>
     <string name="no_more_videos">No more videos to show</string>
     <string name="sort_by">Order</string>
+    <string name="sort_for_you">For you</string>
     <string name="sort_shuffle">Shuffled</string>
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
@@ -483,15 +478,6 @@
     <string name="normalize_title">Volume leveling</string>
     <string name="normalize_explain">Brings very quiet and very loud videos closer together.</string>
     <string name="bg_play_title">Play in the background</string>
-    <string name="tutorial_skip">Skip</string>
-    <string name="tutorial_next">Next</string>
-    <string name="tutorial_start">Start</string>
-    <string name="tutorial_1_title">SWIPE UP FOR THE NEXT ONE</string>
-    <string name="tutorial_1_body">Your folders roll like a film strip. Every swipe brings the next frame.</string>
-    <string name="tutorial_2_title">DOUBLE TAP, PRESS AND HOLD</string>
-    <string name="tutorial_2_body">Double tap to like. Hold the right edge to watch at 2x; the left edge rewinds. Hold the middle to hide the buttons.</string>
-    <string name="tutorial_3_title">WHAT YOU WATCH MOST GROWS</string>
-    <string name="tutorial_3_body">Videos you love grow on the reel, and unfinished ones wait for you where you left off.</string>
     <!-- Year recap -->
     <string name="year_recap_title">Your %1$d recap</string>
     <string name="yr_tile_detail">Your year in 6 cards. Tap to watch.</string>
@@ -545,23 +531,31 @@
     <string name="yr_replay">Watch again</string>
     <string name="yr_close">Close recap</string>
     <!-- Memories notification, seasonal effects -->
-    <string name="notif_channel">Memories</string>
-    <string name="notif_channel_desc">Videos you shot on this day in past years</string>
+    <string name="notif_channel">Memories and today\'s reel</string>
+    <string name="notif_channel_desc">What you shot on this day in past years, and a reminder when you haven\'t been here for a few days</string>
     <string name="notif_last_year">On this day last year</string>
     <string name="notif_years_ago">On this day %1$s years ago</string>
     <plurals name="notif_mem_body">
         <item quantity="one">You have %1$d video from this day. Tap to watch.</item>
         <item quantity="other">You have %1$d videos from this day. Tap to watch.</item>
     </plurals>
+    <plurals name="notif_mem_body_photos">
+        <item quantity="one">You have %1$d photo from this day. Tap to look.</item>
+        <item quantity="other">You have %1$d photos from this day. Tap to look.</item>
+    </plurals>
+    <plurals name="notif_mem_body_items">
+        <item quantity="one">You have %1$d video or photo from this day. Tap to look.</item>
+        <item quantity="other">You have %1$d videos and photos from this day. Tap to look.</item>
+    </plurals>
     <string name="notif_recap_title">Your %1$d recap is ready</string>
     <string name="notif_recap_body">See what you watched this year, in 6 cards.</string>
-    <string name="notify_ask">Want a heads-up on days like this?</string>
-    <string name="notify_ask_body">When you have a video from this day in a past year, you get one notification around 7 pm.</string>
+    <string name="notify_ask">Want a heads-up in the evening?</string>
+    <string name="notify_ask_body">Around 7 pm, one notification at most: when there is a memory from this day, or when you haven\'t opened the app for a few days.</string>
     <string name="notify_yes">Yes</string>
     <string name="notify_no">No</string>
     <string name="notify_effects_section">Notifications and effects</string>
-    <string name="memories_notify_title">Memory notification</string>
-    <string name="memories_notify_explain">If you shot a video on this day in a past year, you hear about it around 7 pm.</string>
+    <string name="memories_notify_title">Evening notification</string>
+    <string name="memories_notify_explain">Around 7 pm, when there is a memory from this day or you haven\'t opened the app for a few days.</string>
     <string name="memories_notify_blocked">Notifications are turned off in your phone settings.</string>
     <string name="seasonal_title">Seasonal effects</string>
     <string name="seasonal_explain">Snow on the home screen in December and January, confetti at New Year.</string>
@@ -600,4 +594,16 @@
     </plurals>
     <string name="hold_left">Holding the left edge</string>
     <string name="hold_right">Holding the right edge</string>
+    <string name="hint_swipe">Swipe up for the next one</string>
+    <string name="hint_like">Double tap to like</string>
+    <string name="hint_speed">Hold the right edge to watch at 2x</string>
+    <string name="today_reel">TODAY\'S REEL</string>
+    <string name="today_reel_title">Today\'s reel</string>
+    <string name="today_hint_memories">Memories first: %1$s. A new reel comes tomorrow.</string>
+    <plurals name="today_hint">
+        <item quantity="one">We picked %1$s frame for you. A new reel comes tomorrow.</item>
+        <item quantity="other">We picked %1$s frames for you. A new reel comes tomorrow.</item>
+    </plurals>
+    <string name="notif_daily_title">Today\'s reel is ready</string>
+    <string name="notif_daily_body">Ones you love and ones you never opened, just enough for a short break.</string>
 </resources>

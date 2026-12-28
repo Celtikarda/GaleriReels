@@ -88,11 +88,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.celtikarda.galerireels.Album
 import com.celtikarda.galerireels.BackgroundPlayService
+import com.celtikarda.galerireels.EdgeHoldAction
 import com.celtikarda.galerireels.GalleryViewModel
 import com.celtikarda.galerireels.MediaActions
+import com.celtikarda.galerireels.PlayerHint
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.ReelsPlayback
 import com.celtikarda.galerireels.VideoItem
+import com.celtikarda.galerireels.nextHint
 import com.celtikarda.galerireels.saveFrameAsPhoto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,6 +110,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     val pagerState = rememberPagerState { vm.items.size }
     // Video bitince sıradaki, kaydırma bitmesini beklemeden hemen oynamaya başlar
     var advancingTo by remember { mutableStateOf<Int?>(null) }
+    /** Otomatik geçişin kendi getirdiği (ya da hapından başlatılan) öğe, bkz. [movesOnByItself] */
+    var flowId by remember { mutableStateOf<Long?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -139,6 +144,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
     /** %100 durağında biriken kaydırma (yükseltmeye geçmek için biraz daha itmek gerekir) */
     var boostDetent by remember { mutableFloatStateOf(0f) }
     val screenHaptic = LocalHapticFeedback.current
+    val teaching = remember { !vm.stats.tutorialSeen }
     /** Menüden seçilen oynatma hızı (uzun basılı tutunca geçici olarak 2x) */
     var speed by rememberSaveable { mutableFloatStateOf(1f) }
     var fastForward by remember { mutableStateOf(false) }
@@ -190,6 +196,7 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         val nextIndex = pagerState.settledPage + 1
         if (nextIndex >= vm.items.size) return false
         advancingTo = nextIndex
+        flowId = vm.items[nextIndex].id
         scope.launch {
             try {
                 // Arka planda kare çizilmediği için kaydırma animasyonu ilerlemez
@@ -363,6 +370,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         playback.show(current, listOfNotNull(next, previous))
     }
     LaunchedEffect(current?.id) { viewCountedId = null }
+    // Elle başka öğeye geçilince akış biter; o fotoğrafa geri dönülünce de kendi geçmez
+    LaunchedEffect(current?.id) { if (current?.id != flowId) flowId = null }
     LaunchedEffect(current?.id) {
         userPaused = false
         fastForward = false
@@ -370,11 +379,12 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         clearView = false
         photoZoom.reset()
     }
-    // Otomatik geçişte fotoğrafın bir sonu yok, akış ilk fotoğrafta kalıyordu: fotoğraf bir süre
-    // gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm) ya da büyütünce beklenir.
-    LaunchedEffect(current?.id, vm.stats.autoAdvance, inBackground, clearView, photoZoom.zoomed) {
+    // Otomatik geçişte fotoğrafın bir sonu yok, akış ilk fotoğrafta kalıyordu: akışın getirdiği fotoğraf bir
+    // süre gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm) ya da büyütünce beklenir.
+    LaunchedEffect(current?.id, flowId, vm.stats.autoAdvance, inBackground, clearView, photoZoom.zoomed) {
         val item = current ?: return@LaunchedEffect
-        if (!item.isPhoto || !vm.stats.autoAdvance || inBackground || clearView || photoZoom.zoomed) return@LaunchedEffect
+        if (!item.isPhoto || !movesOnByItself(true, vm.stats.autoAdvance, item.id == flowId)) return@LaunchedEffect
+        if (inBackground || clearView || photoZoom.zoomed) return@LaunchedEffect
         delay(PHOTO_DWELL_MS)
         if (advancingTo == null && pagerState.settledPage == page) advanceToNext()
     }
@@ -423,6 +433,13 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                 playback.setPaused(true)
             },
         )
+    }
+
+    SideEffect {
+        playback.onInterrupted = {
+            userPaused = true
+            if (inBackground && vm.stats.backgroundPlay) updateBackgroundNotification()
+        }
     }
 
     LaunchedEffect(current?.id, inBackground) {
@@ -773,8 +790,10 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         },
         onPickSleep = pickSleep,
         onToggleAutoNext = {
-            val newValue = !vm.stats.autoAdvance
-            vm.stats.updateAutoAdvance(newValue)
+            // Hap ne gösteriyorsa onun tersi: elle gelinen fotoğrafta dokununca akış buradan başlar
+            val newValue = !movesOnByItself(item.isPhoto, vm.stats.autoAdvance, item.id == flowId)
+            if (newValue && item.isPhoto) flowId = item.id
+            if (newValue != vm.stats.autoAdvance) vm.stats.updateAutoAdvance(newValue)
             chipText = str(if (newValue) R.string.auto_next_on else R.string.auto_next_off)
             chipTick++
         },
@@ -898,7 +917,8 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     next = items.getOrNull(index + 1),
                     nextNumber = index + 2,
                     deleting = deleting,
-                    autoNext = vm.stats.autoAdvance,
+                    // Kayarken giden sayfanın hapı da "Otomatik" kalır
+                    autoNext = movesOnByItself(item.isPhoto, vm.stats.autoAdvance, item.id == flowId || advancingTo == index + 1),
                 )
             }
         }
@@ -1048,6 +1068,24 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
                     color = if (fastForward || rewind) Makara.Amber else Makara.Cream,
                 )
             }
+        }
+
+        // İlk açılışta hareketleri öğreten ipuçları; bu oturumda biterse de ekrandaki sönerek kaybolur
+        if (teaching) {
+            PlayerHints(
+                item = current,
+                allowed = !deleting && !inPip && !locked && !hideUi && !menuOpen && !clearView && !photoZoom.zoomed && !inBackground,
+                scrolling = { pagerState.isScrollInProgress },
+                pick = { item, swiped -> nextHint(if (swiped) vm.stats.hintsSeen + PlayerHint.SWIPE else vm.stats.hintsSeen, item.isPhoto, vm.stats.rightHoldAction == EdgeHoldAction.FAST_FORWARD) },
+                done = { hint, item ->
+                    when (hint) {
+                        PlayerHint.SWIPE -> false // kaydırınca video değişir, ipucu onunla gider
+                        PlayerHint.LIKE -> vm.isLikedNow(item)
+                        PlayerHint.SPEED -> fastForward
+                    }
+                },
+                onSeen = vm.stats::markHintSeen,
+            )
         }
 
         menuItem?.let { item ->

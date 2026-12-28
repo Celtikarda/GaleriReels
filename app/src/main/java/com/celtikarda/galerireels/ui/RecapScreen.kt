@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +69,9 @@ fun RecapScreen(vm: GalleryViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val months = remember(vm.stats.historyRevision) { vm.availableMonths() }
-    var selectedMonth by remember(months) { mutableStateOf(months.firstOrNull() ?: YearMonth.now()) }
+    // Seçilen ay videodan dönünce de kalır (izlenince `months` yenileniyor); kayıt metin olarak tutulur
+    var pickedMonth by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedMonth = months.firstOrNull { it.toString() == pickedMonth } ?: months.firstOrNull() ?: YearMonth.now()
     val recap = remember(selectedMonth, vm.stats.historyRevision, vm.videoCount, vm.stats.totalLikes, vm.stats.mediaMode) {
         vm.monthlyRecap(selectedMonth)
     }
@@ -125,7 +128,7 @@ fun RecapScreen(vm: GalleryViewModel, onBack: () -> Unit) {
                         Modifier
                             .clip(RoundedCornerShape(50))
                             .background(if (selected) Makara.Amber else appColors.card)
-                            .clickable { selectedMonth = month }
+                            .clickable { pickedMonth = month.toString() }
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     ) {
                         Text(

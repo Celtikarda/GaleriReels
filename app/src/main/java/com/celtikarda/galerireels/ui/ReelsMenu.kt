@@ -210,7 +210,12 @@ private fun ColumnScope.MainRows(
         }
     }
     if (sortOrder != null) {
-        SheetRow(str(R.string.sort_by), if (sortOrder == SortOrder.SHUFFLE) R.drawable.ic_shuffle else R.drawable.ic_sort, sortOrder.title, enabled = enabled) { onPage(MenuPage.SORT) }
+        val icon = when (sortOrder) {
+            SortOrder.FOR_YOU -> R.drawable.ic_for_you
+            SortOrder.SHUFFLE -> R.drawable.ic_shuffle
+            else -> R.drawable.ic_sort
+        }
+        SheetRow(str(R.string.sort_by), icon, sortOrder.title, enabled = enabled) { onPage(MenuPage.SORT) }
     }
     if (state.likes > 0) {
         SheetRow(str(R.string.likes_row), R.drawable.ic_heart_outline, formatCount(state.likes), enabled = enabled) { onPage(MenuPage.LIKES) }

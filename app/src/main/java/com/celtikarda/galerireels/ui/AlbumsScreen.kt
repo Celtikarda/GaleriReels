@@ -98,6 +98,7 @@ import com.celtikarda.galerireels.Album
 import com.celtikarda.galerireels.GalleryViewModel
 import com.celtikarda.galerireels.HomeData
 import com.celtikarda.galerireels.MediaMode
+import com.celtikarda.galerireels.Memories
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.SmartCategory
 import com.celtikarda.galerireels.VideoItem
@@ -153,14 +154,15 @@ fun AlbumsScreen(
     // Kaldığın yer Compose durumu değil, kaydı oynatıcı yazar: ana ekran öne gelince yeniden okunur
     val resume = remember(data, hidden) { Snapshot.withoutReadObservation { vm.resumeCandidate() } }
 
-    // Ay makarası: varsa en başta "BUGÜN" (tarihte bugün), sonra aylar
-    val todayCount = memories.size
-    // Android 13+: ilk kez "Tarihte bugün" görününce bildirim izni sorulur (bir kez)
+    // Ay makarası: en başta "BUGÜN" (tarihte bugün ve bugün için seçilenler), sonra aylar
+    val today = data.today
+    val todayCount = today.size
+    // Android 13+: bildirim izni bir kez, ilk anıda ya da ikinci gün sorulur (ilk dakikada değil)
     val notifyPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         vm.stats.updateMemoriesNotify(granted)
         if (granted) MemoryAlarm.schedule(context)
     }
-    val askNotify = todayCount > 0 && Build.VERSION.SDK_INT >= 33 && !vm.stats.notifyAsked && !MemoryAlarm.canNotify(context)
+    val askNotify = (memories.isNotEmpty() || vm.stats.activeDayCount > 1) && todayCount > 0 && Build.VERSION.SDK_INT >= 33 && !vm.stats.notifyAsked && !MemoryAlarm.canNotify(context)
     val chipCount = reels.size + if (todayCount > 0) 1 else 0
     var selectedChip by rememberSaveable { mutableIntStateOf(0) }
     if (selectedChip >= chipCount) selectedChip = 0
@@ -291,10 +293,16 @@ fun AlbumsScreen(
                                 )
                                 Spacer(Modifier.height(10.dp))
                             }
+                            val onlyMemories = memories.size == todayCount
                             FilmStrip(
-                                title = str(R.string.memories_reel),
-                                roll = roll("bugun", memories, vm::openMemories),
-                                onPlay = { vm.openMemories(memories.first()) },
+                                title = str(if (onlyMemories) R.string.memories_reel else R.string.today_reel),
+                                hint = when {
+                                    onlyMemories -> remember(memories) { Memories.whenText(memories) }
+                                    memories.isNotEmpty() -> remember(memories) { str(R.string.today_hint_memories, Memories.whenText(memories)) }
+                                    else -> plural(R.plurals.today_hint, todayCount, formatCount(todayCount))
+                                },
+                                roll = roll("bugun", today, vm::openToday),
+                                onPlay = { vm.openToday(today.first()) },
                             )
                         } else if (selectedReel != null) {
                             FilmStrip(

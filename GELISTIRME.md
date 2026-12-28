@@ -63,6 +63,11 @@ Commit e-postası: hesap e-postayı gizli tutuyor, repoda `user.email` GitHub'ı
 | `GalleryViewModel` | Klasörler, açık liste, beğeni/favori/temizlik/aylık özet işlemleri |
 | `StatsStore` | Beğeni, izlenme, günlük geçmiş, temizlik kaydı; JSON olarak iki yere yazar |
 | `MonthlyRecap` | Aylık özet verisi ve 1080×1920 paylaşılabilir özet kartı (`RecapCardShare`) |
+| `ForYou` | "Senin için" sırası: sevilen, hiç izlenmeyen ve unutulanlar dönüşümlü, yeni izlenenler sonda (varsayılan sıra) |
+| `DailyReel` | BUGÜN makarasının günlük seçimi; ayarlarda içerik türüne göre saklanır (`daily_VIDEOS` …), gün boyu değişmez |
+| `FirstRun` | İlk açılışın kararları: başlangıç türü, hareket ipuçları (`ui/PlayerHints`), klasör sorusunun zamanı |
+| `MemoryAlarm`, `MemoryNotify` | Akşam bildirimi ve hangisinin atılacağı (`eveningNotice`: özet, anı, günün makarası) |
+| `AudioFocus` | VLC'nin ses önceliği: müzik susar, başka uygulama çalınca ya da kulaklık çıkınca video durur (ExoPlayer kendisi yapar) |
 | `Memories` | Geçmiş yıllarda bugünlerde (±3 gün) çekilen videoları bulur ("Tarihte bugün") |
 | `DuplicateFinder` | 64-bit algısal görüntü özeti (dHash) ve Hamming mesafesiyle benzer/kopya video tespiti |
 | `BackgroundPlayService` | Arka planda oynatma ön plan servisi ve bildirim çubuğu kontrolleri (oynat/durdur/sonraki) |
@@ -129,6 +134,12 @@ Commit e-postası: hesap e-postayı gizli tutuyor, repoda `user.email` GitHub'ı
   eklerken `vm`'den doğrudan okuma: `HomeData`'ya koy, yoksa video izlenirken ana ekran arkada yeniden
   çizilir. Ekran artık sıfırdan kurulmadığı için sırası değişen yatay şeritler `rememberStripState`
   kullanır; yoksa başa geçen kare solda, ekran dışında kalır.
+- **ExoPlayer dururken de ses önceliğini bırakmaz.** Uygulama arkadayken açılan müzik `AUDIO_FOCUS_LOSS`
+  gönderir; bu "kullanıcı durdurdu" sayılırsa dönünce video oynamaz (`ReelsPlayback.onPlayWhenReadyChanged`).
+- **Emülatörde `input swipe`:** hareket ekranın yarısından kısaysa sayfa geri döner (yavaş emülatörde hız
+  ölçülemiyor). Sonraki videoya geçmek için en az 1600 piksel kaydırın.
+- **VLC açılırken gelen `pause()` yok sayılır.** Yüzey beklenirken ya da "Opening" durumunda duraklatılan
+  video sonradan kendiliğinden oynar; bu yüzden istenen durum `VlcEngine.wanted` içinde tutulur.
 - **VLC yazı tipi taraması:** VLC altyazı için telefondaki bütün yazı tiplerini tarıyor (vivo'da
   342 dosya); önbellek yokken yarım dakika sürüyor ve video açılmıyordu. `--no-spu
   --text-renderer=none` ile kapalı; açmayın.

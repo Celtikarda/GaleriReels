@@ -478,6 +478,14 @@ private fun BarButton(icon: Int, description: String, onClick: () -> Unit, modif
 }
 
 
+/**
+ * Otomatik geçiş bu öğeden kendiliğinden ilerliyor mu? Video bitince ilerler. Fotoğrafın sonu yok:
+ * yalnızca otomatik geçişin kendi getirdiği fotoğraf ([inFlow]) süresi dolunca geçer. Elle açılan ya da
+ * kaydırılan fotoğraf yerinde durur, yoksa bakarken altından kayıyordu.
+ */
+internal fun movesOnByItself(isPhoto: Boolean, autoAdvance: Boolean, inFlow: Boolean): Boolean =
+    autoAdvance && (!isPhoto || inFlow)
+
 /** "Sıradaki / Otomatik" hapı: sıradaki kareyi gösterir, dokununca otomatik geçişi açar/kapar. */
 @Composable
 internal fun NextPill(

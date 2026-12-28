@@ -32,7 +32,7 @@ class HomeDataTest {
         hiddenCount = 0,
         recap = MonthlyRecap(YearMonth.of(2026, 12), views, 1, 0L, 1, 0L, 0, emptyList(), null),
         yearRecap = null,
-        memories = listOf(b),
+        memories = listOf(b), today = emptyList(),
         reels = listOf(MonthReel(YearMonth.of(2026, 12), listOf(a, b))),
         mosaic = listOf(MosaicTile(a, views, TileSize.BIG)),
         mostLiked = listOf(a),

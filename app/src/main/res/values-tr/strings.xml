@@ -175,12 +175,6 @@
     <string name="protect_data_title">Verilerini koruyalım</string>
     <string name="protect_data_body">Beğenilerin ve izlenme sayıların telefonunda bir klasörde saklanacak; uygulamayı silip yeniden kursan bile kaybolmazlar.\n\nAçılan pencerede Documents › GaleriReels klasörü açık olacak: \"Bu klasörü kullan\" ve ardından \"İzin ver\"e bas. Uygulama sadece bu klasörü görür. Daha önce kurduysan da aynısını yap, eski verilerin geri gelir.</string>
     <string name="not_now">Şimdi değil</string>
-    <string name="what_browse">Ne gezmek istersin?</string>
-    <string name="mode_explain">Fotoğraflarını da tıpkı videolar gibi Reels olarak dikey kaydırabilir ve sola kaydırarak temizleyebilirsin. İstediğin zaman ana ekrandan veya Ayarlar\'dan değiştirebilirsin.</string>
-    <string name="mode_explain_no_clean">Fotoğraflarını da tıpkı videolar gibi Reels olarak dikey kaydırabilirsin. İstediğin zaman ana ekrandan veya Ayarlar\'dan değiştirebilirsin.</string>
-    <string name="only_videos_n">Sadece videolar (%1$s)</string>
-    <string name="only_photos_n">Sadece fotoğraflar (%1$s)</string>
-    <string name="all_n">Tümü · Fotoğraf + Video (%1$s)</string>
     <string name="new_version">Yeni sürüm: %1$s</string>
     <string name="update_install_hint">İndirince APK\'yı aç ve kur. Eski sürümün üstüne kurulur, beğenilerin ve izlenmelerin silinmez.</string>
     <string name="pin_mismatch">PIN\'ler aynı değil, baştan gir</string>
@@ -277,6 +271,7 @@
     <string name="marked_delete">Silinecekler listesine eklendi</string>
     <string name="no_more_videos">Gösterilecek video kalmadı</string>
     <string name="sort_by">Sıra</string>
+    <string name="sort_for_you">Senin için</string>
     <string name="sort_shuffle">Karışık</string>
     <string name="sort_newest">En yeni</string>
     <string name="sort_oldest">En eski</string>
@@ -482,15 +477,6 @@
     <string name="normalize_title">Ses dengeleme</string>
     <string name="normalize_explain">Çok kısık ve çok yüksek videoları birbirine yaklaştırır.</string>
     <string name="bg_play_title">Arka planda oynat</string>
-    <string name="tutorial_skip">Geç</string>
-    <string name="tutorial_next">İleri</string>
-    <string name="tutorial_start">Başla</string>
-    <string name="tutorial_1_title">YUKARI KAYDIR, SIRADAKİ GELSİN</string>
-    <string name="tutorial_1_body">Klasörlerin film şeridi gibi akar. Her kaydırmada bir sonraki kare.</string>
-    <string name="tutorial_2_title">ÇİFT DOKUN, BASILI TUT</string>
-    <string name="tutorial_2_body">Çift dokun, beğen. Sağ kenara basılı tut, 2 kat hızlı izle; sol kenar geri sarar. Ortaya basılı tut, düğmeler gizlensin.</string>
-    <string name="tutorial_3_title">ÇOK İZLEDİĞİN BÜYÜR</string>
-    <string name="tutorial_3_body">Sevdiğin videolar makarada büyür, yarım kalanlar seni kaldığın yerde bekler.</string>
     <!-- Yıl özeti -->
     <string name="year_recap_title">%1$d özetin</string>
     <string name="yr_tile_detail">Yılın 6 kartta. Dokun, izle.</string>
@@ -544,23 +530,31 @@
     <string name="yr_replay">Baştan izle</string>
     <string name="yr_close">Özeti kapat</string>
     <!-- Anı bildirimi, mevsim efektleri -->
-    <string name="notif_channel">Anılar</string>
-    <string name="notif_channel_desc">Geçmiş yıllarda bugün çektiğin videolar</string>
+    <string name="notif_channel">Anılar ve bugünün makarası</string>
+    <string name="notif_channel_desc">Geçmiş yıllarda bugün çektiklerin ve birkaç gün uğramayınca kısa bir hatırlatma</string>
     <string name="notif_last_year">Geçen yıl bugün</string>
     <string name="notif_years_ago">%1$s yıl önce bugün</string>
     <plurals name="notif_mem_body">
         <item quantity="one">Bu günden %1$d videon var. İzlemek için dokun.</item>
         <item quantity="other">Bu günden %1$d videon var. İzlemek için dokun.</item>
     </plurals>
+    <plurals name="notif_mem_body_photos">
+        <item quantity="one">Bu günden %1$d fotoğrafın var. Bakmak için dokun.</item>
+        <item quantity="other">Bu günden %1$d fotoğrafın var. Bakmak için dokun.</item>
+    </plurals>
+    <plurals name="notif_mem_body_items">
+        <item quantity="one">Bu günden %1$d video ve fotoğrafın var. Bakmak için dokun.</item>
+        <item quantity="other">Bu günden %1$d video ve fotoğrafın var. Bakmak için dokun.</item>
+    </plurals>
     <string name="notif_recap_title">%1$d özetin hazır</string>
     <string name="notif_recap_body">Bu yıl neler izledin, 6 kartta gör.</string>
-    <string name="notify_ask">Böyle günlerde haber verelim mi?</string>
-    <string name="notify_ask_body">Geçmiş yıllarda bugün çektiğin bir video olunca akşam 7 civarı tek bildirim gelir.</string>
+    <string name="notify_ask">Akşamları haber verelim mi?</string>
+    <string name="notify_ask_body">Bugünden bir anı varsa ya da birkaç gündür girmediysen akşam 7 civarı en fazla bir bildirim gelir.</string>
     <string name="notify_yes">Evet</string>
     <string name="notify_no">Hayır</string>
     <string name="notify_effects_section">Bildirim ve efektler</string>
-    <string name="memories_notify_title">Anı bildirimi</string>
-    <string name="memories_notify_explain">Geçmiş yıllarda bugün video çektiysen 19.00 gibi haber verir.</string>
+    <string name="memories_notify_title">Akşam bildirimi</string>
+    <string name="memories_notify_explain">Bugünden bir anı varsa ya da birkaç gündür girmediysen 19.00 gibi haber verir.</string>
     <string name="memories_notify_blocked">Bildirimler telefonun ayarlarında kapalı.</string>
     <string name="seasonal_title">Mevsim efektleri</string>
     <string name="seasonal_explain">Aralık ve Ocak\'ta ana ekrana kar yağar, yılbaşında konfeti.</string>
@@ -599,4 +593,16 @@
     </plurals>
     <string name="hold_left">Sol kenara basılı tutunca</string>
     <string name="hold_right">Sağ kenara basılı tutunca</string>
+    <string name="hint_swipe">Yukarı kaydır, sıradaki gelsin</string>
+    <string name="hint_like">Çift dokun, beğen</string>
+    <string name="hint_speed">Sağ kenara basılı tut, 2 kat hızlı izle</string>
+    <string name="today_reel">BUGÜNÜN MAKARASI</string>
+    <string name="today_reel_title">Bugünün makarası</string>
+    <string name="today_hint_memories">Önce anılar: %1$s. Yarın yeni makara gelir.</string>
+    <plurals name="today_hint">
+        <item quantity="one">Sana %1$s kare seçtik. Yarın yeni makara gelir.</item>
+        <item quantity="other">Sana %1$s kare seçtik. Yarın yeni makara gelir.</item>
+    </plurals>
+    <string name="notif_daily_title">Bugünün makarası hazır</string>
+    <string name="notif_daily_body">Sevdiklerin ve hiç açmadıkların, kısa bir molalık.</string>
 </resources>

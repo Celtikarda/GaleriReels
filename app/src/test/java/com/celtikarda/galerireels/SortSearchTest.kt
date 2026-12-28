@@ -50,13 +50,13 @@ class SortSearchTest {
         val b = item(2, date = "2026-01-01")
         val c = item(3, date = "2025-01-01")
         val views = mapOf(1L to 5, 2L to 0, 3L to 0)
-        assertEquals(listOf(a, b, c), sortVideos(listOf(c, b, a), SortOrder.MOST_WATCHED) { views.getValue(it.id) })
+        assertEquals(listOf(a, b, c), sortVideos(listOf(c, b, a), SortOrder.MOST_WATCHED, { views.getValue(it.id) }))
     }
 
     @Test
     fun sort_shuffleKeepsEveryItem() {
         val list = (1L..20L).map { item(it) }
-        assertEquals(list.map { it.id }.sorted(), sortVideos(list, SortOrder.SHUFFLE) { 0 }.map { it.id }.sorted())
+        assertEquals(list.map { it.id }.sorted(), sortVideos(list, SortOrder.SHUFFLE, { 0 }).map { it.id }.sorted())
     }
 
     @Test
@@ -90,5 +90,20 @@ class SortSearchTest {
     @Test
     fun search_blankQueryGivesNothing() {
         assertTrue(searchVideos(listOf(item(1)), "   ").isEmpty())
+    }
+
+    // --- Varsayılan sıra
+
+    @Test
+    fun startOrder_neverPickedMeansForYou() {
+        assertEquals(SortOrder.FOR_YOU, startSortOrder(saved = null, shuffled = true))
+    }
+
+    @Test
+    fun startOrder_pickedOrderIsKept() {
+        assertEquals(SortOrder.SHUFFLE, startSortOrder(saved = "SHUFFLE", shuffled = true))
+        assertEquals(SortOrder.LARGEST, startSortOrder(saved = "LARGEST", shuffled = false))
+        // 2.1 öncesinde "yeniden eskiye" seçen
+        assertEquals(SortOrder.NEWEST, startSortOrder(saved = null, shuffled = false))
     }
 }

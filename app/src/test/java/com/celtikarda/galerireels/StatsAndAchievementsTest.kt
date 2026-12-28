@@ -304,9 +304,9 @@ class StatsAndAchievementsTest {
         assertEquals("exactly 1 year ago today", relativeDate(millisOf(2025, 10, 24), today))
         assertEquals("3 months ago", relativeDate(millisOf(2026, 7, 20), today))
         val one = sampleVideo(1L, "a.mp4", 10_000L, "cam", "Camera").copy(dateMillis = millisOf(2025, 10, 24))
-        assertEquals("1 year ago today · 1 video", Memories.summaryText(listOf(one), today))
+        assertEquals("1 year ago today", Memories.whenText(listOf(one), today))
         val three = sampleVideo(2L, "b.mp4", 10_000L, "cam", "Camera").copy(dateMillis = millisOf(2023, 10, 22))
-        assertEquals("1 and 3 years ago this week · 2 videos", Memories.summaryText(listOf(one, three), today))
+        assertEquals("1 and 3 years ago this week", Memories.whenText(listOf(one, three), today))
 
         TestStrings.use("tr")
         assertEquals("1.234 video", MediaMode.VIDEOS.count(1234))
@@ -327,7 +327,7 @@ class StatsAndAchievementsTest {
         val found = Memories.find(listOf(twoDaysOffThreeYears, sameYearIgnored, exactOneYear, farMonthIgnored), today)
         // Önce tam yıl dönümü olan (1L), sonra 2 gün fark olan (2L)
         assertEquals(listOf(1L, 2L), found.map { it.id })
-        assertEquals("1 ve 3 yıl önce bu hafta · 2 video", Memories.summaryText(found, today))
+        assertEquals("1 ve 3 yıl önce bu hafta", Memories.whenText(found, today))
     }
 
     @Test

@@ -71,6 +71,8 @@ internal class SavedData(
     val rightHoldAction: EdgeHoldAction? = null,
     /** Reels sırası karışık mı (false: yeniden eskiye) */
     val shuffled: Boolean? = null,
+    /** Kullanıcının seçtiği sıra; hiç seçmediyse null */
+    val sortOrder: SortOrder? = null,
     /** Ayarlar: arka planda oynatma, otomatik geçiş, ses dengeleme */
     val backgroundPlay: Boolean? = null,
     val autoAdvance: Boolean? = null,
@@ -86,10 +88,10 @@ internal class SavedData(
 )
 
 /**
- * Tanıtım yalnız uygulamayı ilk kez açana gösterilir: kurulumu çoktan bitirmiş (medya türü
- * sorulmuş) kullanıcı güncellemeden sonra görmez.
+ * Hareket ipuçları yalnız uygulamayı ilk kez açana gösterilir. Kayıt yoksa ([stored] null) içerik
+ * türünü seçmiş olan eski kullanıcıdır, güncellemeden sonra görmez.
  */
-internal fun initialTutorialSeen(stored: Boolean, mediaModeAsked: Boolean): Boolean = stored || mediaModeAsked
+internal fun initialTutorialSeen(stored: Boolean?, mediaModeAsked: Boolean): Boolean = stored ?: mediaModeAsked
 
 /**
  * Beğeniler, izlenme sayıları ve günlük izleme geçmişi. Aynı JSON dosyası iki yerde tutulur:
@@ -344,23 +346,29 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     /** Reels sırası: karışık ya da yeniden eskiye (uygulama kapanınca da hatırlanır) */
     var shuffled by mutableStateOf(prefs.getBoolean(KEY_SHUFFLED, true))
         private set
-    /** Reels sırası (karışık, en yeni, en eski, en büyük, en uzun, en çok izlenen); eski kurulumda karışık/yeniden eskiye seçiminden gelir */
-    var sortOrder by mutableStateOf(
-        SortOrder.entries.firstOrNull { it.name == prefs.getString(KEY_SORT_ORDER, null) }
-            ?: if (shuffled) SortOrder.SHUFFLE else SortOrder.NEWEST,
-    )
+    /** Reels sırası ([startSortOrder]) */
+    var sortOrder by mutableStateOf(startSortOrder(prefs.getString(KEY_SORT_ORDER, null), shuffled))
         private set
     /** Gösterilecek içerik türü: Videolar, Fotoğraflar ya da Tümü */
     var mediaMode by mutableStateOf(
         MediaMode.entries.firstOrNull { it.name == prefs.getString(KEY_MEDIA_MODE, null) } ?: MediaMode.VIDEOS,
     )
         private set
-    /** İlk açılışta hangi tür içerik gösterileceği soruldu mu */
+    /** İçerik türünü kullanıcı kendi seçti (ilk açılışta kendiliğinden seçilen yedeğe yazılmaz) */
     var mediaModeAsked by mutableStateOf(prefs.getBoolean(KEY_MEDIA_MODE_ASKED, false))
         private set
-    /** İlk açılış tanıtımı görüldü (ya da geçildi) mü */
-    var tutorialSeen by mutableStateOf(initialTutorialSeen(prefs.getBoolean(KEY_TUTORIAL_SEEN, false), mediaModeAsked))
+    /** İlk videolardaki hareket ipuçları bitti mi */
+    var tutorialSeen by mutableStateOf(
+        initialTutorialSeen(if (prefs.contains(KEY_TUTORIAL_SEEN)) prefs.getBoolean(KEY_TUTORIAL_SEEN, false) else null, mediaModeAsked),
+    )
         private set
+    /** Görülen ipuçları */
+    var hintsSeen by mutableStateOf(
+        prefs.getStringSet(KEY_HINTS_SEEN, null).orEmpty().let { names -> PlayerHint.entries.filterTo(HashSet()) { it.name in names } }.toSet(),
+    )
+        private set
+    /** Uygulama hiç kullanılmadı: içerik türü ne seçildi ne de kendiliğinden belirlendi */
+    val neverStarted: Boolean get() = !mediaModeAsked && !prefs.contains(KEY_MEDIA_MODE)
     /** Uygulama arayüzünün renk teması: Gece, Aydınlık ya da Sistem */
     var themeMode by mutableStateOf(
         ThemeMode.entries.firstOrNull { it.name == prefs.getString(KEY_THEME_MODE, null) } ?: ThemeMode.DARK,
@@ -465,6 +473,13 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         if (trashed.removeAll { it.id in ids }) scheduleSave()
     }
 
+    /** Uygulamaya girilen gün sayısı */
+    val activeDayCount: Int
+        get() {
+            historyRevision
+            return synchronized(historyLock) { activeDays.size }
+        }
+
     /** Uygulamanın bugün açıldığını kaydeder (başarımlarda "üst üste gün" için) */
     fun markActiveToday() {
         if (synchronized(historyLock) { activeDays.add(today()) }) {
@@ -484,7 +499,11 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
             val opened = DataFolder.open(appContext, treeUri)
             opened to opened.readData(appContext)?.let { runCatching { parse(it) }.getOrNull() }
         }
-        existing?.let { absorb(it) }
+        existing?.let {
+            absorb(it)
+            // Uygulamayı daha önce kullanmış: hareket ipuçları gerekmez
+            markTutorialSeen()
+        }
 
         val old = folder
         if (old != null && old.treeUri != treeUri) {
@@ -561,13 +580,35 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
     fun updateSortOrder(order: SortOrder) {
         sortOrder = order
         prefs.edit { putString(KEY_SORT_ORDER, order.name) }
-        updateShuffled(order == SortOrder.SHUFFLE)
+        updateShuffled(order.mixed)
     }
 
     fun markTutorialSeen() {
         tutorialSeen = true
         prefs.edit { putBoolean(KEY_TUTORIAL_SEEN, true) }
     }
+
+    /** İpucu görüldü ya da yapıldı, bir daha çıkmaz; sonuncusuyla ipuçları biter */
+    fun markHintSeen(hint: PlayerHint) {
+        if (hint in hintsSeen) return
+        hintsSeen = hintsSeen + hint
+        prefs.edit { putStringSet(KEY_HINTS_SEEN, hintsSeen.mapTo(HashSet()) { it.name }) }
+        if (hintsSeen.size == PlayerHint.entries.size) markTutorialSeen()
+    }
+
+    /** İlk açılış: içerik türü sorulmadan [mode] ile başlar. Seçim sayılmaz; yedekteki seçim geri gelebilir */
+    fun startWith(mode: MediaMode) {
+        mediaMode = mode
+        prefs.edit {
+            putString(KEY_MEDIA_MODE, mode.name)
+            putBoolean(KEY_TUTORIAL_SEEN, tutorialSeen)
+        }
+    }
+
+    /** "Bugünün makarası"nın son seçimi; her içerik türünün kendi makarası var */
+    fun dailyPicks(mode: MediaMode): DailyPicks? = DailyPicks.decode(prefs.getString(KEY_DAILY + mode.name, null))
+
+    fun saveDailyPicks(mode: MediaMode, picks: DailyPicks) = prefs.edit { putString(KEY_DAILY + mode.name, picks.encode()) }
 
     fun updateMediaMode(mode: MediaMode) {
         mediaMode = mode
@@ -641,8 +682,6 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 putString(KEY_MEDIA_MODE, saved.mediaMode.name)
                 putBoolean(KEY_MEDIA_MODE_ASKED, true)
             }
-            // Yedeği geri yüklenen kullanıcı uygulamayı daha önce kullanmış: tanıtım gerekmez
-            markTutorialSeen()
         }
         if (prefs.getString(KEY_THEME_MODE, null) == null && saved.themeMode != null) {
             themeMode = saved.themeMode
@@ -660,7 +699,10 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         if (!prefs.contains(KEY_SHUFFLED) && saved.shuffled != null) {
             shuffled = saved.shuffled
             prefs.edit { putBoolean(KEY_SHUFFLED, saved.shuffled) }
-            if (!prefs.contains(KEY_SORT_ORDER)) sortOrder = if (saved.shuffled) SortOrder.SHUFFLE else SortOrder.NEWEST
+        }
+        if (!prefs.contains(KEY_SORT_ORDER)) {
+            saved.sortOrder?.let { prefs.edit { putString(KEY_SORT_ORDER, it.name) } }
+            sortOrder = startSortOrder(saved.sortOrder?.name, shuffled)
         }
         if (!prefs.contains(KEY_BG_PLAY) && saved.backgroundPlay != null) {
             backgroundPlay = saved.backgroundPlay
@@ -695,6 +737,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 leftHoldAction = leftHoldAction,
                 rightHoldAction = rightHoldAction,
                 shuffled = shuffled,
+                // Seçilmemişse yazılmaz: varsayılan sıra değişince seçim sanılmasın
+                sortOrder = if (prefs.contains(KEY_SORT_ORDER)) sortOrder else null,
                 backgroundPlay = backgroundPlay,
                 autoAdvance = autoAdvance,
                 normalizeAudio = normalizeAudio,
@@ -775,6 +819,8 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
         const val KEY_MEDIA_MODE = "media_mode"
         const val KEY_MEDIA_MODE_ASKED = "media_mode_asked"
         const val KEY_TUTORIAL_SEEN = "tutorial_seen"
+        const val KEY_HINTS_SEEN = "hints_seen"
+        const val KEY_DAILY = "daily_"
         const val PREFS = "data_folder"
         const val KEY_MEMORIES_NOTIFY = "memories_notify"
         const val KEY_NOTIFY_ASKED = "notify_asked"
@@ -851,6 +897,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                     data.leftHoldAction?.let { put("leftHoldAction", it.name) }
                     data.rightHoldAction?.let { put("rightHoldAction", it.name) }
                     data.shuffled?.let { put("shuffled", it) }
+                    data.sortOrder?.let { put("sortOrder", it.name) }
                     data.backgroundPlay?.let { put("backgroundPlay", it) }
                     data.autoAdvance?.let { put("autoAdvance", it) }
                     data.normalizeAudio?.let { put("normalizeAudio", it) }
@@ -954,6 +1001,7 @@ class StatsStore(context: Context, private val scope: CoroutineScope) {
                 videoStats, dayCounts, activeDays, cleaned, trash, achievements, hiddenAlbums,
                 mediaMode, themeMode, leftHoldAction, rightHoldAction,
                 shuffled = flag("shuffled"),
+                sortOrder = root.optString("sortOrder", "").let { name -> SortOrder.entries.firstOrNull { it.name == name } },
                 backgroundPlay = flag("backgroundPlay"),
                 autoAdvance = flag("autoAdvance"),
                 normalizeAudio = flag("normalizeAudio"),

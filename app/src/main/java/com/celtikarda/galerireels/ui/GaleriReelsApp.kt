@@ -29,24 +29,34 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -502,53 +512,137 @@ private fun MessageScreen(
     }
 }
 
-/** GitHub'da yeni sürüm çıkınca bir kez gösterilir; "Sonra" denirse Ayarlar › Uygulama'da durur */
+/**
+ * GitHub'da yeni sürüm çıkınca bir kez gösterilir; "Şimdilik geç" denirse Ayarlar › Uygulama'da durur.
+ * Makara alttan gelen kart (Varyasyon 1): kehribar vX.Y rozeti + 01/02/03 editoryal liste + tam genişlik İndir.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateDialog(update: AppUpdate, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    AlertDialog(
+    val items = remember(update.notes) { parseUpdateItems(update.notes) }
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = appColors.card,
-        titleContentColor = appColors.textPrimary,
-        textContentColor = appColors.textSecondary,
-        title = { Text(str(R.string.new_version, update.version), fontWeight = FontWeight.SemiBold) },
-        text = {
-            Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                Text(update.title, color = appColors.textPrimary, fontWeight = FontWeight.SemiBold)
-                if (update.notes.isNotBlank()) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(plainNotes(update.notes), fontSize = 14.sp)
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    str(R.string.update_install_hint),
-                    fontSize = 13.sp,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(str(R.string.later), color = appColors.textSecondary) }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onDismiss()
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.downloadUrl)))
-                }
+        containerColor = Makara.Surface,
+        contentColor = Makara.Cream,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .navigationBarsPadding()
+                .padding(bottom = 20.dp)
+        ) {
+            // Üst rozet + sürüm başlığı
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(str(R.string.download), color = Makara.Amber, fontWeight = FontWeight.SemiBold)
+                Box(
+                    Modifier
+                        .clip(MakaraShape.Default)
+                        .background(Makara.Amber)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("v${update.version}".upper(), style = MakaraType.Display, color = Makara.OnAmber)
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        update.title.ifBlank { str(R.string.new_version, update.version) },
+                        style = MakaraType.Title,
+                        color = Makara.Cream,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(str(R.string.opens_github), style = MakaraType.BodySmall, color = Makara.Muted)
+                }
             }
-        },
-    )
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Makara.Outline))
+
+            // 01 / 02 / 03 numaralı editoryal değişiklik listesi
+            if (items.isNotEmpty()) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 300.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    items.forEachIndexed { index, text ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            Text(
+                                (index + 1).toString().padStart(2, '0'),
+                                style = MakaraType.Counter,
+                                color = if (index < 2) Makara.Amber else Makara.Muted,
+                            )
+                            Text(
+                                text,
+                                style = MakaraType.Body,
+                                color = Makara.CreamSoft,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (index < items.lastIndex) {
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(Makara.Outline))
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Text(str(R.string.update_install_hint), style = MakaraType.BodySmall, color = Makara.Muted)
+            Spacer(Modifier.height(16.dp))
+
+            // Tam genişlik kehribar İndir + altta sakin "Şimdilik geç"
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(46.dp)
+                    .clip(CircleShape)
+                    .background(Makara.Amber)
+                    .clickable(role = Role.Button) {
+                        onDismiss()
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.downloadUrl)))
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(str(R.string.update_download_cta), style = MakaraType.Label, color = Makara.OnAmber)
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onDismiss),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(str(R.string.update_skip), style = MakaraType.Label, color = Makara.Muted)
+            }
+        }
+    }
 }
 
-/** GitHub sürüm notlarındaki Markdown işaretlerini (## başlık, **kalın**, `kod`) düz yazıya çevirir */
-private fun plainNotes(markdown: String): String = markdown
+/** GitHub sürüm notlarını temiz madde listesine çevirir (başlıklar, boş satırlar ve Markdown işaretleri sadeleşir) */
+internal fun parseUpdateItems(markdown: String): List<String> = markdown
     .lines()
-    .joinToString("\n") { line -> if (line.startsWith("#")) line.trimStart('#', ' ') else line }
-    .replace("**", "")
-    .replace("`", "")
-    .trim()
+    .map { it.trim() }
+    .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("---") }
+    .map { line ->
+        line.removePrefix("- ")
+            .removePrefix("* ")
+            .removePrefix("• ")
+            .replace("**", "")
+            .replace("`", "")
+            .trim()
+    }
+    .filter { it.isNotBlank() }
 
 /**
  * Klasör seçici; Android 8-9'da dahili depolama varsayılan olarak gizli olduğu için

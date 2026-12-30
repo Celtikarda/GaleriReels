@@ -1,7 +1,6 @@
 package com.celtikarda.galerireels.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -26,12 +26,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,10 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -68,13 +71,14 @@ import com.celtikarda.galerireels.str
 private val searchOrders = SortOrder.entries.filter { !it.mixed }
 
 /**
- * Arama: dosya adı, klasör ya da yıl. Sonuçlar seçilen sıraya dizilir; dokunulan video Reels'te
- * açılır ve kaydırınca ızgaradaki sırayla devam eder. Reels'ten dönünce arama yerinde kalır.
+ * Arama: dosya adı, klasör ya da yıl. Çerçevesiz kehribar alt çizgili arama satırı ve alt çizgili
+ * sıralama sekmeleri (Karanlık Oda çizgisi). Reels'ten dönünce arama yerinde kalır.
  */
 @Composable
 fun SearchScreen(vm: GalleryViewModel, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var order by rememberSaveable { mutableStateOf(SortOrder.NEWEST) }
+    var focused by remember { mutableStateOf(false) }
     val revision = vm.stats.historyRevision
     val mode = vm.stats.mediaMode
     val found = remember(query, vm.videoCount, mode) { vm.search(query) }
@@ -101,51 +105,66 @@ fun SearchScreen(vm: GalleryViewModel, onBack: () -> Unit) {
             .statusBarsPadding()
             .imePadding()
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = str(R.string.back), tint = Makara.Cream)
-            }
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it.take(80) },
-                singleLine = true,
-                placeholder = { Text(str(R.string.search_hint), style = MakaraType.Body, color = Makara.Muted) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = Makara.Muted) },
-                trailingIcon = if (query.isNotEmpty()) {
-                    {
-                        IconButton(onClick = { query = ""; focus.requestFocus() }) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = str(R.string.clear), tint = Makara.Cream)
-                        }
+        // Çerçevesiz arama şeridi: odaklanınca ya da yazı varken 2 dp kehribar alt çizgi
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
+                    Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = str(R.string.back), tint = Makara.Cream)
+                }
+                Spacer(Modifier.width(4.dp))
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (query.isEmpty()) {
+                        Text(str(R.string.search_hint), style = MakaraType.Body, color = Makara.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                } else null,
-                textStyle = MakaraType.Body,
-                shape = MakaraShape.Default,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Makara.Cream,
-                    unfocusedTextColor = Makara.Cream,
-                    focusedContainerColor = Makara.Surface,
-                    unfocusedContainerColor = Makara.Surface,
-                    focusedBorderColor = Makara.Amber,
-                    unfocusedBorderColor = Makara.Outline,
-                    cursorColor = Makara.Amber,
-                ),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                modifier = Modifier.weight(1f).focusRequester(focus),
+                    BasicTextField(
+                        value = query,
+                        onValueChange = { query = it.take(80) },
+                        singleLine = true,
+                        textStyle = MakaraType.Body.copy(color = Makara.Cream),
+                        cursorBrush = SolidColor(Makara.Amber),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focus)
+                            .onFocusChanged { focused = it.isFocused },
+                    )
+                }
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = ""; focus.requestFocus() }, modifier = Modifier.size(44.dp)) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = str(R.string.clear), tint = Makara.Muted)
+                    }
+                }
+            }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(if (focused || query.isNotEmpty()) 2.dp else 1.dp)
+                    .background(if (focused || query.isNotEmpty()) Makara.Amber else Makara.Outline)
             )
         }
 
         if (query.isNotBlank() && found.isNotEmpty()) {
-            Spacer(Modifier.height(12.dp))
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(searchOrders) { option ->
-                    SortChip(option.title, selected = option == order, onClick = { order = option })
+            Spacer(Modifier.height(4.dp))
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .height(1.dp)
+                        .background(Makara.Outline)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                ) {
+                    items(searchOrders) { option ->
+                        SortUnderlineTab(option.title, selected = option == order, onClick = { order = option })
+                    }
                 }
             }
         }
@@ -167,14 +186,14 @@ fun SearchScreen(vm: GalleryViewModel, onBack: () -> Unit) {
                 columns = GridCells.Fixed(3),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        plural(R.plurals.n_results, results.size, formatCount(results.size)),
-                        style = MakaraType.BodySmall,
+                        plural(R.plurals.n_results, results.size, formatCount(results.size)).upper(),
+                        style = MakaraType.Overline,
                         color = Makara.Muted,
                     )
                 }
@@ -202,19 +221,33 @@ private fun tileLabel(video: VideoItem, order: SortOrder, views: Int): String = 
     else -> formatDate(video.dateMillis)
 }
 
+/** Kutusuz alt çizgili sıralama sekmesi (Medya seçici çizgisi) */
 @Composable
-private fun SortChip(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun SortUnderlineTab(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
-            .heightIn(min = 40.dp)
-            .clip(MakaraShape.Default)
-            .background(if (selected) Makara.Amber else Makara.Black)
-            .border(1.dp, if (selected) Makara.Amber else Makara.Outline, MakaraShape.Default)
+            .heightIn(min = 44.dp)
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .drawBehind {
+                if (selected) {
+                    val stroke = 3.dp.toPx()
+                    drawLine(
+                        color = Makara.Amber,
+                        start = Offset(0f, size.height - stroke / 2f),
+                        end = Offset(size.width, size.height - stroke / 2f),
+                        strokeWidth = stroke,
+                    )
+                }
+            }
+            .padding(vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MakaraType.Label, color = if (selected) Makara.OnAmber else Makara.Cream, maxLines = 1)
+        Text(
+            text,
+            style = MakaraType.Label,
+            color = if (selected) Makara.Cream else Makara.Muted,
+            maxLines = 1,
+        )
     }
 }
 

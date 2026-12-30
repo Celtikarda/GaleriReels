@@ -263,6 +263,12 @@ Derinlik gölgeyle değil **katmanla** verilir: zemin → kare zemini → kehrib
 - **Oynatıcı ölçü durumları**: düzen ekranın değil pencerenin yüksekliğine bakar. Normal (≥ 560 dp): düğme 46 dp, aralık 10 dp, hap altta ortada. Sıkışık (360–559 dp; yatay, yarım ekran): düğme 44 dp, aralık 8 dp, hap alt bilginin 3. satırı olur, üst çubuk 48 dp. Çok sıkışık (< 360 dp): sıkışık + beğeni sayısı ve 2.–3. bilgi satırı gizli. Sütun sığdırma sırası: Sil (silme modunda) → Beğen → Paylaş → Hız → Kilit; sığmayanlar sondan başlayarak ⋮'ye düşer, Beğen asla düşmez.
 - **Hareket ipuçları** (3 kartlık tanıtımın yerine, 2.6): ilk açılışta izinden sonra doğrudan ilk video oynar. İlk üç videoda birer ipucu: yukarı kaydır (ok + parmak izi), çift dokun (kalp), sağ kenara basılı tut (2×). Kehribar daire + %72 perde üstünde tek cümle; dokunuşu tutmaz, hareket yapılınca ya da 8 saniyede söner, bir daha çıkmaz. Eski kullanıcı ve yedeğini geri yükleyen görmez.
 - **BUGÜN makarası**: ay düğmelerinin ilki, her gün dolu. Önce geçmiş yıllarda bu hafta çekilenler, sonra "Senin için"den seçilenlerle 10 kare; başlığın altında tek satır sönük açıklama. Yalnız anı varsa başlık "TARİHTE BUGÜN MAKARASI" kalır.
+- **Sen sekmesi (Karanlık Oda)**: üstte Yıl özeti (sezonunda) ve Bu ay kehribar kutusu; altında düz kutu yığını yerine zemin üstünde ince 1 dp çizgiyle ayrılmış editoryal satırlar (Başarımlar, Temizlik, Ayarlar) ve sağda `Big Shoulders` sayaçları (`05/08`, kurtarılabilir boyut).
+- **Listeler sekmesi (Makara Şeridi)**: her liste zemin üstünde ince çizgiyle ayrılır; üstte liste adı, toplam süre/boyut, sağda sıfır dolgulu kehribar sayaç ve ⋮ düğmesi; altında 4'lü yatay kare şeridi (4'ten fazla öğede son kare `+N`).
+- **Arama**: çerçevesiz, odaklanınca ya da yazı varken 2 dp kehribar alt çizgili arama satırı; altında medya seçiciyle aynı alt çizgili sıralama sekmeleri.
+- **Temizlik kartı (İzleme Odası)**: alttan gelen Makara kartı; üstte İzlenmeyen (kehribar) + Kopyalar (surface-high) bento ikilisi, altında akıllı kategori etiketleri (`FlowRow`).
+- **Güncelleme notları**: `AlertDialog` yerine alttan gelen Makara kartı; üstte kehribar `vX.Y` rozeti + sürüm başlığı, ortada `01 / 02 / 03` numaralı ince çizgili liste, altta tam genişlik kehribar "Güncellemeyi indir" ve sakin "Şimdilik geç".
+- **Ana ekran widget'ı (4×2)**: Makara siyahı + 1 dp çizgi zemin; üstte "BUGÜNÜN MAKARASI" + kare sayısı + kehribar oynat düğmesi, altta günün ilk 3 karesi. Dokununca doğrudan Bugünün Makarası açılır.
 
 ## Motion
 

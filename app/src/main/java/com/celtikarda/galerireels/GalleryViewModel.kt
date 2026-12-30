@@ -587,6 +587,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
         val picks = pickDaily(visible, saved, LocalDate.now(), ::tasteOf, System.currentTimeMillis())
         if (picks != saved) stats.saveDailyPicks(mode, picks)
         daily = mode to picks
+        DailyReelWidget.sync(getApplication(), todayReel())
     }
 
     /** "BUGÜN" düğmesinin makarası: önce geçmiş yıllarda bugünler, sonra bugün için seçilenler */

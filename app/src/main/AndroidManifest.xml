@@ -163,6 +163,18 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- 4×2 "Bugünün Makarası" ana ekran widget'ı -->
+        <receiver
+            android:name=".DailyReelWidget"
+            android:exported="false"
+            android:label="@string/today_reel_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_daily_reel_info" />
+        </receiver>
     </application>
 
 </manifest>

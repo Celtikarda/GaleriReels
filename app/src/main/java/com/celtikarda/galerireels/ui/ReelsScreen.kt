@@ -379,20 +379,24 @@ fun ReelsScreen(vm: GalleryViewModel, album: Album, onBack: () -> Unit) {
         clearView = false
         photoZoom.reset()
     }
+    /** ⋮ menüsü veya video pencereleri açıkken otomatik geçiş durur: arkada başka videoya kaymasın */
+    val overlayOpen = menuOpen || infoItem != null || addToListItem != null ||
+        trimTarget != null || pendingClearLikes != null || pendingProtected != null || askBeforeLeaving
+
     // Otomatik geçişte fotoğrafın bir sonu yok, akış ilk fotoğrafta kalıyordu: akışın getirdiği fotoğraf bir
-    // süre gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm) ya da büyütünce beklenir.
-    LaunchedEffect(current?.id, flowId, vm.stats.autoAdvance, inBackground, clearView, photoZoom.zoomed) {
+    // süre gösterilip sıradakine geçilir. Ortaya basılı tutup bakarken (net görünüm), büyütünce ya da menü açıkken beklenir.
+    LaunchedEffect(current?.id, flowId, vm.stats.autoAdvance, inBackground, clearView, photoZoom.zoomed, overlayOpen) {
         val item = current ?: return@LaunchedEffect
         if (!item.isPhoto || !movesOnByItself(true, vm.stats.autoAdvance, item.id == flowId)) return@LaunchedEffect
-        if (inBackground || clearView || photoZoom.zoomed) return@LaunchedEffect
+        if (inBackground || clearView || photoZoom.zoomed || overlayOpen) return@LaunchedEffect
         delay(PHOTO_DWELL_MS)
-        if (advancingTo == null && pagerState.settledPage == page) advanceToNext()
+        if (advancingTo == null && pagerState.settledPage == page && !overlayOpen) advanceToNext()
     }
     LaunchedEffect(muted) { playback.setMuted(muted) }
     LaunchedEffect(boost) { playback.setBoost(boost) }
     LaunchedEffect(vm.stats.normalizeAudio) { playback.setNormalize(vm.stats.normalizeAudio) }
     LaunchedEffect(fastForward, speed) { playback.setSpeed(if (fastForward) 2f else speed) }
-    LaunchedEffect(vm.stats.autoAdvance) { playback.setAutoAdvance(vm.stats.autoAdvance) }
+    LaunchedEffect(vm.stats.autoAdvance, overlayOpen) { playback.setAutoAdvance(vm.stats.autoAdvance && !overlayOpen) }
     LaunchedEffect(rewind) { playback.setRewinding(rewind) }
 
     LaunchedEffect(chipTick) {

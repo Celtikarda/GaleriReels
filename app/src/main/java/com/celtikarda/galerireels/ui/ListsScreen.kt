@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +29,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -55,14 +57,17 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.celtikarda.galerireels.GalleryViewModel
 import com.celtikarda.galerireels.Playlist
 import com.celtikarda.galerireels.R
 import com.celtikarda.galerireels.StatsStore
 import com.celtikarda.galerireels.VideoItem
+import com.celtikarda.galerireels.VideoThumb
+import com.celtikarda.galerireels.frameNumber
 import com.celtikarda.galerireels.str
 
-/** Listeler sekmesi: kendi listelerin (VLC'deki oynatma listeleri gibi); videolar Reels'te ⋮ › Listeye ekle ile eklenir */
+/** Listeler sekmesi: Makara Şeridi (L1) — kutusuz, her listenin ilk 3–4 karesi yatay şerit hâlinde görünür */
 @Composable
 fun ListsScreen(vm: GalleryViewModel, contentBottomPadding: Dp) {
     val lists = vm.stats.playlists
@@ -79,26 +84,21 @@ fun ListsScreen(vm: GalleryViewModel, contentBottomPadding: Dp) {
             .padding(top = 12.dp, bottom = contentBottomPadding)
     ) {
         SectionTitle(str(R.string.tab_lists), action = str(R.string.new_list_action), onAction = { creating = true })
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         if (lists.isEmpty()) {
+            Spacer(Modifier.height(4.dp))
             Text(str(R.string.lists_empty), style = MakaraType.Body, color = Makara.Muted)
         } else {
-            // Ana ekrandaki KUTULAR gibi üç sütun
-            lists.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { list ->
-                        PlaylistCanister(
-                            list = list,
-                            vm = vm,
-                            onRename = { renaming = list },
-                            onDelete = { deleting = list },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-                Spacer(Modifier.height(10.dp))
+            lists.forEachIndexed { index, list ->
+                PlaylistStrip(
+                    list = list,
+                    vm = vm,
+                    showDivider = index < lists.lastIndex,
+                    onRename = { renaming = list },
+                    onDelete = { deleting = list },
+                )
             }
+            Spacer(Modifier.height(14.dp))
             Text(str(R.string.lists_hint), style = MakaraType.BodySmall, color = Makara.Muted)
         }
     }
@@ -123,9 +123,9 @@ fun ListsScreen(vm: GalleryViewModel, contentBottomPadding: Dp) {
     deleting?.let { list ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            containerColor = appColors.card,
-            titleContentColor = appColors.textPrimary,
-            textContentColor = appColors.textSecondary,
+            containerColor = Makara.Surface,
+            titleContentColor = Makara.Cream,
+            textContentColor = Makara.Muted,
             title = { Text(str(R.string.delete_list_q, list.name), fontWeight = FontWeight.SemiBold) },
             text = { Text(str(R.string.delete_list_body)) },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(str(R.string.cancel)) } },
@@ -133,70 +133,136 @@ fun ListsScreen(vm: GalleryViewModel, contentBottomPadding: Dp) {
                 TextButton(onClick = {
                     vm.stats.deletePlaylist(list.id)
                     deleting = null
-                }) { Text(str(R.string.delete)) }
+                }) { Text(str(R.string.delete), color = Makara.Error) }
             },
         )
     }
 }
 
-/** Bir liste kutusu: dokununca oynar, basılı tutunca Yeniden adlandır / Sil. Boş listede kapak yerine liste simgesi */
+private val StripThumbShape = RoundedCornerShape(3.dp)
+
+/** Bir liste şeridi (L1): üstte başlık + süre/boyut + kehribar sayaç + ⋮, altında 4'lü yatay kare şeridi */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PlaylistCanister(list: Playlist, vm: GalleryViewModel, onRename: () -> Unit, onDelete: () -> Unit, modifier: Modifier) {
+private fun PlaylistStrip(
+    list: Playlist,
+    vm: GalleryViewModel,
+    showDivider: Boolean,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+) {
     var menuOpen by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    val album = vm.playlistAlbum(list)
+    val items = remember(list.keys, vm.videoCount, vm.stats.mediaMode) { vm.playlistItems(list) }
+    val album = remember(list.id, list.name, items) { vm.playlistAlbum(list) }
     val openMenu = {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         menuOpen = true
     }
-    Box(modifier) {
-        if (album != null) {
-            Canister(album, vm.stats.mediaMode, onClick = { vm.open(album) }, onLongClick = openMenu)
-        } else {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(MakaraShape.Default)
-                    .background(Makara.Surface)
-                    .combinedClickable(onClick = openMenu, onLongClick = openMenu)
-                    .semantics(mergeDescendants = true) { contentDescription = "${list.name}, ${str(R.string.list_empty_short)}" }
-                    .padding(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(CircleShape)
-                        .background(Makara.SurfaceHigh),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.ic_tab_lists), contentDescription = null, tint = Makara.Muted, modifier = Modifier.size(28.dp))
-                }
-                Spacer(Modifier.height(8.dp))
+    val totalDurationMs = remember(items) { items.sumOf { if (it.isPhoto) 0L else it.durationMs } }
+    val totalBytes = remember(items) { items.sumOf { it.sizeBytes } }
+    val subtitle = when {
+        items.isEmpty() -> str(R.string.list_empty_short)
+        totalDurationMs > 0L -> "${formatWatchTime(totalDurationMs)} · ${formatSize(totalBytes)}"
+        else -> formatSize(totalBytes)
+    }
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = { if (album != null) vm.open(album) else openMenu() },
+                onLongClick = openMenu,
+            )
+            .padding(vertical = 14.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
                 Text(list.name, style = MakaraType.Title, color = Makara.Cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(str(R.string.list_empty_short), style = MakaraType.CounterSmall, color = Makara.Muted, maxLines = 1)
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, style = MakaraType.BodySmall, color = Makara.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                frameNumber(items.size),
+                style = MakaraType.Counter,
+                color = if (items.isNotEmpty()) Makara.Amber else Makara.Muted,
+            )
+            Box {
+                IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        painterResource(R.drawable.ic_more_vert),
+                        contentDescription = list.name,
+                        tint = Makara.Muted,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(str(R.string.rename)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null, tint = Makara.Cream) },
+                        onClick = {
+                            menuOpen = false
+                            onRename()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(str(R.string.delete_list)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Makara.Cream) },
+                        onClick = {
+                            menuOpen = false
+                            onDelete()
+                        },
+                    )
+                }
             }
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
-                text = { Text(str(R.string.rename)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null, tint = Makara.Cream) },
-                onClick = {
-                    menuOpen = false
-                    onRename()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(str(R.string.delete_list)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = Makara.Cream) },
-                onClick = {
-                    menuOpen = false
-                    onDelete()
-                },
-            )
+        if (items.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            val showOverflow = items.size > 4
+            val previews = if (showOverflow) items.take(3) else items.take(4)
+            Row(
+                Modifier.fillMaxWidth().height(84.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                previews.forEach { video ->
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                            .clip(StripThumbShape)
+                            .background(Makara.Surface)
+                    ) {
+                        AsyncImage(
+                            model = VideoThumb(video.uri, 240),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+                if (showOverflow) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                            .clip(StripThumbShape)
+                            .background(Makara.Surface),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("+${items.size - 3}", style = MakaraType.Counter, color = Makara.Muted)
+                    }
+                } else {
+                    repeat(4 - previews.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
+    }
+    if (showDivider) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Makara.Outline))
     }
 }
 

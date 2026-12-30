@@ -606,4 +606,13 @@
     </plurals>
     <string name="notif_daily_title">Today\'s reel is ready</string>
     <string name="notif_daily_body">Ones you love and ones you never opened, just enough for a short break.</string>
+    <string name="cleanup_unwatched_short">Unwatched</string>
+    <string name="cleanup_unviewed_short">Unviewed</string>
+    <string name="cleanup_duplicates_short">Duplicates</string>
+    <string name="cleanup_smart_categories">Smart categories</string>
+    <string name="update_download_cta">Download update</string>
+    <string name="update_skip">Not now</string>
+    <string name="widget_daily_description">Open today\'s 10-frame reel from your home screen</string>
+    <string name="widget_daily_empty">Open GaleriReels to build today\'s reel</string>
+    <string name="widget_daily_count">%1$d frames</string>
 </resources>

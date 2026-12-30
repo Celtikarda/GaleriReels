@@ -605,4 +605,13 @@
     </plurals>
     <string name="notif_daily_title">Bugünün makarası hazır</string>
     <string name="notif_daily_body">Sevdiklerin ve hiç açmadıkların, kısa bir molalık.</string>
+    <string name="cleanup_unwatched_short">İzlenmeyen</string>
+    <string name="cleanup_unviewed_short">Görülmeyen</string>
+    <string name="cleanup_duplicates_short">Kopyalar</string>
+    <string name="cleanup_smart_categories">Akıllı kategoriler</string>
+    <string name="update_download_cta">Güncellemeyi indir</string>
+    <string name="update_skip">Şimdilik geç</string>
+    <string name="widget_daily_description">Ana ekrandan günün 10 karelik makarasını aç</string>
+    <string name="widget_daily_empty">Günün makarası için GaleriReels\'i aç</string>
+    <string name="widget_daily_count">%1$d kare</string>
 </resources>

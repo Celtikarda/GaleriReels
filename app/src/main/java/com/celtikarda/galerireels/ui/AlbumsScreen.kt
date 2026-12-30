@@ -500,7 +500,8 @@ private fun FolderCanister(album: Album, mode: MediaMode, onClick: () -> Unit, o
     }
 }
 
-/** Temizlik modunun girişi: hiç izlenmeyenlerin kapladığı yer, bugün temizlenen ve kopya içerikler */
+/** Temizlik modunun girişi (Seçenek 2 — İzleme Odası): İzlenmeyen + Kopyalar bento ikilisi + akıllı etiketler */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CleanupCard(
     mode: MediaMode,
@@ -514,129 +515,130 @@ private fun CleanupCard(
     smartGroups: Map<SmartCategory, List<VideoItem>>,
     onStartSmart: (SmartCategory) -> Unit,
 ) {
-    val unwatchedRes = if (mode == MediaMode.PHOTOS) R.string.cleanup_unviewed else R.string.cleanup_unwatched
+    val unwatchedLabel = str(if (mode == MediaMode.PHOTOS) R.string.cleanup_unviewed_short else R.string.cleanup_unwatched_short)
+    val smart = SmartCategory.entries.mapNotNull { c -> smartGroups[c]?.takeIf { it.isNotEmpty() }?.let { c to it } }
+
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(appColors.card)
+            .padding(horizontal = 20.dp)
     ) {
         Row(
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onStart)
-                .padding(16.dp),
+            Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Makara.Amber.copy(alpha = 0.18f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(R.drawable.ic_delete_sweep), contentDescription = null, tint = Makara.Amber, modifier = Modifier.size(26.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(str(R.string.cleanup), color = appColors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(str(R.string.cleanup).upper(), style = MakaraType.Display, color = Makara.Cream)
+            if (cleanedToday > 0) {
                 Text(
-                    if (unwatchedCount > 0) {
-                        str(unwatchedRes, mode.count(unwatchedCount), formatSize(unwatchedBytes))
-                    } else {
-                        str(R.string.cleanup_hint)
-                    },
-                    color = appColors.textSecondary,
-                    fontSize = 13.sp,
+                    str(R.string.cleaned_today, formatSize(cleanedToday)),
+                    style = MakaraType.Label,
+                    color = Makara.Amber,
                 )
-                if (cleanedToday > 0) {
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+
+        // Bento ikilisi: İzlenmeyen (kehribar) + varsa Kopyalar (surface-high)
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .heightIn(min = 112.dp)
+                    .clip(MakaraShape.Tile)
+                    .background(Makara.Amber)
+                    .clickable(onClick = onStart)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(unwatchedLabel.upper(), style = MakaraType.Overline, color = Makara.OnAmber.copy(alpha = 0.72f), maxLines = 1)
+                Spacer(Modifier.height(10.dp))
+                Column {
                     Text(
-                        str(R.string.cleaned_today, formatSize(cleanedToday)),
-                        color = Makara.Amber,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        if (unwatchedCount > 0) formatSize(unwatchedBytes).upper() else str(R.string.start).upper(),
+                        style = MakaraType.Display,
+                        color = Makara.OnAmber,
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = MakaraType.Display.fontSize),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        if (unwatchedCount > 0) "${mode.count(unwatchedCount)} →" else str(R.string.cleanup_hint),
+                        style = MakaraType.BodySmall,
+                        color = Makara.OnAmber,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Text(str(R.string.start), color = Makara.Amber, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        }
-        if (duplicateCount > 0) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(appColors.divider)
-                    .clickable(onClick = onStartDuplicates)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    str(R.string.duplicates_found, mode.count(duplicateCount), formatSize(duplicateBytes)),
-                    color = appColors.accentGold,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(str(R.string.review_duplicates), color = Makara.Amber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            if (duplicateCount > 0) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 112.dp)
+                        .clip(MakaraShape.Tile)
+                        .background(Makara.SurfaceHigh)
+                        .clickable(onClick = onStartDuplicates)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(str(R.string.cleanup_duplicates_short).upper(), style = MakaraType.Overline, color = Makara.Amber, maxLines = 1)
+                    Spacer(Modifier.height(10.dp))
+                    Column {
+                        Text(
+                            formatSize(duplicateBytes).upper(),
+                            style = MakaraType.Display,
+                            color = Makara.Cream,
+                            maxLines = 1,
+                            softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = MakaraType.Display.fontSize),
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "${mode.count(duplicateCount)} →",
+                            style = MakaraType.BodySmall,
+                            color = Makara.Muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
-        // Akıllı öneriler kapalı başlar: tek satırda özet, dokununca kategoriler açılır
-        val smart = SmartCategory.entries.mapNotNull { c -> smartGroups[c]?.takeIf { it.isNotEmpty() }?.let { c to it } }
+
         if (smart.isNotEmpty()) {
-            var expanded by rememberSaveable { mutableStateOf(false) }
-            val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "smartArrow")
-            // Bir öğe birden çok kategoride olabilir (WhatsApp'tan gelen kısa video): boyutu bir kez say
-            val totalBytes = smart.flatMap { it.second }.distinctBy { it.id }.sumOf { it.sizeBytes }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(appColors.divider)
-                    .clickable { expanded = !expanded }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Spacer(Modifier.height(16.dp))
+            Text(str(R.string.cleanup_smart_categories).upper(), style = MakaraType.Overline, color = Makara.Muted)
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    str(R.string.smart_header),
-                    color = appColors.textPrimary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    "  ·  " + plural(R.plurals.smart_summary, smart.size, smart.size, formatSize(totalBytes)),
-                    color = appColors.textSecondary,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(
-                    painterResource(R.drawable.ic_expand_more),
-                    contentDescription = str(R.string.smart_header),
-                    tint = appColors.textSecondary,
-                    modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = arrow },
-                )
-            }
-            AnimatedVisibility(visible = expanded, enter = expandVertically(), exit = shrinkVertically()) {
-                Column {
-                    for ((category, list) in smart) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .background(appColors.divider)
-                                .clickable { onStartSmart(category) }
-                                .padding(start = 28.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                category.row(category.countText(mode, list.size), formatSize(list.sumOf { it.sizeBytes })),
-                                color = appColors.textPrimary,
-                                fontSize = 13.sp,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Text(str(R.string.review), color = Makara.Amber, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        }
+                for ((category, list) in smart) {
+                    val bytes = list.sumOf { it.sizeBytes }
+                    Box(
+                        Modifier
+                            .heightIn(min = 44.dp)
+                            .clip(MakaraShape.Default)
+                            .background(Makara.SurfaceHigh)
+                            .border(1.dp, Makara.Outline, MakaraShape.Default)
+                            .clickable { onStartSmart(category) }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            category.row(category.countText(mode, list.size), formatSize(bytes)),
+                            style = MakaraType.Label,
+                            color = Makara.CreamSoft,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

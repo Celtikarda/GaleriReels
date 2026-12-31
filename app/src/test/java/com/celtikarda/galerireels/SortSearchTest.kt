@@ -106,4 +106,27 @@ class SortSearchTest {
         // 2.1 öncesinde "yeniden eskiye" seçen
         assertEquals(SortOrder.NEWEST, startSortOrder(saved = null, shuffled = false))
     }
+
+    @Test
+    fun orderForAlbum_keepsAddedOrderForPlaylistsAndSortsFolders() {
+        val oldest = item(1, name = "a.mp4", date = "2024-01-01", size = 100)
+        val newest = item(2, name = "b.mp4", date = "2026-01-01", size = 500)
+        val middle = item(3, name = "c.mp4", date = "2025-01-01", size = 300)
+        val addedOrder = listOf(oldest, newest, middle)
+
+        // Kendi listesi küresel sıra ne olursa olsun eklenme sırasını korur
+        assertEquals(
+            addedOrder,
+            orderForAlbum(Album.PLAYLIST_PREFIX + "p1", addedOrder, SortOrder.NEWEST, viewsOf = { 0 }),
+        )
+        assertEquals(
+            addedOrder,
+            orderForAlbum(Album.PLAYLIST_PREFIX + "p1", addedOrder, SortOrder.LARGEST, viewsOf = { 0 }),
+        )
+        // Normal klasör seçili küresel sıraya göre dizilir
+        assertEquals(
+            listOf(newest, middle, oldest),
+            orderForAlbum("camera_bucket", addedOrder, SortOrder.NEWEST, viewsOf = { 0 }),
+        )
+    }
 }

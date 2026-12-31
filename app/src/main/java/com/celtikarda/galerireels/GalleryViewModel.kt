@@ -198,6 +198,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     fun hideAlbum(albumId: String) {
         stats.hideAlbum(albumId)
         refreshDaily()
+        checkAchievements()
         scanDuplicates()
     }
 
@@ -668,13 +669,13 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun achievementInput(): AchievementInput {
         val watched = stats.watchedKeys()
-        val albumOfKey = all.associate { it.key to it.albumId }
+        val (foldersVisited, totalFolders) = folderAchievementCounts(watched, visibleVideos, visibleFolders)
         return AchievementInput(
             watchedVideos = watched.size.toLong(),
             likes = stats.totalLikes.toLong(),
             favorites = favoriteIds.size.toLong(),
-            foldersVisited = watched.mapNotNullTo(HashSet()) { albumOfKey[it] }.size.toLong(),
-            totalFolders = folders.size.toLong(),
+            foldersVisited = foldersVisited,
+            totalFolders = totalFolders,
             cleanedBytes = stats.cleanedTotal,
         )
     }
@@ -715,7 +716,7 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
                 all.filter { it.albumId == album.id }
             }
         }
-        items = sortVideos(source, sortOrder, ::viewsOf, ::tasteOf)
+        items = orderForAlbum(album.id, source, sortOrder, ::viewsOf, ::tasteOf)
         resetDeleteMode()
         openAlbum = album
     }

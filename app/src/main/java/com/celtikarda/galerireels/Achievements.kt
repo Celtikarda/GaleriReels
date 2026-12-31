@@ -58,3 +58,18 @@ val achievements: List<Achievement> = listOf(
 
 /** Açılmış başarım sayısı; listeden çıkarılmış eski rozetlerin kayıtta kalan id'leri sayılmaz */
 fun unlockedCount(unlocked: Map<String, Long>): Int = achievements.count { it.id in unlocked }
+
+/**
+ * "Bütün klasörler" başarımı için (gezilen, toplam) görünür klasör sayıları.
+ * Gizlenen klasörler ve onların içindeki videolar sayılmaz.
+ */
+internal fun folderAchievementCounts(
+    watchedKeys: Set<String>,
+    visibleVideos: List<VideoItem>,
+    visibleFolders: List<Album>,
+): Pair<Long, Long> {
+    val visibleFolderIds = visibleFolders.mapTo(HashSet()) { it.id }
+    val albumOfKey = visibleVideos.associate { it.key to it.albumId }
+    val visited = watchedKeys.mapNotNullTo(HashSet()) { key -> albumOfKey[key]?.takeIf { it in visibleFolderIds } }.size.toLong()
+    return visited to visibleFolders.size.toLong()
+}

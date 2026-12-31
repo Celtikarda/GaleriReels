@@ -50,6 +50,20 @@ fun sortVideos(
 }
 
 /**
+ * Bir albüm açılırken kullanılacak başlangıç sırası: kullanıcının kendi listeleri eklenme sırasını
+ * korur, diğer klasörler seçili küresel [order] sırasına göre dizilir.
+ */
+internal fun orderForAlbum(
+    albumId: String,
+    source: List<VideoItem>,
+    order: SortOrder,
+    viewsOf: (VideoItem) -> Int,
+    tasteOf: (VideoItem) -> Taste = { Taste(views = viewsOf(it)) },
+): List<VideoItem> =
+    if (albumId.startsWith(Album.PLAYLIST_PREFIX)) source
+    else sortVideos(source, order, viewsOf, tasteOf)
+
+/**
  * Aramada büyük/küçük harf ve Türkçe harf farkı gözetilmez: "ŞARKI", "sarki", "Şarkı" aynı.
  * Alt çizgi, tire ve nokta boşluk sayılır ("VID_2024" içinde "2024" bulunur).
  */

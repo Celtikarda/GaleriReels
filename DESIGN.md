@@ -245,7 +245,7 @@ Derinlik gölgeyle değil **katmanla** verilir: zemin → kare zemini → kehrib
 
 - Film kareleri neredeyse köşelidir (2 px); kartlar 6 px; mozaik kutuları 8 px; menü kutuları 12 px; oynatıcı düğmeleri 18 px; alttan gelen kartın üst köşeleri 24 px; alt menü ve hap düğmeler tam yuvarlak.
 - **Film delikleri** (12×8 dp, 2 px köşe, zemin renginde) yalnızca iki yerde: "Kaldığın yer" kartı ve ay makarası şeridi. Başka hiçbir yerde kullanılmaz; tekrarlanırsa retro/kitsch olur.
-- Film kutusu (klasör): oval kapak + 4 dp kenar.
+- Film kutusu (klasör): 2 sütunlu katmanlı kart (K4) — üstte 6 dp taşan ikinci kare çıkıntısı (koleksiyonlarda kehribar kenarlı koyu kehribar, klasörlerde kutu kenarı), önde 16:10 kapak, altta ince çizgiyle ayrılmış ad + sıfır dolgulu sayaç.
 
 ## Components
 

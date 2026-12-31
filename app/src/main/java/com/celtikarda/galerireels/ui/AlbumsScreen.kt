@@ -182,8 +182,8 @@ fun AlbumsScreen(
         remember(full, order, items) { FilmRoll(full, order, items) { video -> fly("film/$full/${video.id}", video) { open(video) } } }
     }
 
-    // Normal ayarda 3 sütun; yazı büyütülünce kutu adları sığsın diye 2 sütuna iner
-    val tileMin = (96 * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).dp
+    // Normal ayarda 2 sütun (K4 Katmanlı Kutu); yazı çok büyütülünce 1 sütuna iner
+    val tileMin = (140 * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)).dp
     val full: (LazyGridItemSpanScope) -> GridItemSpan = { GridItemSpan(it.maxLineSpan) }
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
@@ -371,7 +371,7 @@ fun AlbumsScreen(
             }
 
             items(data.collections, key = { it.id }) { album ->
-                Canister(album, mode, onClick = { vm.open(album) }, onLongClick = null)
+                Canister(album, mode, onClick = { vm.open(album) }, onLongClick = null, collection = true)
             }
             items(data.folders, key = { it.id }) { album ->
                 FolderCanister(album, mode, onClick = { vm.open(album) }, onHide = { pendingHide = album })

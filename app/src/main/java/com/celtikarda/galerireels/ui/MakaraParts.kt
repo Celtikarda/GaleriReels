@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +49,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -498,38 +500,80 @@ internal fun MostWatchedMosaic(tiles: List<MosaicTile>, onItem: (VideoItem) -> U
     }
 }
 
-/** Film kutusu (klasör): oval kapak + 4 dp kenar, altında ad ve sıfır dolgulu sayı */
+private val CanisterBackShape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
+private val CanisterColBack = Color(0xFF3D2B12)
+
+/** Film kutusu (klasör, K4 Katmanlı Kutu): üstte ikinci kare çıkıntısı, 16:10 kapak, altta ad ve sayaç */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun Canister(album: Album, mode: MediaMode, onClick: () -> Unit, onLongClick: (() -> Unit)?, modifier: Modifier = Modifier) {
-    Column(
+internal fun Canister(
+    album: Album,
+    mode: MediaMode,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    collection: Boolean = false,
+) {
+    Box(
         modifier
             .fillMaxWidth()
-            .clip(MakaraShape.Default)
-            .background(Makara.Surface)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .semantics(mergeDescendants = true) { contentDescription = "${album.name}, ${mode.count(album.count)}" }
-            .padding(10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Arkadaki ikinci kare çıkıntısı (fiziksel film destesi hissi)
         Box(
             Modifier
                 .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(CircleShape)
-                .background(Makara.SurfaceHigh)
-                .padding(4.dp)
-                .clip(CircleShape)
+                .padding(horizontal = 8.dp)
+                .height(10.dp)
+                .clip(CanisterBackShape)
+                .background(if (collection) CanisterColBack else Makara.SurfaceHigh)
+                .border(1.dp, if (collection) Makara.Amber else Makara.Outline, CanisterBackShape)
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp)
+                .clip(MakaraShape.Default)
+                .background(Makara.Surface)
+                .border(1.dp, Makara.Outline, MakaraShape.Default)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
         ) {
-            AsyncImage(
-                model = VideoThumb(album.cover.uri, 320),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 10f)
+                    .background(Makara.SurfaceHigh)
+            ) {
+                AsyncImage(
+                    model = VideoThumb(album.cover.uri, 360),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Makara.Outline))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    album.name,
+                    style = MakaraType.Title,
+                    color = Makara.Cream,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    frameNumber(album.count),
+                    style = MakaraType.Counter.copy(fontSize = 18.sp, lineHeight = 18.sp),
+                    color = if (collection) Makara.Amber else Makara.Muted,
+                    maxLines = 1,
+                )
+            }
         }
-        Spacer(Modifier.height(Gap))
-        Text(album.name, style = MakaraType.Title, color = Makara.Cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(frameNumber(album.count), style = MakaraType.CounterSmall, color = Makara.Muted, maxLines = 1)
     }
 }

@@ -1,92 +1,17 @@
+<div align="center">
+
 # GaleriReels
 
-<details>
-<summary><b>🇹🇷 Türkçe</b> (açmak için tıkla)</summary>
+**Watch your phone's gallery videos like Reels — and clean up the ones you don't want along the way.**
 
-Telefonumda yüzlerce video birikmişti ve çoğuna bir daha hiç bakmıyordum. GaleriReels galerideki
-videoları Reels gibi alt alta kaydırarak izletiyor. Bu sırada istemediklerini silmek de kolaylaşıyor.
+[![Latest release](https://img.shields.io/github/v/release/Celtikarda/GaleriReels?style=for-the-badge&label=Release&color=e85d3f)](https://github.com/Celtikarda/GaleriReels/releases/latest)
+[![Total downloads](https://img.shields.io/github/downloads/Celtikarda/GaleriReels/total?style=for-the-badge&label=Downloads&color=2b7fff)](https://github.com/Celtikarda/GaleriReels/releases)
+[![License](https://img.shields.io/github/license/Celtikarda/GaleriReels?style=for-the-badge&label=License&color=2da44e)](LICENSE)
+![Android](https://img.shields.io/badge/Android-8.0%2B-3ddc84?style=for-the-badge&logo=android&logoColor=white)
 
-Android 8.0 ve üstünde çalışır. Temizlik, silme modu ve çöp kutusu Android 11 ve üstünde var, çünkü
-Android çöp kutusunu 11. sürümde getirdi. APK'yı [Releases](../../releases) sayfasından indirebilirsin.
-Önceki sürümün üstüne kurulur, veriler silinmez. 2.4'ten itibaren iki APK var: çoğu telefon için
-`arm64-v8a`, eski ya da 32-bit telefonlar için `armeabi-v7a`. Emin değilsen önce `arm64-v8a`'yı dene,
-kurulmazsa diğerini indir.
+**[Download APK](https://github.com/Celtikarda/GaleriReels/releases/latest)** · [🇹🇷 Türkçe](#-türkçe) · [Changelog](CHANGELOG.md) · [Issues](../../issues)
 
-<p>
-  <img src="docs/ekran/ana-ekran.jpg" width="19%" alt="Ana ekran">
-  <img src="docs/ekran/en-cok-sarilanlar.jpg" width="19%" alt="En çok izlenenler">
-  <img src="docs/ekran/oynatici.jpg" width="19%" alt="Oynatıcı">
-  <img src="docs/ekran/listeler.jpg" width="19%" alt="Listeler">
-  <img src="docs/ekran/temizlik.jpg" width="19%" alt="Temizlik modu">
-</p>
-
-<sub>Ekran görüntülerindeki videolar Mixkit'in ücretsiz stok videoları.</sub>
-
-## Neler var
-
-- Videolar, fotoğraflar ya da ikisi birden tam ekran kaydırılır. Klasör klasör ya da ay ay gezebilirsin.
-- Çift dokununca beğenirsin, kaç kere beğendiğin ve kaç kere izlediğin sayılır.
-- Oynatıcı film makarası gibi: üstte kaçıncı videoda olduğun (0214 / 1284 gibi), altta çekim
-  tarihi ve kaçıncı kez izlediğin yazar. İlerleme çubuğu parçalı bir şerit, sürükleyince önizleme
-  karesi çıkar.
-- Kenara basılı tutunca 2x hız, yatay tam ekran, kaldığın yerden devam, kare kare ilerleme, A-B tekrarı.
-- Kısık videolarda ses %200'e kadar açılabiliyor. Ses dengeleme de var, bağıran videoyla fısıldayanı
-  aynı seviyeye çekiyor.
-- Temizlik: hiç izlemediğin ve çok yer kaplayan videolar önce gelir, sola kaydırıp işaretlersin, en
-  sonda tek seferde silersin. Kopya videoları, 3 saniyeden kısa videoları, ekran görüntülerini,
-  WhatsApp'tan gelenleri ve bulanık fotoğrafları ayrıca bulur. Silinenler 30 gün çöp kutusunda kalır.
-- Silme modu: herhangi bir klasörde izlerken üç nokta menüsünden açılır, Temizlik'e gitmeden orada
-  işaretleyip silersin.
-- Kendi listelerini yaparsın (VLC'deki gibi): izlerken üç nokta menüsünden "Listeye ekle", listeler
-  alttaki Listeler sekmesinde.
-- Arama (dosya, klasör ya da yıl) ve sıralama: en yeni, en eski, en büyük, en uzun, en çok izlenen.
-- Beğendiğin videolar temizlikte hiç önüne gelmez.
-- Her ay en çok izlediklerinin özeti çıkar, istersen hikâye olarak paylaşırsın.
-- Klasör gizleme (istersen PIN ya da parmak iziyle), kırpma, uyku zamanlayıcısı, küçük pencere.
-- Telefonun açamadığı büyük videolar VLC ile oynatılır.
-- Her gün yeni bir makara: 10 kısa kare, geçmiş yıllarda bugün çektiklerin başta.
-- İlk açılışta doğrudan ilk video oynar, hareketler ilk üç videoda birer ipucuyla anlatılır.
-- Türkçe ve İngilizce.
-
-Veriler (beğeniler, izlenme sayıları) sadece telefonda ve seçtiğin bir klasörde tutulur. Uygulama
-internete yalnızca yeni sürüm çıktı mı diye GitHub'a bakmak için bağlanıyor, bunu da Ayarlar'dan
-kapatabilirsin.
-
-## Hangi telefonda deneniyor
-
-Her sürümü kendi telefonumda, vivo V50 Lite'ın 4G modelinde (V2441) deniyorum. Akıcılığı da
-release build ile bu telefonda ölçüyorum. Orta seviye bir telefon: Snapdragon 685, 8 GB RAM, 6,77
-inç 1080x2392 AMOLED ekran (120 Hz), 6500 mAh pil, Android 15 (Funtouch OS 15). Aynı ismin 5G
-modeli farklı işlemcili, orada denemedim.
-
-Bu telefonun donanımı H.264, HEVC ve VP9 videoları en fazla 1920x1088 çözünürlükte açabiliyor,
-AV1 için donanım desteği yok. Kendi kamerası da en fazla 1080p 30 fps çekiyor. Bundan büyük
-videolar (1440p, 4K, dikey 1440x1600 60 fps edit'ler) ve AV1 webm'ler otomatik olarak VLC'ye
-geçiyor ve yine oynuyor. Sadece ilk açılışları biraz daha uzun sürüyor. Daha güçlü bir telefonda bu
-videolar da doğrudan donanımla açılır.
-
-## Sırada ne var
-
-- iPhone sürümü istendi ama şimdilik yok. Apple'ın yıllık geliştirici ücreti var, kodun da büyük
-  kısmı yeniden yazılmalı.
-
-Bütün sürümlerde neyin değiştiği [CHANGELOG.md](CHANGELOG.md) dosyasında. Hata ya da fikir için
-[Issues](../../issues) sayfasına yazabilirsin. Derlemek isteyenler için [GELISTIRME.md](GELISTIRME.md).
-
-Kotlin, Jetpack Compose, Media3 ExoPlayer, libVLC ve Coil ile yazıldı. Geliştirirken
-[Claude Code](https://claude.com/claude-code) kullanıyorum.
-
-</details>
-
-I had hundreds of videos piling up on my phone and never looked at most of them again. GaleriReels
-lets you scroll through your gallery videos one after another, like Reels. It also makes it easy to
-delete the ones you don't want along the way.
-
-It runs on Android 8.0 or newer. Cleanup, delete mode and the trash need Android 11 or newer,
-because Android added the trash in version 11. You can download the APK from the
-[Releases](../../releases) page. It installs over the previous version and keeps your data. Since
-2.4 there are two APKs: `arm64-v8a` for most phones and `armeabi-v7a` for older or 32-bit phones.
-If you're not sure, try `arm64-v8a` first and get the other one if it doesn't install.
+<br>
 
 <p>
   <img src="docs/ekran/en/home.jpg" width="19%" alt="Home screen">
@@ -96,60 +21,88 @@ If you're not sure, try `arm64-v8a` first and get the other one if it doesn't in
   <img src="docs/ekran/en/cleanup.jpg" width="19%" alt="Cleanup mode">
 </p>
 
-<sub>The videos in the screenshots are free stock clips from Mixkit.</sub>
+<sub>Videos in the screenshots are free stock clips from Mixkit.</sub>
 
-## What it does
+</div>
 
-- Scroll through videos, photos or both in full screen. You can browse folder by folder or month by
-  month.
-- Double tap to like. The app counts how many times you liked and watched each video.
-- The player looks like a film reel: the top shows where you are (like 0214 / 1284), the bottom
-  shows the date it was shot and how many times you've watched it. The progress bar is a segmented
-  strip that shows a preview frame while you drag.
-- Hold the edge for 2x speed, landscape full screen, resume where you left off, frame-by-frame
-  stepping, A-B repeat.
-- Quiet videos can go up to 200% volume. There is also volume leveling, so a loud video and a
-  whispering one end up at the same level.
-- Cleanup: videos you never watched and that take up a lot of space come first. Swipe left to mark
-  them and delete everything at once at the end. It also finds duplicates, videos shorter than 3
-  seconds, screenshots, files from WhatsApp and blurry photos. Deleted files stay in the trash for 30
-  days.
-- Delete mode: open it from the three-dot menu while watching any folder, and mark and delete right
-  there without going to Cleanup.
-- Your own lists (like in VLC): "Add to list" from the three-dot menu while watching, the lists are in
-  the Lists tab at the bottom.
-- Search (file, folder or year) and sorting: newest, oldest, largest, longest, most watched.
-- Videos you liked never show up in Cleanup.
-- Every month you get a recap of what you watched most, and you can share it as a story.
-- Hidden folders (optionally behind a PIN or fingerprint), trimming, sleep timer, picture-in-picture.
-- Large videos the phone can't decode are played with VLC.
-- A new reel every day: 10 short clips, starting with what you shot around this day in past years.
-- The first launch goes straight to your first video. The gestures are explained with one hint each on the
-  first three videos.
-- English and Turkish.
+---
 
-Your data (likes, view counts) stays on the phone and in a folder you choose. The app only goes
-online to ask GitHub whether there is a new version, and you can turn that off in Settings.
+I had hundreds of videos piling up on my phone and never looked at most of them again. **GaleriReels** turns your gallery into a full-screen vertical feed so you actually watch your clips—and delete the junk effortlessly while you scroll.
 
-## Which phone it's tested on
+## Highlights
 
-I test every version on my own phone, the 4G model of the vivo V50 Lite (V2441), and measure
-smoothness there with a release build. It's a mid-range phone: Snapdragon 685, 8 GB RAM, 6.77 inch
-1080x2392 AMOLED screen (120 Hz), 6500 mAh battery, Android 15 (Funtouch OS 15). The 5G model with
-the same name has a different chip and I haven't tried it.
+- **Full-screen feed:** Scroll through videos, photos, or both—folder by folder or month by month.
+- **Film-reel player:** Shows your position (`0214 / 1284`), shoot date, watch count, and a segmented progress strip with frame previews while scrubbing.
+- **Playback controls:** Hold the edge for 2x speed, landscape fullscreen, resume where you left off, frame-by-frame stepping, A-B repeat, sleep timer, and picture-in-picture.
+- **Audio boost & leveling:** Push quiet clips up to 200% volume and level loud/quiet videos automatically.
+- **Smart Cleanup (Android 11+):** Surfaces unwatched, large videos first—swipe left to mark, delete in one batch. Also detects duplicates, clips under 3 seconds, screenshots, WhatsApp media, and blurry photos. Liked videos never appear in Cleanup; deleted files stay in the system trash for 30 days.
+- **Lists, search & recaps:** Create custom playlists, search by file/folder/year, hide folders behind PIN/biometrics, trim clips, get a daily 10-clip reel, and share monthly watch recaps.
+- **Plays anything:** High-resolution (1440p/4K) or AV1 videos your phone's hardware decoder can't open automatically fall back to **libVLC**.
+- **Languages:** English and Turkish.
 
-This phone's hardware decodes H.264, HEVC and VP9 up to 1920x1088 and has no AV1 support. Its own
-camera records at most 1080p 30 fps. Anything bigger (1440p, 4K, vertical 1440x1600 60 fps edits)
-and AV1 webm files switch to VLC automatically and still play. They just take a bit longer to open
-the first time. On a stronger phone these videos open directly with the hardware decoder.
+## Download & Install
 
-## What's next
+Grab the APK from **[Releases](https://github.com/Celtikarda/GaleriReels/releases/latest)**. Updates install right over your previous version without losing data.
 
-- People asked for an iPhone version, but there isn't one for now. Apple charges a yearly developer
-  fee, and most of the code would have to be rewritten.
+| APK | Which phone? |
+|---|---|
+| **`arm64-v8a`** | Most modern Android phones *(try this first)* |
+| **`armeabi-v7a`** | Older or 32-bit devices |
 
-Changes in every version are in [CHANGELOG.md](CHANGELOG.md) (Turkish). For bugs or ideas, use the
-[Issues](../../issues) page. Build instructions are in [GELISTIRME.md](GELISTIRME.md) (Turkish).
+- **Requirements:** Android 8.0+ *(Cleanup, Delete mode, and 30-day Trash require Android 11+).*
+- **Privacy:** Likes, watch counts, and lists stay locally on your phone in a folder you pick. The only network request is an optional GitHub update check (can be disabled in Settings).
 
-Written with Kotlin, Jetpack Compose, Media3 ExoPlayer, libVLC and Coil. I use
-[Claude Code](https://claude.com/claude-code) while developing it. Licensed under GPL-3.0.
+<details>
+<summary><strong>Test device, hardware notes & what's next</strong></summary>
+
+<br>
+
+- **Tested on:** vivo V50 Lite 4G (`V2441`, Snapdragon 685, 8 GB RAM, 120 Hz AMOLED, Android 15). Smoothness is measured with release builds on this device. Clips above 1080p or AV1 fall back to libVLC automatically on this chip and play smoothly; stronger phones decode them directly in hardware.
+- **iOS version?** Not planned for now (Apple's yearly developer fee + full rewrite).
+- **Tech stack:** Kotlin, Jetpack Compose, Media3 ExoPlayer, libVLC, Coil. Built with [Claude Code](https://claude.com/claude-code). Build instructions: [GELISTIRME.md](GELISTIRME.md).
+
+</details>
+
+---
+
+## 🇹🇷 Türkçe
+
+<details>
+<summary><b>Türkçe açıklamayı ve ekran görüntülerini aç</b></summary>
+
+<br>
+
+<p align="center">
+  <img src="docs/ekran/ana-ekran.jpg" width="19%" alt="Ana ekran">
+  <img src="docs/ekran/en-cok-sarilanlar.jpg" width="19%" alt="En çok izlenenler">
+  <img src="docs/ekran/oynatici.jpg" width="19%" alt="Oynatıcı">
+  <img src="docs/ekran/listeler.jpg" width="19%" alt="Listeler">
+  <img src="docs/ekran/temizlik.jpg" width="19%" alt="Temizlik modu">
+</p>
+
+Telefonumda yüzlerce video birikmişti ve çoğuna bir daha hiç bakmıyordum. **GaleriReels**, galerideki videoları Reels gibi alt alta kaydırarak izletiyor; izlerken istemediklerini silmeyi de kolaylaştırıyor.
+
+### Öne çıkanlar
+
+- **Tam ekran akış:** Videoları, fotoğrafları ya da ikisini birden klasör klasör veya ay ay kaydırarak izle.
+- **Film makarası oynatıcı:** Üstte kaçıncı videoda olduğun (`0214 / 1284`), altta çekim tarihi ve izlenme sayısı; sürükleyince önizleme kareli parçalı ilerleme çubuğu.
+- **Oynatma araçları:** Kenara basılı tutunca 2x hız, yatay tam ekran, kaldığın yerden devam, kare kare ilerleme, A-B tekrarı, kırpma, uyku zamanlayıcısı ve küçük pencere.
+- **Ses:** Kısık videolarda %200'e kadar ses artırma ve otomatik ses dengeleme.
+- **Akıllı Temizlik (Android 11+):** Hiç izlemediğin büyük videolar önce gelir; sola kaydırıp işaretle, sonda tek seferde sil. Kopya videoları, 3 saniyeden kısa klipleri, ekran görüntülerini, WhatsApp medyalarını ve bulanık fotoğrafları bulur. Beğendiklerin temizliğe hiç düşmez; silinenler 30 gün çöp kutusunda kalır.
+- **Listeler, arama ve özetler:** Kendi oynatma listelerin, dosya/klasör/yıl araması, PIN/parmak iziyle klasör gizleme, günlük 10 karelik makara ve aylık izleme özeti.
+- **Her videoyu açar:** Telefonun donanımının açamadığı 1440p/4K ya da AV1 videolar otomatik olarak **libVLC** ile oynar.
+
+### Kurulum ve gizlilik
+
+APK'yı **[Releases](https://github.com/Celtikarda/GaleriReels/releases/latest)** sayfasından indirip kurabilirsin. Önceki sürümün üstüne kurulur, veriler silinmez. Çoğu telefon için **`arm64-v8a`**, eski/32-bit cihazlar için **`armeabi-v7a`** APK'sını seç.
+
+- **Gereksinim:** Android 8.0 ve üstü *(Temizlik, silme modu ve çöp kutusu Android 11+).*
+- **Gizlilik:** Beğeniler ve izlenme sayıları yalnızca telefonda, seçtiğin klasörde tutulur. İnternete sadece yeni sürüm kontrolü için GitHub'a bağlanır; Ayarlar'dan kapatılabilir.
+- **Test cihazı:** Her sürüm vivo V50 Lite 4G (`V2441`, Android 15) üzerinde release build ile denenip ölçülüyor.
+- **Diğer:** Değişiklikler için [CHANGELOG.md](CHANGELOG.md), derleme için [GELISTIRME.md](GELISTIRME.md), hata/öneri için [Issues](../../issues).
+
+</details>
+
+---
+
+Licensed under [GPL-3.0](LICENSE).
